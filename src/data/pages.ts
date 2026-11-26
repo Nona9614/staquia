@@ -13,6 +13,7 @@ export const shortTitles: Partial<Record<Page, string>> = {
   "error-handling": "Errors",
   comparison: "Compare",
   "drag-and-drop": "Drag",
+  "concurrent-edits": "Concurrent",
 };
 
 /** Full titles for the pages whose id doesn't give them (every word of the id is capitalized otherwise). */

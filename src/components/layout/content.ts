@@ -14,6 +14,7 @@ import WhyStaquia from "../pages/why-staquia/why-staquia.ts";
 import Database from "../pages/database/database.ts";
 import Comparison from "../pages/comparison/comparison.ts";
 import DragAndDrop from "../pages/drag-and-drop/drag-and-drop.ts";
+import ConcurrentEdits from "../pages/concurrent-edits/concurrent-edits.ts";
 import Setup from "../pages/setup/setup.ts";
 import { pages, type Page } from "../../types/page.ts";
 import { Navigation } from "../../contract.ts";
@@ -33,6 +34,7 @@ const views: Record<Page, new () => Component> = {
   "error-handling": ErrorHandling,
   example: Example,
   "drag-and-drop": DragAndDrop,
+  "concurrent-edits": ConcurrentEdits,
   database: Database,
   setup: Setup,
 };

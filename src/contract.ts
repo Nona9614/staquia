@@ -133,6 +133,24 @@ export const StaquiaList = {
   },
 } as const;
 
+/** The `<staquia-race>` custom element: two clients moving an item into the same gap at the same time. */
+export const Race = {
+  /** The custom element tag name. */
+  tag: "staquia-race",
+  /** The noise radio buttons, their value is a `Noise`. */
+  noise: "race-noise",
+  /** The button that runs the race. */
+  run: data("race"),
+  /** An element showing a value of the result, the attribute value is one of `fields`. */
+  field: data("racefield"),
+  /** The values of the result. */
+  fields: { a: "a", b: "b", message: "message" },
+  /** The rows of the database, rewritten after each race. */
+  database: className("race__database"),
+  /** Marks the outcome on the element: `rejected` or `saved`. */
+  outcome: data("outcome"),
+} as const;
+
 /**
  * The language of the code samples, chosen by the viewer and remembered.
  *

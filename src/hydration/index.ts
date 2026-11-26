@@ -3,7 +3,8 @@ import { hydrateCopyButtons } from "./copy-buttons.ts";
 import { hydrateSetupApp } from "./setup-app.ts";
 import { hydrateLanguage } from "./language.ts";
 import StaquiaListElement from "./staquia-list.element.ts";
-import { StaquiaList } from "../contract.ts";
+import RaceElement from "./race.element.ts";
+import { Race, StaquiaList } from "../contract.ts";
 
 /**
  * Attaches the behavior to the HTML rendered at build time.
@@ -19,4 +20,5 @@ export function hydrate(): void {
   hydrateLanguage();
   // Upgrades the <staquia-list> elements already in the HTML
   customElements.define(StaquiaList.tag, StaquiaListElement);
+  customElements.define(Race.tag, RaceElement);
 }

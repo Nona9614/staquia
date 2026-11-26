@@ -13,6 +13,7 @@ export const pages = [
   "error-handling",
   "example",
   "drag-and-drop",
+  "concurrent-edits",
   "database",
   "setup",
 ] as const;
