@@ -121,7 +121,7 @@ export default class StaquiaListElement extends HTMLElement {
     }
     this.#apply(change);
     const text = this.#store!.get(moved)?.text ?? "";
-    const kind = change.rebalanced ? "rebalance" : "move";
+    const kind = change.repaired ? "repair" : "move";
     this.#count({ kind, text, from, to, written: change.affected.length });
   }
 

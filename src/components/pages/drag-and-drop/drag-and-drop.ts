@@ -68,9 +68,9 @@ export default class DragAndDrop extends Component {
 
         let moved = list.move(id, previous, next);
         if (!moved.ok && moved.error.type === "position") {
-          // The gap is full (rare): space the positions again, save them, and retry
-          const rebalanced = list.rebalance();
-          if (rebalanced.ok) saveAll(rebalanced.value[0]);
+          // The gap is full (rare): space the positions around it again, save them, and retry
+          const repaired = list.repair(previous ?? next);
+          if (repaired.ok) saveAll(repaired.value);
           moved = list.move(id, previous, next);
         }
         if (moved.ok) save(moved.value); // One row: UPDATE tasks SET position = ... WHERE id = ...
@@ -91,8 +91,8 @@ export default class DragAndDrop extends Component {
         match list.move_to(&id, previous.as_ref(), next.as_ref()) {
             Ok(moved) => save(moved.value()), // One row: UPDATE tasks SET position = $1 WHERE id = $2
             Err(LexicalError::Position(_)) => {
-                // The gap is full (rare): space the positions again, save them, and retry
-                for item in list.rebalance()? {
+                // The gap is full (rare): space the positions around it again, save them, and retry
+                for item in list.repair(&previous.or(next).unwrap_or(id))? {
                     save(item.value());
                 }
                 save(list.move_to(&id, previous.as_ref(), next.as_ref())?.value());

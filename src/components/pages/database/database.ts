@@ -54,8 +54,8 @@ export default class Database extends Component {
   `)}
   <section class="text-block">
     <p>
-      The unique constraint also creates the index used by <code>ORDER BY</code>. It is <code>DEFERRABLE</code> because a rebalance
-      updates many rows in one transaction, and a new position may be equal to an old one that is updated a moment later.
+      The unique constraint also creates the index used by <code>ORDER BY</code>. It is <code>DEFERRABLE</code> because a repair or a
+      rebalance updates many rows in one transaction, and a new position may be equal to an old one that is updated a moment later.
     </p>
     <div class="table__container">
       <table class="table">
@@ -246,26 +246,26 @@ export default class Database extends Component {
     DELETE FROM tasks WHERE id = $1;
   `)}
   <section class="text-block">
-    <h3>Rebalancing</h3>
+    <h3>Repairing and rebalancing</h3>
     <p>
       When many moves land in the same gap, a move fails with a ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>" })} error (see ${new Link("maths")}). Space the
-      positions again with <code>rebalance</code> and save the affected rows in <b>one transaction</b>. It is all or nothing: if the
+      positions around that gap again with <code>repair</code> (or every position with <code>rebalance</code>) and save the
+      affected rows in <b>one transaction</b>. It is all or nothing: if the
       system has no room for every item it returns the error and changes nothing, so there is never a half-written order to save:
     </p>
   </section>
   ${new CodeBlock("database-rebalance", "javascript", `
-    const rebalanced = list.rebalance();
-    if (rebalanced.ok) {
-      const [affected] = rebalanced.value;
+    const repaired = list.repair(previousId ?? nextId);
+    if (repaired.ok) {
       await db.transaction(async (tx) => {
-        for (const item of affected) {
+        for (const item of repaired.value) {
           await tx.query("UPDATE tasks SET position = $1 WHERE id = $2", [item.position.toString(), item.id]);
         }
       });
     }
   `, { rust: `
     let mut tx = db.transaction()?;
-    for item in list.rebalance()? {
+    for item in list.repair(&previous.or(next).unwrap_or(id))? {
         tx.execute("UPDATE tasks SET position = $1 WHERE id = $2", (item.position().to_string(), item.id()))?;
     }
     tx.commit()?;

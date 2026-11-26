@@ -101,8 +101,8 @@ export default class Setup extends Component {
       </li>
       <li>
         A longer <span class="z">Z</span> only allows more moves into the <b>same gap</b>: <code>121</code> with the default
-        <code>20</code>, <code>242</code> with <code>32</code>. Any limit is reached at some point, and then the list is rebalanced,
-        which is a single transaction that keeps the order.
+        <code>20</code>, <code>242</code> with <code>32</code>. Any limit is reached at some point, and then the positions around that gap are repaired
+        (or the whole list rebalanced), in a single transaction that keeps the order.
       </li>
       <li>
         Every digit is stored in your database and its index: a digit takes up to <code>3</code> bytes in UTF-8 (<code>2</code>

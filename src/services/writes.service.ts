@@ -2,7 +2,7 @@
 export type WriteEvent =
   | { kind: "add"; text: string }
   | { kind: "move"; text: string; from: number; to: number; written: number }
-  | { kind: "rebalance"; text: string; from: number; to: number; written: number };
+  | { kind: "repair"; text: string; from: number; to: number; written: number };
 
 /** The rows written by one event, with Staquia and with an integer index column. */
 export interface Writes {
@@ -36,11 +36,11 @@ export function countWrites(event: WriteEvent): Writes {
         index: indexWrites(event.from, event.to),
         message: `${event.text} moved: only its own row was written.`,
       };
-    case "rebalance":
+    case "repair":
       return {
         staquia: event.written,
         index: indexWrites(event.from, event.to),
-        message: `${event.text} moved into a full gap: the threshold was reached, so the positions were spaced again (${event.written} rows) and the move retried.`,
+        message: `${event.text} moved into a full gap: the threshold was reached, so the positions around it were spaced again (${event.written} rows) and the move retried.`,
       };
   }
 }

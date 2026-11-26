@@ -2,7 +2,7 @@ import Staquia, { LexicalList, type LexicalError } from "staquia";
 import type { ListItem } from "../services/items.service.ts";
 
 /** The outcome of an operation over the list: the items whose position changed, or why it failed. */
-export type ListChange = { ok: true; affected: ListItem[]; rebalanced: boolean } | { ok: false; error: LexicalError };
+export type ListChange = { ok: true; affected: ListItem[]; repaired: boolean } | { ok: false; error: LexicalError };
 
 /**
  * The data of a sortable list example: a `LexicalList` and the objects it keeps in sync.
@@ -42,7 +42,7 @@ export default class ListStore {
     if (!result.ok) return result;
     this.#items.clear();
     for (const item of items) this.#items.set(item.id, item);
-    return { ok: true, affected: this.#objects(result.value[0]), rebalanced: false };
+    return { ok: true, affected: this.#objects(result.value[0]), repaired: false };
   }
 
   /** Stacks a new item at the end. */
@@ -50,12 +50,12 @@ export default class ListStore {
     const result = this.#list.push(item);
     if (!result.ok) return result;
     this.#items.set(item.id, item);
-    return { ok: true, affected: [item], rebalanced: false };
+    return { ok: true, affected: [item], repaired: false };
   }
 
   /**
    * Moves an item between two neighbors. When there is no room left (threshold or overflow)
-   * the positions are spaced again keeping the order, and the move is retried.
+   * the positions around the gap are spaced again keeping the order, and the move is retried.
    *
    * @param id - The moved item.
    * @param previousId - The new previous neighbor, `undefined` for the start.
@@ -63,17 +63,17 @@ export default class ListStore {
    */
   move(id: number, previousId: number | undefined, nextId: number | undefined): ListChange {
     const first = this.#list.move(id, previousId, nextId);
-    if (first.ok) return { ok: true, affected: [this.#items.get(id)!], rebalanced: false };
+    if (first.ok) return { ok: true, affected: [this.#items.get(id)!], repaired: false };
     if (first.error.type !== "position") return first;
 
-    const rebalanced = this.#list.rebalance();
-    if (!rebalanced.ok) return rebalanced;
+    const repaired = this.#list.repair(previousId ?? nextId);
+    if (!repaired.ok) return repaired;
     const second = this.#list.move(id, previousId, nextId);
     if (!second.ok) return second;
 
-    const affected = new Set(this.#objects(rebalanced.value[0]));
+    const affected = new Set(this.#objects(repaired.value));
     affected.add(this.#items.get(id)!);
-    return { ok: true, affected: [...affected], rebalanced: true };
+    return { ok: true, affected: [...affected], repaired: true };
   }
 
   /** The ids in list order. */

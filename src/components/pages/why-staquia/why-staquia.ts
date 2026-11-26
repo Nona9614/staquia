@@ -69,7 +69,7 @@ export default class WhyStaquia extends Component {
         </tr>
         <tr>
           <td><b class="azure">Staquia</b></td>
-          <td>${good("1")}, and only rarely a rebalance of the affected rows</td>
+          <td>${good("1")}, and only rarely a repair of the rows around a gap</td>
           <td>${good("Known in advance")}: 110 to 121 by default, configurable</td>
           <td>${good("Warns first")} (threshold), then fails with an error, never silently</td>
           <td>${good("Yes")}, with a binary collation</td>
@@ -110,11 +110,11 @@ export default class WhyStaquia extends Component {
   ${new CodeBlock("why-result", "javascript", `
     const moved = list.move(id, previousId, nextId);
     if (moved.ok) save(item); // One row
-    else if (moved.error.type === "position") rebalance(); // Rare, and you decide when
+    else if (moved.error.type === "position") repair(previousId); // Rare, a few rows around the gap
   `, { rust: `
     match list.move_to(&id, previous, next) {
         Ok(moved) => save(moved.value()), // One row
-        Err(LexicalError::Position(_)) => rebalance(list)?, // Rare, and you decide when
+        Err(LexicalError::Position(_)) => repair(list, previous)?, // Rare, a few rows around the gap
         Err(error) => return Err(error.into()),
     }
   ` })}

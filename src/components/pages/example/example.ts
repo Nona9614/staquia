@@ -153,7 +153,7 @@ export default class Example extends Component {
     <h3>Spacing the positions again</h3>
     <p>
       After many moves into the same gap the ${new Link("maths", "threshold")} is reached, and the move fails with a
-      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>" })} error. <code>rebalance</code> spaces every position again keeping the current order, and returns the
+      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>" })} error. <code>repair</code> spaces the positions around that gap again keeping the order, and returns the
       affected items:
     </p>
   </section>
@@ -161,12 +161,9 @@ export default class Example extends Component {
     function onDrop(id, previousId, nextId) {
       let moved = list.move(id, previousId, nextId);
       if (!moved.ok && moved.error.type === "position") {
-        // Keep the current order and space the positions again
-        const rebalanced = list.rebalance();
-        if (rebalanced.ok) {
-          const [affected] = rebalanced.value;
-          saveAll(affected.map((item) => items.get(item.id)));
-        }
+        // Keep the order and space the positions around the gap again
+        const repaired = list.repair(previousId ?? nextId);
+        if (repaired.ok) saveAll(repaired.value.map((item) => items.get(item.id)));
         moved = list.move(id, previousId, nextId);
       }
       if (moved.ok) save(items.get(id));
@@ -183,8 +180,8 @@ export default class Example extends Component {
         match list.move_to(&id, previous, next) {
             Ok(moved) => save(moved.value()), // The only item that changed
             Err(LexicalError::Position(_)) => {
-                // Keep the current order and space the positions again
-                for item in list.rebalance()? {
+                // Keep the order and space the positions around the gap again
+                for item in list.repair(previous.or(next).unwrap_or(&id))? {
                     save(item.value());
                 }
                 save(list.move_to(&id, previous, next)?.value());
@@ -196,8 +193,9 @@ export default class Example extends Component {
   ` })}
   <section class="text-block">
     <p>
-      Rebalancing rewrites many positions, but it happens rarely: only when one gap received dozens of moves. Every other
-      operation writes a single item.
+      A repair rewrites a few positions (usually 17 or fewer), and it happens rarely: only when one gap received dozens of moves.
+      Every other operation writes a single item. <code>rebalance</code> spaces every position of the list again, see
+      ${new Link("error-handling")}.
     </p>
     <h3>Storing the positions</h3>
     <p>

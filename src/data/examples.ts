@@ -46,7 +46,7 @@ export const initialItemsCount = 10;
 
 /**
  * A tiny number system for the playground: only 8 to 10 moves fit into the same gap,
- * so the threshold and the rebalance can be seen after a few drags.
+ * so the threshold and the repair can be seen after a few drags.
  */
 export const playgroundSystem: Readonly<ExampleSystem> = {
   zero: "!",
