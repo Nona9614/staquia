@@ -128,8 +128,9 @@ export default class Maths extends Component {
     </p>
     <p>
       The ${new Link("noise")} takes its random digits from <span class="z">Z</span>, so fewer moves fit. Measured with the
-      default system, a gap takes <code>110</code> to <code>121</code> moves without noise, <code>82</code> to <code>97</code>
-      with low noise and <code>75</code> to <code>88</code> with high noise (depending on the direction of the moves).
+      default system, a gap takes <code>160</code> to <code>176</code> moves without noise, about <code>100</code> to
+      <code>158</code> with low noise and about <code>98</code> to <code>150</code> with high noise (depending on the direction
+      of the moves and on the random digits).
     </p>
   </section>
   <section class="text-block">
@@ -150,24 +151,24 @@ export default class Maths extends Component {
     <h3>Example: the alphabet as a number system</h3>
     <p>
       The system used all along has the base <code>b = 27</code>, with the default lengths <code>l<sub>n</sub> = 5</code> and
-      <code>l<sub>z</sub> = 15</code>. So:
+      <code>l<sub>z</sub> = 20</code>. So:
     </p>
     <ul>
       <li><code>h<sub>max</sub> = ceil(log<sub>2</sub>(27)) = 5</code> halvings per digit at most.</li>
       <li>
-        <code>l<sub>max</sub> = l<sub>n</sub> + l<sub>z</sub> = 5 + 15 = 20</code>, an
-        <span class="azure">overflow</span> happens with positions longer than <code>20</code> characters.
+        <code>l<sub>max</sub> = l<sub>n</sub> + l<sub>z</sub> = 5 + 20 = 25</code>, an
+        <span class="azure">overflow</span> happens with positions longer than <code>25</code> characters.
       </li>
       <li>
-        <code>l<sub>ϰ</sub> = ceil((1 - 0.15) 20) = 17</code>, the <span class="azure">threshold</span> is reached by positions
-        with <code>17</code> characters.
+        <code>l<sub>ϰ</sub> = ceil((1 - 0.15) 25) = 22</code>, the <span class="azure">threshold</span> is reached by positions
+        with <code>22</code> characters.
       </li>
       <li>
-        <code>4 (17 - 5 - 1) = 44</code> to <code>5 (17 - 5 - 1) = 55</code> moves fit into the same gap before the threshold.
+        <code>4 (22 - 5 - 1) = 64</code> to <code>5 (22 - 5 - 1) = 80</code> moves fit into the same gap before the threshold.
       </li>
     </ul>
     <p>
-      The default system has the base <code>1027</code>, so the same gap takes <code>110</code> to <code>121</code> moves. You
+      The default system has the base <code>1027</code>, so the same gap takes <code>160</code> to <code>176</code> moves. You
       can try other values in the ${new Link("setup", "Setup App")}.
     </p>
   </section>

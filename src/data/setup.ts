@@ -51,7 +51,7 @@ export const setupDefaults: Readonly<SetupValues> = Object.freeze({
   preset: "default",
   base: 1027,
   ln: 5,
-  lz: 15,
+  lz: 20,
   zero: "!",
   first: "°",
   last: "ұ",

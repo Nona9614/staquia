@@ -105,14 +105,14 @@ export default class Setup extends Component {
     <br />
     <code>32</code> is more than real lists need:
     <ul>
-      <li>The default system uses <code>20</code> (<code>ln = 5</code>, <code>lz = 15</code>), so it already has room to spare.</li>
+      <li>The default system uses <code>25</code> (<code>ln = 5</code>, <code>lz = 20</code>), so it already has room to spare.</li>
       <li>
         <span class="n">N</span> never runs out in practice: with <code>ln = 5</code> the default system stacks about
         <code>5.7 × 10<sup>14</sup></code> items in each direction.
       </li>
       <li>
-        A longer <span class="z">Z</span> only allows more moves into the <b>same gap</b>: <code>121</code> with the default
-        <code>20</code>, <code>242</code> with <code>32</code>. Any limit is reached at some point, and then the positions around that gap are repaired
+        A longer <span class="z">Z</span> only allows more moves into the <b>same gap</b>: <code>176</code> with the default
+        <code>25</code>, <code>242</code> with <code>32</code>. Any limit is reached at some point, and then the positions around that gap are repaired
         (or the whole list rebalanced), in a single transaction that keeps the order.
       </li>
       <li>

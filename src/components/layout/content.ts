@@ -13,6 +13,7 @@ import ErrorHandling from "../pages/error-handling/error-handling.ts";
 import Example from "../pages/example/example.ts";
 import WhyStaquia from "../pages/why-staquia/why-staquia.ts";
 import Database from "../pages/database/database.ts";
+import OrmRecipes from "../pages/orm-recipes/orm-recipes.ts";
 import Comparison from "../pages/comparison/comparison.ts";
 import DragAndDrop from "../pages/drag-and-drop/drag-and-drop.ts";
 import ConcurrentEdits from "../pages/concurrent-edits/concurrent-edits.ts";
@@ -38,6 +39,7 @@ const views: Record<Page, new () => Component> = {
   "drag-and-drop": DragAndDrop,
   "concurrent-edits": ConcurrentEdits,
   database: Database,
+  "orm-recipes": OrmRecipes,
   setup: Setup,
 };
 

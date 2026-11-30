@@ -24,16 +24,16 @@ export default class Segments extends Component {
   ${new CodeBlock("segments-shape", "javascript", `
     import Staquia from "staquia";
 
-    // The alphabet: zero "!", digits "a" to "z", ln = 5, lz = 15
-    const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+    // The alphabet: zero "!", digits "a" to "z", ln = 5, lz = 20
+    const system = Staquia.create("!", "a", "z", 5, 20, 0.15);
 
     // The first position: N is the middle digit repeated, Z is a zero
     const start = system.start(); // "mmmmm!" → N = "mmmmm", Z = "!"
   `, { rust: `
     use staquia::Staquia;
 
-    // The alphabet: zero '!', digits 'a' to 'z', ln = 5, lz = 15
-    let system = Staquia::create('!', 'a', 'z', 5, 15, 0.15)?;
+    // The alphabet: zero '!', digits 'a' to 'z', ln = 5, lz = 20
+    let system = Staquia::create('!', 'a', 'z', 5, 20, 0.15)?;
 
     // The first position: N is the middle digit repeated, Z is a zero
     let start = system.start()?; // "mmmmm!" → N = "mmmmm", Z = "!"

@@ -2,7 +2,7 @@ import Component from "../../component.ts";
 import CodeBlock from "../../shared/code-block.ts";
 import Link from "../../shared/link.ts";
 import Note from "../../shared/note.ts";
-import { lang, only } from "../../shared/lang.ts";
+import { lang } from "../../shared/lang.ts";
 
 export default class Database extends Component {
   render(): string {
@@ -31,7 +31,7 @@ export default class Database extends Component {
       </li>
       <li>
         <b>Bounded size.</b> A position never has more than <code>l<sub>max</sub> = l<sub>n</sub> + l<sub>z</sub></code> characters
-        (<code>20</code> by default), so the column and its index have a predictable size.
+        (<code>25</code> for the presets), so the column and its index have a predictable size.
       </li>
     </ul>
     <h3>The table</h3>
@@ -47,7 +47,7 @@ export default class Database extends Component {
       id       serial PRIMARY KEY,
       list_id  integer NOT NULL,
       title    text NOT NULL,
-      position varchar(20) COLLATE "POSIX" NOT NULL,
+      position varchar(25) COLLATE "POSIX" NOT NULL,
       -- Two rows of the same list can't share a position (checked at the end of each transaction)
       CONSTRAINT tasks_position UNIQUE (list_id, position) DEFERRABLE INITIALLY DEFERRED
     );
@@ -75,109 +75,14 @@ export default class Database extends Component {
       UTF-8 bytes keep the order of the unicode values, ${lang("and JavaScript compares the same values as long as the digits are in the", { rust:
       "Rust compares strings by those same bytes, and the systems only use digits of the" })}
       Basic Multilingual Plane (up to <code>U+FFFF</code>)${lang("", { rust: ", where JavaScript agrees too" })}. That's why the library and the database always agree. Each of those
-      characters takes at most <code>3</code> bytes, so a default position takes at most <code>60</code> bytes.
+      characters takes at most <code>3</code> bytes, so a position of a preset takes at most <code>75</code> bytes.
     </p>
     <h3>With an ORM</h3>
     <p>
-      Declare the position as a plain string of at most <code>20</code> characters. Most ORMs can't describe the binary collation
-      or a <code>DEFERRABLE</code> unique constraint in their schema, so those two go in a SQL migration:
+      Prisma, Drizzle, TypeORM, Kysely, SQLx, Diesel and SeaORM have a ready to copy setup in ${new Link("orm-recipes")}: the column,
+      the migration for the collation and the constraint, the queries, and what to do when two writes collide.
     </p>
   </section>
-  ${new CodeBlock("database-orm", "sql", `
-    -- The part of the migration the ORM can't write (PostgreSQL)
-    ALTER TABLE tasks ALTER COLUMN position TYPE varchar(20) COLLATE "POSIX";
-    ALTER TABLE tasks ADD CONSTRAINT tasks_position UNIQUE (list_id, position) DEFERRABLE INITIALLY DEFERRED;
-  `)}
-  ${only("javascript", `
-  <section class="text-block">
-    <h4><a href="https://www.prisma.io/docs/orm/prisma-migrate">Prisma</a></h4>
-    <p>
-      The schema declares the column; create the migration with <code>prisma migrate dev --create-only</code>, add the two lines
-      above to its SQL, then apply it with <code>prisma migrate dev</code>.
-    </p>
-  </section>
-  ${new CodeBlock("database-prisma-schema", "prisma", `
-    model Task {
-      id       Int    @id @default(autoincrement())
-      listId   Int    @map("list_id")
-      title    String
-      // The collation and the unique constraint are added in the migration SQL
-      position String @db.VarChar(20)
-
-      @@map("tasks")
-    }
-  `)}
-  ${new CodeBlock("database-prisma-queries", "javascript", `
-    // Read the list in its order and load it
-    const rows = await prisma.task.findMany({ where: { listId }, orderBy: { position: "asc" } });
-    list.set(rows);
-
-    // After a move, save the only row that changed
-    const moved = list.move(id, previousId, nextId);
-    if (moved.ok) {
-      await prisma.task.update({ where: { id }, data: { position: moved.value.position.toString() } });
-    }
-  `)}
-  <section class="text-block">
-    <h4><a href="https://orm.drizzle.team/docs/kit-custom-migrations">Drizzle</a></h4>
-    <p>
-      The table in TypeScript; the two lines above go in a custom migration made with
-      <code>drizzle-kit generate --custom</code>.
-    </p>
-  </section>
-  ${new CodeBlock("database-drizzle", "typescript", `
-    import { asc, eq } from "drizzle-orm";
-    import { integer, pgTable, serial, text, varchar } from "drizzle-orm/pg-core";
-
-    export const tasks = pgTable("tasks", {
-      id: serial("id").primaryKey(),
-      listId: integer("list_id").notNull(),
-      title: text("title").notNull(),
-      position: varchar("position", { length: 20 }).notNull(),
-    });
-
-    // Read the list in its order and load it
-    const rows = await db.select().from(tasks).where(eq(tasks.listId, listId)).orderBy(asc(tasks.position));
-    list.set(rows);
-
-    // After a move, save the only row that changed
-    const moved = list.move(id, previousId, nextId);
-    if (moved.ok) {
-      await db.update(tasks).set({ position: moved.value.position.toString() }).where(eq(tasks.id, id));
-    }
-  `)}`)}
-  ${only("rust", `
-  <section class="text-block">
-    <h4><a href="https://github.com/launchbadge/sqlx">SQLx</a></h4>
-    <p>
-      Its migrations are plain SQL, so the table above is the migration (<code>sqlx migrate add tasks</code>), and the position
-      is a <code>String</code> field of your row type.
-    </p>
-  </section>
-  ${new CodeBlock("database-sqlx", "rust", `
-    #[derive(sqlx::FromRow)]
-    struct Task {
-        id: i32,
-        list_id: i32,
-        title: String,
-        position: String,
-    }
-
-    // Read the list in its order and load it
-    let rows: Vec<Task> = sqlx::query_as("SELECT id, list_id, title, position FROM tasks WHERE list_id = $1 ORDER BY position")
-        .bind(list_id)
-        .fetch_all(&pool)
-        .await?;
-    list.set(rows)?;
-
-    // After a move, save the only row that changed
-    let moved = list.move_to(&id, previous.as_ref(), next.as_ref())?;
-    sqlx::query("UPDATE tasks SET position = $1 WHERE id = $2")
-        .bind(&moved.value().position)
-        .bind(id)
-        .execute(&pool)
-        .await?;
-  `)}`)}
   <section class="text-block">
     <h3>Migrating an existing list</h3>
     <p>

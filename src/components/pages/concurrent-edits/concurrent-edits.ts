@@ -81,9 +81,9 @@ export default class ConcurrentEdits extends Component {
           <tr><th>Noise</th><th>Random digits</th><th>Two clients collide (default system)</th><th>Moves into one gap (default system)</th></tr>
         </thead>
         <tbody>
-          <tr><td>${lang(`<code>"off"</code> (<code>create</code>)`, { rust: "<code>Noise::Off</code> (<code>create</code>)" })}</td><td>0</td><td>Always the same position</td><td>110 to 121</td></tr>
-          <tr><td>${lang(`<code>"low"</code> (presets)`, { rust: "<code>Noise::Low</code> (presets)" })}</td><td>1</td><td>1 in ${format(collisionOdds(1027, 1))}</td><td>82 to 97</td></tr>
-          <tr><td>${lang(`<code>"high"</code>`, { rust: "<code>Noise::High</code>" })}</td><td>2</td><td>1 in ${format(collisionOdds(1027, 2))}</td><td>75 to 88</td></tr>
+          <tr><td>${lang(`<code>"off"</code> (<code>create</code>)`, { rust: "<code>Noise::Off</code> (<code>create</code>)" })}</td><td>0</td><td>Always the same position</td><td>160 to 176</td></tr>
+          <tr><td>${lang(`<code>"low"</code> (presets)`, { rust: "<code>Noise::Low</code> (presets)" })}</td><td>1</td><td>1 in ${format(collisionOdds(1027, 1))}</td><td>About 100 to 158</td></tr>
+          <tr><td>${lang(`<code>"high"</code>`, { rust: "<code>Noise::High</code>" })}</td><td>2</td><td>1 in ${format(collisionOdds(1027, 2))}</td><td>About 98 to 150</td></tr>
         </tbody>
       </table>
     </div>

@@ -70,7 +70,7 @@ export default class WhyStaquia extends Component {
         <tr>
           <td><b class="azure">Staquia</b></td>
           <td>${good("1")}, and only rarely a repair of the rows around a gap</td>
-          <td>${good("Known in advance")}: 110 to 121 by default, configurable</td>
+          <td>${good("Known in advance")}: 160 to 176 by default, configurable</td>
           <td>${good("Warns first")} (threshold), then fails with an error, never silently</td>
           <td>${good("Yes")}, with a binary collation</td>
         </tr>

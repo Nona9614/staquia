@@ -100,7 +100,7 @@ export function changeNoise(values: Readonly<SetupValues>, noise: string): Setup
 }
 
 /**
- * Selects a preset: its characters and base, with the default lengths (`ln = 5`, `lz = 15`, `fϰ = 0.15`) and its
+ * Selects a preset: its characters and base, with the default lengths (`ln = 5`, `lz = 20`, `fϰ = 0.15`) and its
  * default noise (`"low"`).
  *
  * @param values - The current values.
@@ -111,7 +111,7 @@ export function applyPreset(values: Readonly<SetupValues>, name: string): SetupC
   const preset = presets.find((preset) => preset.name === name);
   if (!preset) return undefined;
   const { zero, first, last, base } = preset;
-  return { ok: true, values: { ...values, preset: preset.name, zero, first, last, base, ln: 5, lz: 15, fϰ: 0.15, noise: "low" } };
+  return { ok: true, values: { ...values, preset: preset.name, zero, first, last, base, ln: 5, lz: 20, fϰ: 0.15, noise: "low" } };
 }
 
 /** The preset of the values, if any. */

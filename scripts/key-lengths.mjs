@@ -21,7 +21,7 @@ function seeded(seed) {
 
 const rows = [];
 for (const name of presets) {
-  const system = Staquia[name]();
+  const system = Staquia[name]({ noise: "off" }); // no noise: the same numbers on every run
   const list = new LexicalList(system);
   const items = [];
   for (let id = 1; id <= 10_000; id++) {

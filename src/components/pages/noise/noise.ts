@@ -179,6 +179,48 @@ export default class Noise extends Component {
     assert!(previous < mine && mine < next);
   ` })}
   <section class="text-block">
+    <h3>Where the random letters come from</h3>
+    <p>
+      The library draws them with <b>SplitMix64</b>, a small random generator built into both libraries: there is nothing to
+      install or configure, and nothing to replace.
+    </p>
+    <ul>
+      <li>
+        <b>Enough for the noise, not for secrets.</b> It is not a cryptographic generator, and it doesn't need to be: positions are
+        not secrets, the noise only has to make two people draw different letters. It has 64 bits of state, passes the BigCrush
+        statistical tests and costs a few integer operations per letter.
+      </li>
+      <li>
+        <b>Seeded once,</b> ${lang("per page, worker or process from <code>crypto.getRandomValues</code>, which also works on plain HTTP (or <code>Math.random</code> where there is no crypto API)", { rust: "per thread from the operating system (the keys of the standard library's <code>RandomState</code>)" })},
+        so every client draws its own letters and you never need to seed it.
+      </li>
+      <li>
+        <b>The same in both languages.</b> With the same seed, JavaScript and Rust draw the same letters and create the same
+        positions, which is how the tests of both libraries are compared.
+      </li>
+    </ul>
+    <p>For tests, seed it to get the same positions on every run:</p>
+  </section>
+  ${new CodeBlock("noise-seed", "javascript", `
+    import Staquia, { noiseSeed } from "staquia";
+
+    noiseSeed(0);
+    const start = Staquia.alphabet().start();
+    if (start.ok) console.log(start.value.toString()); // "mmmmmw" on every run, in both languages
+
+    noiseSeed(); // A new seed from the platform
+  `, { rust: `
+    use staquia::{Staquia, noise_seed};
+
+    noise_seed(0); // Seeds the current thread
+    let start = Staquia::alphabet().start()?;
+    assert_eq!(start.to_string(), "mmmmmw"); // On every run, in both languages
+    // On WebAssembly in a browser, seed it once with crypto.getRandomValues
+  ` })}
+  <section class="text-block">
+    <p>
+      Never give every client the same seed (a constant or the clock): they would all draw the same letters and collide again.
+    </p>
     <p>
       The random letters are taken from <span class="z">Z</span>, so fewer moves fit into the same gap. The next chapter,
       ${new Link("maths")}, measures that, and what happens when the random letters no longer fit.

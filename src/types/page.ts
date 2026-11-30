@@ -16,6 +16,7 @@ export const pages = [
   "drag-and-drop",
   "concurrent-edits",
   "database",
+  "orm-recipes",
   "setup",
 ] as const;
 

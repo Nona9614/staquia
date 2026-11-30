@@ -21,7 +21,7 @@ export default class Comparison extends Component {
         <tr><th></th><th>Rows per move</th><th>Key length</th><th>Warns before running out</th><th>Keeps the list</th></tr>
       </thead>
       <tbody>
-        <tr><td><b>Staquia</b></td><td>1</td><td><b>Bounded</b> (20 by default), appends never grow it</td><td><b>Yes</b>: threshold, then overflow</td><td>Yes, <code>LexicalList</code></td></tr>
+        <tr><td><b>Staquia</b></td><td>1</td><td><b>Bounded</b> (25 by default), appends never grow it</td><td><b>Yes</b>: threshold, then overflow</td><td>Yes, <code>LexicalList</code></td></tr>
         <tr><td>Integer index (<code>0, 1, 2…</code>)</td><td>Every row in between</td><td>Fixed</td><td>Never runs out</td><td>No</td></tr>
         <tr><td>Gaps (<code>1000, 2000…</code>) and floats</td><td>1, until a gap is used up</td><td>Fixed, a <code>double</code> halves about 50 times per gap</td><td>No, items silently tie</td><td>No</td></tr>
         <tr><td>Fractional indexing (e.g. <code>generateKeyBetween</code>)</td><td>1</td><td><b>Unbounded</b>, grows at the ends and in busy gaps</td><td>No</td><td>No, only key functions</td></tr>
@@ -44,11 +44,11 @@ export default class Comparison extends Component {
         <tr><th>Preset</th><th>After 10,000 appends</th><th>After 10,000 random moves</th><th>Rebalances needed</th><th>Moves into one gap</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>default</code></td><td>6</td><td>6</td><td>0</td><td>121</td></tr>
-        <tr><td><code>ascii</code></td><td>6</td><td>7</td><td>0</td><td>77</td></tr>
-        <tr><td><code>${lang("urlSafe", { rust: "url_safe" })}</code></td><td>6</td><td>7</td><td>0</td><td>66</td></tr>
-        <tr><td><code>base36</code></td><td>6</td><td>7</td><td>0</td><td>66</td></tr>
-        <tr><td><code>alphabet</code></td><td>6</td><td>8</td><td>0</td><td>55</td></tr>
+        <tr><td><code>default</code></td><td>6</td><td>6</td><td>0</td><td>176</td></tr>
+        <tr><td><code>ascii</code></td><td>6</td><td>7</td><td>0</td><td>112</td></tr>
+        <tr><td><code>${lang("urlSafe", { rust: "url_safe" })}</code></td><td>6</td><td>7</td><td>0</td><td>96</td></tr>
+        <tr><td><code>base36</code></td><td>6</td><td>7</td><td>0</td><td>96</td></tr>
+        <tr><td><code>alphabet</code></td><td>6</td><td>8</td><td>0</td><td>80</td></tr>
       </tbody>
     </table>
   </div>
