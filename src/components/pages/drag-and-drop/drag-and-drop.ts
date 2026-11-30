@@ -57,7 +57,10 @@ export default class DragAndDrop extends Component {
     };
 
     Sortable.create(element, {
-      onEnd({ item }) {
+      onEnd({ item, oldIndex, newIndex }) {
+        // Dropped where it was: nothing moved, nothing to save
+        if (oldIndex === newIndex) return;
+
         const before = item.previousElementSibling;
         const after = item.nextElementSibling;
 
