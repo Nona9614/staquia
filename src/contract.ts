@@ -137,7 +137,7 @@ export const StaquiaList = {
 export const Race = {
   /** The custom element tag name. */
   tag: "staquia-race",
-  /** The noise radio buttons, their value is a `Noise`. */
+  /** The noise radio buttons, their value is a `NoiseLevel`. */
   noise: "race-noise",
   /** The button that runs the race. */
   run: data("race"),

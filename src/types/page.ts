@@ -9,6 +9,7 @@ export const pages = [
   "positions",
   "reinsertions",
   "segments",
+  "noise",
   "maths",
   "error-handling",
   "example",

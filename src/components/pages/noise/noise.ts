@@ -1,0 +1,193 @@
+import Component from "../../component.ts";
+import CodeBlock from "../../shared/code-block.ts";
+import Link from "../../shared/link.ts";
+import Note from "../../shared/note.ts";
+import Boxes, { type BoxItem } from "../../shared/boxes.ts";
+import { lang } from "../../shared/lang.ts";
+
+/** A position as one box per character: the `random` last characters are highlighted as noise. */
+const position = (text: string, random = 0, modifier: "reinserted" | "invalid" = "reinserted"): BoxItem[] =>
+  [...text].map((character, index) => (index >= text.length - random ? ([character, modifier] as const) : character));
+
+export default class Noise extends Component {
+  render(): string {
+    return `
+<article id="page-noise">
+  <h2>Noise</h2>
+  <section class="text-block">
+    <p>
+      The ${new Link("segments")} chapter built every position from its neighbors, so the same neighbors always give the
+      <b>same position</b>. That is a problem when two people move an item into the same gap at the same moment: both get the
+      same string, and the database can only keep one of them.
+    </p>
+    <p>
+      The <span class="teal">noise</span> fixes it with a few <b>random digits</b> at the end of <span class="z">Z</span>. Two
+      people now get different strings, and the order is still right. This chapter builds those positions by hand.
+    </p>
+  </section>
+  <section class="text-block">
+    <h3>Two parts in <span class="z">Z</span></h3>
+    <p>
+      With noise, <span class="z">Z</span> has two parts: the <b>exact</b> digits <code>U</code>, found from the neighbors like
+      before, and then the <b>random</b> digits <code>R</code>. Its length <code>l<sub>z</sub></code> is shared between both:
+      <br />
+      <code>l<sub>z</sub> = l<sub>u</sub> + l<sub>r</sub></code>
+    </p>
+    <p>
+      <code>l<sub>r</sub></code> is the noise: <code>0</code> (off), <code>1</code> (low) or <code>2</code> (high). The presets
+      have low noise, ${lang("<code>Staquia.create</code>", { rust: "<code>Staquia::create</code>" })} has none unless it is
+      asked for (see ${new Link("concurrent-edits")}).
+    </p>
+  </section>
+  <section class="text-block">
+    <h3>Stacking with noise</h3>
+    <p>
+      <code>next</code> adds <code>1</code> to <span class="n">N</span> like before. A stacked position ended with a zero
+      (<span class="teal">mmmmn!</span>); with noise, that zero becomes a random letter:
+    </p>
+    ${new Boxes("sequence", position("mmmmnq", 1))}
+    <p>Done by hand, a stacked position is <span class="n">N</span> followed by the random letters:</p>
+  </section>
+  ${new CodeBlock("noise-stack", "javascript", `
+    // N + 1, the same as without noise: "mmmmm" → "mmmmn"
+    const n = "mmmmn";
+
+    // The noise: a random letter, never the zero ("!")
+    const letters = "abcdefghijklmnopqrstuvwxyz";
+    const noise = letters[Math.floor(Math.random() * letters.length)];
+
+    console.log(n + noise); // like "mmmmnq"
+  `, { rust: `
+    // N + 1, the same as without noise: "mmmmm" → "mmmmn"
+    let n = "mmmmn";
+
+    // The noise: a random letter, never the zero ('!')
+    let letters = "abcdefghijklmnopqrstuvwxyz";
+    let index = 16; // a random number from 0 to 25, from the generator of your choice
+    let noise = letters.chars().nth(index).unwrap_or('a');
+
+    println!("{n}{noise}"); // "mmmmnq"
+  ` })}
+  <section class="text-block">
+    <h3>Between two positions with noise</h3>
+    <p>
+      The exact part <code>U</code> must leave room for <b>any</b> random letters after it, so it is searched digit by digit,
+      starting with the <code>l<sub>n</sub></code> digits of <span class="n">N</span>:
+    </p>
+    <ol>
+      <li>Round the previous position <b>up</b> to that many digits, and the next one <b>down</b>.</li>
+      <li>If the next one is still bigger, <code>U</code> is the middle of both, rounded down. If not, try one digit more.</li>
+      <li>Add the random letters after <code>U</code>.</li>
+    </ol>
+    <p>
+      For instance, between <span class="teal">mmmmmq</span> and <span class="teal">mmmmn!</span>. With <code>5</code> digits,
+      <span class="teal">mmmmmq</span> rounds up to <span class="teal">mmmmn</span> (the dropped <span class="teal">q</span> is
+      not a zero) and <span class="teal">mmmmn!</span> rounds down to <span class="teal">mmmmn</span>: no room. With
+      <code>6</code> digits they are <span class="teal">mmmmmq</span> and <span class="teal">mmmmn!</span>, ten steps apart, so
+      <code>U</code> is five steps after <span class="teal">q</span>: <span class="teal">mmmmmv</span>. Then the random letter:
+    </p>
+    ${new Boxes("sequence", position("mmmmmvn", 1))}
+  </section>
+  ${new CodeBlock("noise-between", "javascript", `
+    import Staquia from "staquia";
+
+    // The alphabet with low noise (the presets have it by default)
+    const system = Staquia.alphabet();
+    const previous = system.forge("mmmmmq");
+    const next = system.forge("mmmmn!");
+
+    const between = system.core(previous, next);
+    if (between.ok) console.log(between.value.toString()); // "mmmmmv" and a random letter, like "mmmmmvn"
+  `, { rust: `
+    use staquia::{Noise, Options, Staquia};
+
+    // The alphabet with low noise
+    let system = Staquia::create_with_options(Options { noise: Noise::Low, ..Options::alphabet() })?;
+    let previous = system.forge("mmmmmq")?;
+    let next = system.forge("mmmmn!")?;
+
+    let between = system.core(&previous, &next)?;
+    println!("{between}"); // "mmmmmv" and a random letter, like "mmmmmvn"
+  ` })}
+  <section class="text-block">
+    <h3>Why the order never breaks</h3>
+    <p>
+      The database sorts the positions as plain strings, and any letters added after a string make it bigger. Two rules keep the
+      random letters from breaking that order.
+    </p>
+    <p>
+      <b>1. <code>U</code> is never the start of the next position.</b> Between <span class="teal">mmmmn!</span> and
+      <span class="teal">mmmmnab</span>, <span class="teal">mmmmna</span> looks like a good <code>U</code>, but with a random
+      <span class="teal">z</span> after it the position passes its neighbor:
+    </p>
+    ${new Boxes("sequence", position("mmmmnaz", 1, "invalid"))}
+    <p>
+      Rounding the next position <b>down</b> to <span class="teal">mmmmna</span> and keeping <code>U</code> below it gives
+      <span class="teal">mmmmn!</span>, and any letter after it stays between both neighbors:
+    </p>
+    ${new Boxes("sequence", position("mmmmn!n", 1))}
+    <p>
+      <b>2. The last random letter is never the zero.</b> <span class="teal">mmmmnq</span> and <span class="teal">mmmmnq!</span>
+      are different strings, so the database accepts both, but they are the same number (zeroes on the right don't change it, see
+      ${new Link("reinsertions")}), so the library could not tell their order.
+    </p>
+  </section>
+  <section class="text-block">
+    <h3>Two people at the same moment</h3>
+    <p>
+      Both see the same neighbors, so both find the same <code>U</code>; only the random letters differ. The two items end up in
+      an arbitrary order, decided by those letters, and the order never changes afterwards because the strings never change.
+    </p>
+    <p>
+      They only collide if they also pick the same random letters. With a base <code>b</code> and <code>l<sub>r</sub></code>
+      random digits (the last one never the zero) that happens once in
+      <code>b<sup>l<sub>r</sub>-1</sup> (b - 1)</code> times: <code>1</code> in <code>26</code> for the alphabet with low noise,
+      <code>1</code> in <code>1,026</code> for the default system. Once a client has seen the other position, its next position
+      is always between real neighbors, so it can't collide with it.
+    </p>
+  </section>
+  <section class="text-block">
+    <h3>Build your own</h3>
+    <p>
+      A position made by hand is as good as one made by the library, as long as it follows the rules. Pick your own random letter
+      and check that it lands between both neighbors:
+    </p>
+  </section>
+  ${new CodeBlock("noise-own", "javascript", `
+    import Staquia from "staquia";
+
+    const system = Staquia.alphabet();
+    const previous = system.forge("mmmmmq");
+    const next = system.forge("mmmmn!");
+
+    // U = "mmmmmv" (see above), and your own random letter
+    const mine = system.forge("mmmmmv" + "k");
+
+    if (previous.ok && mine.ok && next.ok) {
+      console.log(previous.value.less(mine.value) && mine.value.less(next.value)); // true
+    }
+  `, { rust: `
+    use staquia::Staquia;
+
+    let system = Staquia::alphabet();
+    let previous = system.forge("mmmmmq")?;
+    let next = system.forge("mmmmn!")?;
+
+    // U = "mmmmmv" (see above), and your own random letter
+    let mine = system.forge(&format!("mmmmmv{}", 'k'))?;
+
+    assert!(previous < mine && mine < next);
+  ` })}
+  <section class="text-block">
+    <p>
+      The random letters are taken from <span class="z">Z</span>, so fewer moves fit into the same gap. The next chapter,
+      ${new Link("maths")}, measures that, and what happens when the random letters no longer fit.
+    </p>
+  </section>
+  ${new Note(`
+    Spacing the positions again (<code>rebalance</code>, ${lang("<code>sort</code>, <code>set</code>", { rust: "<code>sort_by</code>, <code>set</code>, <code>set_untrusted</code>" })}
+    and <code>repair</code>) never adds noise: the list turns it off with ${lang("<code>deterministic()</code>", { rust: "<code>deterministic()</code>" })}
+    and back on with <code>noisy()</code>, so two clients repairing the same list get the same positions.`)}
+</article>`;
+  }
+}

@@ -11,8 +11,9 @@ export default class ErrorHandling extends Component {
   <h2>Error Handling</h2>
   <section class="text-block">
     <p>
-      The ${new Link("maths")} chapter showed that a position can reach the <span class="warn">threshold</span> or cause an
-      <span class="ichor">overflow</span>. Other things can fail too, like reading a position with characters that are not digits
+      The ${new Link("maths")} chapter showed that a position can reach the <span class="warn">threshold</span>, be a
+      <span class="warn">collision risk</span> (with ${new Link("noise")}) or cause an <span class="ichor">overflow</span>. Other
+      things can fail too, like reading a position with characters that are not digits
       of the system.
     </p>
     <p>
@@ -56,10 +57,10 @@ export default class ErrorHandling extends Component {
   </section>
   ${new CodeBlock("result-chain", "javascript", `
     const result = system.next(system.next(system.start()));
-    if (result.ok) console.log(result.value.toString()); // "mmmmo!"
+    if (result.ok) console.log(result.value.toString()); // "mmmmo" and a random letter, with Staquia.alphabet()
   `, { rust: `
     let position = system.next(&system.next(&system.start()?)?)?;
-    println!("{position}"); // "mmmmo!"
+    println!("{position}"); // "mmmmo" and a random letter, with Staquia::alphabet()
   ` })}
   <section class="text-block">
     <h3>Errors</h3>
@@ -74,6 +75,14 @@ export default class ErrorHandling extends Component {
             <td><code class="warn">ThresholdReachedError</code></td>
             <td>Position functions</td>
             <td>The position is valid but long, <code>error.position</code> contains it. Space the positions again soon.</td>
+          </tr>
+          <tr>
+            <td><code class="warn">CollisionRiskError</code></td>
+            <td>Position functions</td>
+            <td>
+              The position is valid but the random digits of the ${new Link("noise")} didn't fit whole: <code>error.position</code>
+              contains it and <code>error.random</code> how many fit. It is more likely to collide, space the positions again soon.
+            </td>
           </tr>
           <tr>
             <td><code class="ichor">OverflowError</code></td>
@@ -112,6 +121,11 @@ export default class ErrorHandling extends Component {
             <td>The position is valid but long, its <code>position</code> field contains it. Space the positions again soon.</td>
           </tr>
           <tr>
+            <td><code>PositionError::</code><br /><code class="warn">CollisionRisk</code></td>
+            <td>Position functions</td>
+            <td>The position is valid but the random digits of the ${new Link("noise")} didn't fit whole: its <code>position</code> field contains it and <code>random</code> how many fit. It is more likely to collide, space the positions again soon.</td>
+          </tr>
+          <tr>
             <td><code>PositionError::</code><br /><code class="ichor">Overflow</code></td>
             <td>Position functions</td>
             <td>There is no valid position, its <code>position</code> field contains the one that failed (<code>length</code> digits long, above the <code>limit</code> of the system).</td>
@@ -134,7 +148,7 @@ export default class ErrorHandling extends Component {
           <tr>
             <td><code class="ichor">CreateError</code></td>
             <td><code>Staquia::create</code></td>
-            <td>The configuration of the system is not valid.</td>
+            <td>The configuration of the system is not valid, for example <code>CreateError::Noise</code> when the noise doesn't leave 2 digits of <code>lz</code>.</td>
           </tr>
           <tr>
             <td><code class="ichor">LexicalError</code></td>
@@ -150,7 +164,7 @@ export default class ErrorHandling extends Component {
     </p>`)}
   </section>
   ${new CodeBlock("error-instanceof", "javascript", `
-    import Staquia, { OverflowError, ThresholdReachedError } from "staquia";
+    import Staquia, { CollisionRiskError, OverflowError, ThresholdReachedError } from "staquia";
 
     const system = Staquia.alphabet();
     const result = system.core(previous, next);
@@ -159,6 +173,9 @@ export default class ErrorHandling extends Component {
       save(result.value.toString());
     } else if (result.error instanceof ThresholdReachedError) {
       // Still a valid position, use it and space the positions again soon
+      save(result.error.position.toString());
+    } else if (result.error instanceof CollisionRiskError) {
+      // Still a valid position with fewer random digits: use it and space the positions again soon
       save(result.error.position.toString());
     } else if (result.error instanceof OverflowError) {
       // There is no room left, space the positions again before inserting
@@ -174,6 +191,10 @@ export default class ErrorHandling extends Component {
             // Still a valid position, use it and space the positions again soon
             save(&position.to_string());
         }
+        Err(PositionError::CollisionRisk { position, .. }) => {
+            // Still a valid position with fewer random digits: use it and space the positions again soon
+            save(&position.to_string());
+        }
         Err(error) if error.is_overflow() => {
             // There is no room left, space the positions again before inserting
         }
@@ -185,9 +206,11 @@ export default class ErrorHandling extends Component {
   </section>
   ${new CodeBlock("error-checks", "javascript", `
     system.isThresholdReached(position); // Its length reached lϰ
+    system.isCollisionRisk(position); // Its length is bigger than ln + lu: the random digits don't fit after it
     system.hasOverflow(position); // Its length is bigger than ln + lz
   `, { rust: `
     system.is_threshold_reached(&position); // Its length reached lϰ
+    system.is_collision_risk(&position); // Its length is bigger than ln + lu: the random digits don't fit after it
     system.has_overflow(&position); // Its length is bigger than ln + lz
   ` })}
   <section class="text-block">
@@ -219,14 +242,14 @@ export default class ErrorHandling extends Component {
           <tr><th>Variant</th><th>Reason</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>NotFound(id)</code></td><td>The item, or a neighbor passed to <code>move_to</code>, is not in the list.</td></tr>
-          <tr><td><code>NotAdjacent { previous, next }</code></td><td>The neighbors passed to <code>move_to</code> are not next to each other.</td></tr>
-          <tr><td><code>MissingNeighbors(id)</code></td><td><code>move_to</code> received no neighbor.</td></tr>
-          <tr><td><code>SelfNeighbor(id)</code></td><td><code>move_to</code> received the item itself as a neighbor.</td></tr>
-          <tr><td><code>Position(error)</code></td><td>A position could not be generated (threshold or overflow).</td></tr>
-          <tr><td><code>DuplicateId(id)</code></td><td>An item with an id that is already in the list.</td></tr>
-          <tr><td><code>InvalidPosition { id, reason }</code></td><td><code>set</code> received an item with an empty or invalid position.</td></tr>
-          <tr><td><code>NotOrdered { index, previous, id }</code></td><td><code>set</code> received items that are not sorted by position.</td></tr>
+          <tr><td><code>LexicalError::</code><br /><code>NotFound(id)</code></td><td>The item, or a neighbor passed to <code>move_to</code>, is not in the list.</td></tr>
+          <tr><td><code>LexicalError::</code><br /><code>NotAdjacent { previous, next }</code></td><td>The neighbors passed to <code>move_to</code> are not next to each other.</td></tr>
+          <tr><td><code>LexicalError::</code><br /><code>MissingNeighbors(id)</code></td><td><code>move_to</code> received no neighbor.</td></tr>
+          <tr><td><code>LexicalError::</code><br /><code>SelfNeighbor(id)</code></td><td><code>move_to</code> received the item itself as a neighbor.</td></tr>
+          <tr><td><code>LexicalError::</code><br /><code>Position(error)</code></td><td>A position could not be generated (threshold, collision risk or overflow), the <code>PositionError</code> is inside.</td></tr>
+          <tr><td><code>LexicalError::</code><br /><code>DuplicateId(id)</code></td><td>An item with an id that is already in the list.</td></tr>
+          <tr><td><code>LexicalError::</code><br /><code>InvalidPosition { id, reason }</code></td><td><code>set</code> received an item with an empty or invalid position.</td></tr>
+          <tr><td><code>LexicalError::</code><br /><code>NotOrdered { index, previous, id }</code></td><td><code>set</code> received items that are not sorted by position.</td></tr>
         </tbody>
       </table>
     </div>
@@ -240,8 +263,8 @@ export default class ErrorHandling extends Component {
     <h3>Recovering from a full gap</h3>
     <p>
       When many moves land in the same gap, a move fails with a
-      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>" })} error (the threshold or the overflow was
-      reached). Two operations space the positions again keeping the order, and return the affected items, the only rows to save:
+      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>" })} error (the threshold, the collision risk or the
+      overflow was reached). Two operations space the positions again keeping the order, and return the affected items, the only rows to save:
     </p>
     <ul>
       <li>

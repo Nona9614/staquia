@@ -66,7 +66,7 @@ export default class Example extends Component {
     <h3>Loading the items</h3>
     <p>
       <code>set</code> loads the items stored in your database, <b>already sorted by position</b>. Their order is verified with one
-      comparison per item, and it fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>NotOrdered</code>" })} error if they are not sorted.
+      comparison per item, and it fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>" })} error if they are not sorted.
     </p>
   </section>
   ${new CodeBlock("example-load", "javascript", `
@@ -148,7 +148,7 @@ export default class Example extends Component {
   <section class="text-block">
     <p>
       ${lang("<code>move</code>", { rust: "<code>move_to</code>" })} checks that both neighbors are next to each other, so a stale or wrong drop fails with a
-      ${lang(`<code>"not-adjacent"</code> or <code>"not-found"</code>`, { rust: "<code>NotAdjacent</code> or <code>NotFound</code>" })} error instead of breaking the order.
+      ${lang(`<code>"not-adjacent"</code> or <code>"not-found"</code>`, { rust: "<code>LexicalError::NotAdjacent</code> or <code>LexicalError::NotFound</code>" })} error instead of breaking the order.
     </p>
     <h3>Spacing the positions again</h3>
     <p>

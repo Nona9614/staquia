@@ -154,8 +154,9 @@ export default class Segments extends Component {
     <h3>Summary</h3>
     <p>
       <span class="n">N</span> stacks items fast and without growing, <span class="z">Z</span> makes room for the reinsertions.
-      But how do you choose the best ${new Link("number-system")} for your needs? The next chapter, ${new Link("maths")}, shows how
-      to measure it.
+      The next chapter, ${new Link("noise")}, adds random digits to <span class="z">Z</span> so two people moving an item into the
+      same gap at the same moment don't get the same position. Then ${new Link("maths")} shows how to choose and measure the best
+      ${new Link("number-system")} for your needs.
     </p>
   </section>
   ${new Note(`

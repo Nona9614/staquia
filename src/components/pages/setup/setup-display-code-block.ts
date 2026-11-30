@@ -33,24 +33,27 @@ export default class SetupDisplayCodeBlock extends Component {
       // lmax = __lmax__ (overflow above this length)
       // lϰ = __lϰ__ (threshold at this length)
       // hmax = __hmax__ (halvings per digit)
-      // __gap__ moves fit into the same gap`;
+      // __gap__ moves fit into the same gap
+      // noise = __noise__: __random__ (lr = __lr__), lu = __lu__ digits of Z for the exact part
+      // Two clients moving into the same gap at once: __odds__`;
     const presetCode = new CodeBlock(
       "setup-display-preset",
       "javascript",
       `
       import Staquia from "staquia";
       ${resilience}
-      const system = Staquia.__js_preset__({ ln: __ln__, lz: __lz__, fϰ: __fϰ__ });
+      const system = Staquia.__js_preset__({ ln: __ln__, lz: __lz__, fϰ: __fϰ__, noise: "__noise__" });
       `,
       {
         transform: bind,
         rust: `
-      use staquia::{Options, Staquia};
+      use staquia::{Noise, Options, Staquia};
       ${resilience}
       let system = Staquia::create_with_options(Options {
           ln: __ln__,
           lz: __lz__,
           threshold: __rust_threshold__,
+          noise: Noise::__rust_noise__,
           ..Options::__rust_preset__()
       })?;
       `,
@@ -73,21 +76,24 @@ export default class SetupDisplayCodeBlock extends Component {
         __ln__, // ln
         __lz__, // lz
         __fϰ__, // fϰ
+        { noise: "__noise__" },
       );
       `,
       {
         transform: bind,
         rust: `
-      use staquia::Staquia;
+      use staquia::{Noise, Options, Staquia};
       ${resilience}
-      let system = Staquia::create(
-          '__rust_zero__', // zero
-          '__rust_first__', // first
-          '__rust_last__', // last
-          __ln__, // ln
-          __lz__, // lz
-          __rust_threshold__, // fϰ
-      )?;
+      let system = Staquia::create_with_options(Options {
+          zero: '__rust_zero__',
+          first: '__rust_first__',
+          last: '__rust_last__',
+          ln: __ln__,
+          lz: __lz__,
+          threshold: __rust_threshold__,
+          noise: Noise::__rust_noise__,
+          ..Options::default()
+      })?;
       `,
       },
     )}</div>`;

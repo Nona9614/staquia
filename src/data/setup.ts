@@ -1,3 +1,5 @@
+import type { NoiseLevel } from "staquia";
+
 /** The presets of the library; an empty string is a custom range. */
 export type PresetName = "default" | "ascii" | "urlSafe" | "base36" | "alphabet";
 
@@ -40,6 +42,8 @@ export interface SetupValues {
   first: string;
   last: string;
   fϰ: number;
+  /** The random digits at the end of every new position: `"low"` for the presets, `"off"` for `Staquia.create`. */
+  noise: NoiseLevel;
 }
 
 /** The values the Setup App starts with (and resets to). */
@@ -52,4 +56,5 @@ export const setupDefaults: Readonly<SetupValues> = Object.freeze({
   first: "°",
   last: "ұ",
   fϰ: 0.15,
+  noise: "low",
 });

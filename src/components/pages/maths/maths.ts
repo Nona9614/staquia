@@ -72,7 +72,7 @@ export default class Maths extends Component {
       than the maximum (<code>l &gt; l<sub>max</sub></code>), or <span class="n">N</span> is already at its last value for
       <code>next</code> (or its first one for <code>previous</code>). <span class="teal">Staquia</span> returns ${lang(`an
       <code class="ichor">OverflowError</code>`, { rust: `a <code class="ichor">PositionError::Overflow</code> (or
-      <code class="ichor">EdgeReached</code> for <span class="n">N</span>)` })} so you can handle it.
+      <code class="ichor">PositionError::EdgeReached</code> for <span class="n">N</span>)` })} so you can handle it.
     </p>
   </section>
   <section class="text-block">
@@ -91,6 +91,27 @@ export default class Maths extends Component {
     <p>By default the <i class="teal">factor kappa</i> is <code>0.15</code>.</p>
   </section>
   <section class="text-block">
+    <h3>Collision risk</h3>
+    <p>
+      With ${new Link("noise")}, the random digits share <span class="z">Z</span> with the exact ones:
+      <code>l<sub>z</sub> = l<sub>u</sub> + l<sub>r</sub></code>. While the exact part <code>U</code> fits in its
+      <code>l<sub>u</sub></code> digits, every position gets all its <code>l<sub>r</sub></code> random digits.
+    </p>
+    <p>
+      In a crowded gap <code>U</code> can grow past <code>l<sub>u</sub></code>. The position is still created and keeps the
+      order, but only with the random digits that still fit in <code>l<sub>max</sub></code>, so it is more likely to be equal to
+      a position created at the same time by someone else. The result fails with a
+      ${lang(`<code class="ichor">CollisionRiskError</code>`, { rust: `<code class="ichor">PositionError::CollisionRisk</code>` })}:
+      like the threshold, a <span class="warn">warning</span> with the valid position inside, and the same answer, space the
+      positions again (see ${new Link("error-handling")}).
+    </p>
+    <p>
+      The three limits come in this order as a gap fills up: the <b>threshold</b> (<code>l &ge; l<sub>ϰ</sub></code>), the
+      <b>collision risk</b> (<code>U</code> longer than <code>l<sub>u</sub></code>) and the <b>overflow</b>
+      (<code>l &gt; l<sub>max</sub></code>). With the default lengths the threshold always comes first.
+    </p>
+  </section>
+  <section class="text-block">
     <h3>How many moves fit in the same gap?</h3>
     <p>
       This is the number that really matters. Stacking with <span class="n">N</span> never makes positions longer, and moving
@@ -98,12 +119,17 @@ export default class Maths extends Component {
       again into the <b>same gap</b>.
     </p>
     <p>
-      Positions start with one digit in <span class="z">Z</span>, and the threshold is reached at <code>l<sub>ϰ</sub></code>, so
+      Without noise, positions start with one digit in <span class="z">Z</span>, and the threshold is reached at <code>l<sub>ϰ</sub></code>, so
       <code>l<sub>ϰ</sub> - l<sub>n</sub> - 1</code> digits of <span class="z">Z</span> can be split before the warning. With
       the halvings of each digit, the moves into the same gap are between:
       <br />
       <code>floor(log<sub>2</sub>(b)) (l<sub>ϰ</sub> - l<sub>n</sub> - 1)</code> and
       <code>ceil(log<sub>2</sub>(b)) (l<sub>ϰ</sub> - l<sub>n</sub> - 1)</code>
+    </p>
+    <p>
+      The ${new Link("noise")} takes its random digits from <span class="z">Z</span>, so fewer moves fit. Measured with the
+      default system, a gap takes <code>110</code> to <code>121</code> moves without noise, <code>82</code> to <code>97</code>
+      with low noise and <code>75</code> to <code>88</code> with high noise (depending on the direction of the moves).
     </p>
   </section>
   <section class="text-block">

@@ -40,12 +40,12 @@ export default class RaceDemo extends Component {
   </div>
   <fieldset class="race__noise">
     <legend>Noise</legend>
-    ${noises
+    <div class="segmented">${noises
       .map(
         ([value, label], index) =>
-          `<label><input type="radio" name="${Contract.noise}" value="${value}"${index === 0 ? " checked" : ""} /> ${label}</label>`,
+          `<label><input type="radio" name="${Contract.noise}" value="${value}"${index === 0 ? " checked" : ""} /><span>${label}</span></label>`,
       )
-      .join("")}
+      .join("")}</div>
   </fieldset>
   <button type="button" class="race__run" ${Contract.run.attr("run")}>Both clients move at the same time</button>
   <div class="race__clients">

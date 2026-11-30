@@ -1,4 +1,5 @@
 import setupStore from "../stores/setup.store.ts";
+import type { SetupValues } from "../data/setup.ts";
 import { setupChanged } from "../events/app.events.ts";
 import { applyPreset, bindings, changeField } from "../services/setup.service.ts";
 import { SetupApp } from "../contract.ts";
@@ -14,7 +15,7 @@ export function hydrateSetupApp(): void {
   const binds = document.querySelectorAll<HTMLElement>(SetupApp.bind.selector);
   const dependents = (["base", "last"] as const).map((name) => [name, form.elements.namedItem(name)] as const);
   // Every input, a preset changes all of them
-  const inputs = (["zero", "first", "last", "base", "ln", "lz", "fϰ"] as const).map((name) => [name, form.elements.namedItem(name)] as const);
+  const inputs = (["zero", "first", "last", "base", "ln", "lz", "fϰ", "noise"] as const).map((name) => [name, form.elements.namedItem(name)] as const);
   const buttons = form.querySelectorAll<HTMLButtonElement>(SetupApp.preset.selector);
   const modes = document.querySelectorAll<HTMLElement>(SetupApp.mode.selector);
 
@@ -31,7 +32,8 @@ export function hydrateSetupApp(): void {
       }
       setupStore.set(change.values);
       for (const [name, input] of inputs) {
-        if (input instanceof HTMLInputElement) input.value = String(change.values[name]);
+        // The noise is a group of radio buttons: setting its value checks the matching one
+        if (input instanceof HTMLInputElement || input instanceof RadioNodeList) input.value = String(change.values[name]);
       }
       setupChanged.trigger(setupStore.values);
     });
@@ -64,7 +66,25 @@ export function hydrateSetupApp(): void {
     setupChanged.trigger(setupStore.values);
   });
 
+  // A slider fires many inputs while it is dragged: the page is updated once per frame, with the latest values. Measuring
+  // the moves with noise runs the library, so it waits until the values stop changing
+  let pending: Readonly<SetupValues> | undefined;
+  let measuring: ReturnType<typeof setTimeout> | undefined;
   setupChanged.subscribe((values) => {
+    const scheduled = pending !== undefined;
+    pending = values;
+    if (!scheduled) {
+      requestAnimationFrame(() => {
+        const latest = pending!;
+        pending = undefined;
+        update(latest, false);
+      });
+    }
+    clearTimeout(measuring);
+    measuring = setTimeout(() => update(setupStore.values, true), 200);
+  });
+
+  function update(values: Readonly<SetupValues>, measure: boolean): void {
     // Inputs that depend on others, without fighting the one being edited
     for (const [name, input] of dependents) {
       if (input instanceof HTMLInputElement && input !== document.activeElement) input.value = String(values[name]);
@@ -72,10 +92,10 @@ export function hydrateSetupApp(): void {
     // The pressed preset and the code that matches it
     for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset[SetupApp.preset.key] === values.preset));
     for (const mode of modes) mode.hidden = (mode.getAttribute(SetupApp.mode.name) === "preset") !== (values.preset !== "");
-    const bound = bindings(values);
+    const bound = bindings(values, measure);
     for (const element of binds) {
       const value = bound[element.dataset[SetupApp.bind.key]!];
       if (value !== undefined) element.textContent = String(value);
     }
-  });
+  }
 }

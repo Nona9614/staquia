@@ -32,6 +32,25 @@ export default class SetupApp extends Component {
     <input id="setup-${name}" name="${name}" type="range" min="${min}" max="${max}"${step ? ` step="${step}"` : ""} value="${this.values[name]}" />`;
   }
 
+  /** The noise: radio buttons named `noise`, so the form reads, syncs and resets them like the other inputs. */
+  #noise(): string {
+    const levels = [
+      ["off", "Off"],
+      ["low", "Low"],
+      ["high", "High"],
+    ] as const;
+    return `
+  <fieldset class="setup-calculator__noise">
+    <legend>noise = <span ${Contract.bind.attr("noise")}>${this.values.noise}</span></legend>
+    <div class="segmented">${levels
+      .map(
+        ([value, label]) =>
+          `<label><input type="radio" name="noise" value="${value}"${this.values.noise === value ? " checked" : ""} /><span>${label}</span></label>`,
+      )
+      .join("")}</div>
+  </fieldset>`;
+  }
+
   /** The preset buttons: "Default" resets the form, the others apply their preset. */
   #presets(): string {
     return presets
@@ -52,7 +71,7 @@ export default class SetupApp extends Component {
   <div class="setup-calculator__characters">${this.#character("zero")}${this.#character("first")}${this.#character("last")}
   </div>
   <div class="setup-calculator__sliders">${this.#slider("base", 4, 1537)}${this.#slider("ln", 4, 18)}${this.#slider("lz", 8, 38)}${this.#slider("fϰ", 0.1, 0.85, 0.05)}
-  </div>
+  </div>${this.#noise()}
 </form>`;
   }
 }

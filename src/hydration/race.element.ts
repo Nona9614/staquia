@@ -1,4 +1,4 @@
-import type { Noise } from "staquia";
+import type { NoiseLevel } from "staquia";
 import { race, raceMoves, raceRows, type RaceResult } from "../services/race.service.ts";
 import { Race } from "../contract.ts";
 
@@ -33,7 +33,7 @@ export default class RaceElement extends HTMLElement {
 
   #run(): void {
     const checked = this.querySelector<HTMLInputElement>(`input[name="${noiseName}"]:checked`);
-    const result = race((checked?.value ?? "off") as Noise);
+    const result = race((checked?.value ?? "off") as NoiseLevel);
     this.#write(fields.a, result.a);
     this.#write(fields.b, result.rejected ? `${result.b} (rejected), then ${result.retry}` : result.b);
     this.#write(fields.message, message(result));

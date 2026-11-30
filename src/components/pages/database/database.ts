@@ -229,7 +229,7 @@ export default class Database extends Component {
   ` })}
   <section class="text-block">
     <p>
-      If the collation is not binary, <code>set</code> fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>NotOrdered</code>" })} error instead of building a wrong list.
+      If the collation is not binary, <code>set</code> fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>" })} error instead of building a wrong list.
       Fix the collation: ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>" })} would hide the problem and rewrite positions on every load.
     </p>
     <h3>Writing</h3>
@@ -285,7 +285,7 @@ export default class Database extends Component {
     </p>
     <p>
       Without the constraint (or when merging old offline data), the duplicates reach the list. A normal <code>set</code> refuses them
-      with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>NotOrdered</code>" })} error, and ${lang("<code>set(rows, { untrusted: true })</code>", { rust: "<code>set_untrusted(rows)</code>" })} repairs them: the first row keeps its
+      with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>" })} error, and ${lang("<code>set(rows, { untrusted: true })</code>", { rust: "<code>set_untrusted(rows)</code>" })} repairs them: the first row keeps its
       position and the others get new positions right after it. Only the repaired rows are returned to be saved.
     </p>
     <h3>Validating on the server</h3>

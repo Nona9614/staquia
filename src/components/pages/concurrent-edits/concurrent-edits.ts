@@ -45,7 +45,8 @@ export default class ConcurrentEdits extends Component {
     </p>
     <p>
       With <b>noise</b>, every new position ends with one or two random digits, so the two clients get different strings and
-      both writes succeed. Try it: run the race without noise, then with noise.
+      both writes succeed. Try it: run the race without noise, then with noise. The ${new Link("noise")} chapter builds these
+      positions by hand and shows why the order never breaks.
     </p>
   </section>
   ${new RaceDemo()}
@@ -53,13 +54,15 @@ export default class ConcurrentEdits extends Component {
     <h3>Turning the noise on</h3>
     <p>
       The noise is an option of the system, in ${lang("<code>Staquia.create</code>", { rust: "<code>Options</code>" })} and
-      every preset. It is off by default, so nothing changes without it:
+      every preset. The presets have <b>low</b> noise by default;
+      ${lang("<code>Staquia.create</code> and <code>Staquia.fromCharacters</code>", { rust: "<code>Staquia::create</code> and <code>Staquia::from_characters</code>" })}
+      have none unless you pass it:
     </p>
   </section>
   ${new CodeBlock("concurrent-noise", "javascript", `
-    import Staquia, { Noise } from "staquia";
+    import Staquia from "staquia";
 
-    const system = Staquia.default({ noise: Noise.High }); // or { noise: "high" }
+    const system = Staquia.default({ noise: "high" });
 
     const start = system.start();
     if (start.ok) console.log(start.value.toString()); // "ʰʰʰʰʰ" and two random digits
@@ -78,8 +81,8 @@ export default class ConcurrentEdits extends Component {
           <tr><th>Noise</th><th>Random digits</th><th>Two clients collide (default system)</th><th>Moves into one gap (default system)</th></tr>
         </thead>
         <tbody>
-          <tr><td>${lang(`<code>"off"</code> (default)`, { rust: "<code>Noise::Off</code> (default)" })}</td><td>0</td><td>Always the same position</td><td>110 to 121</td></tr>
-          <tr><td>${lang(`<code>"low"</code>`, { rust: "<code>Noise::Low</code>" })}</td><td>1</td><td>1 in ${format(collisionOdds(1027, 1))}</td><td>82 to 97</td></tr>
+          <tr><td>${lang(`<code>"off"</code> (<code>create</code>)`, { rust: "<code>Noise::Off</code> (<code>create</code>)" })}</td><td>0</td><td>Always the same position</td><td>110 to 121</td></tr>
+          <tr><td>${lang(`<code>"low"</code> (presets)`, { rust: "<code>Noise::Low</code> (presets)" })}</td><td>1</td><td>1 in ${format(collisionOdds(1027, 1))}</td><td>82 to 97</td></tr>
           <tr><td>${lang(`<code>"high"</code>`, { rust: "<code>Noise::High</code>" })}</td><td>2</td><td>1 in ${format(collisionOdds(1027, 2))}</td><td>75 to 88</td></tr>
         </tbody>
       </table>
@@ -98,7 +101,7 @@ export default class ConcurrentEdits extends Component {
     <h3>Still a plain string order</h3>
     <p>
       The database keeps sorting the positions as plain strings with a binary collation (<code>COLLATE "C"</code>), and any
-      language can read them without the library. Two rules make sure of it:
+      language can read them without the library. Two rules make sure of it (step by step in ${new Link("noise")}):
     </p>
     <ul>
       <li>
@@ -167,7 +170,12 @@ export default class ConcurrentEdits extends Component {
     </p>
   </section>
   ${new Note(`
-    For reproducible positions in tests, pass a seeded generator as ${lang("<code>random</code> (it replaces <code>Math.random</code>)", { rust: "<code>Options::random</code> (a <code>fn() -&gt; f64</code>, <code>staquia::default_random</code> by default)" })}.`)}
+    The random digits come from <b>SplitMix64</b>, the same generator in both libraries, seeded once per
+    ${lang("page, worker or process from <code>crypto.getRandomValues</code> (it also works on plain HTTP)", { rust: "thread from the operating system" })},
+    so you never need to seed it. For the same digits on every run, in tests, call
+    ${lang("<code>noiseSeed(42)</code>", { rust: "<code>staquia::noise_seed(42)</code>" })}: the same seed gives the same positions in both
+    languages. ${lang("<code>noiseSeed()</code> takes a new seed from the platform.", { rust: "In a browser (WebAssembly), call it once with a seed from <code>crypto.getRandomValues</code>." })}
+    Never give every client the same seed (a constant or the clock), or they all draw the same digits.`)}
 </article>`;
   }
 }

@@ -1,4 +1,4 @@
-import Staquia, { LexicalList, type Noise } from "staquia";
+import Staquia, { LexicalList, type NoiseLevel } from "staquia";
 
 /** A row of the race: a product, its position, and the client that wrote it last. */
 export interface RaceRow {
@@ -48,10 +48,9 @@ function ok<T>(result: { ok: true; value: T } | { ok: false; error: unknown }): 
  * then B reloads the rows and moves its item again.
  *
  * @param noise - The noise of both clients.
- * @param random - The random source of the noise.
  */
-export function race(noise: Noise, random: () => number = Math.random): RaceResult {
-  const system = Staquia.alphabet({ noise, random });
+export function race(noise: NoiseLevel): RaceResult {
+  const system = Staquia.alphabet({ noise });
   const { a: movedA, b: movedB, after, before } = raceMoves;
 
   const rowsA = copy();
@@ -75,7 +74,7 @@ export function race(noise: Noise, random: () => number = Math.random): RaceResu
   if (rejected) {
     // B reloads the rows (with A's write) and drops its item right after "Apples" again
     const reloaded = database.map((row) => ({ ...row })).sort(byPosition);
-    const list = new LexicalList<number, RaceRow>(Staquia.alphabet({ noise, random }));
+    const list = new LexicalList<number, RaceRow>(Staquia.alphabet({ noise }));
     ok(list.set(reloaded));
     ok(list.move(movedB, after, list.find(after)!.next));
     retry = reloaded.find((row) => row.id === movedB)!.position;

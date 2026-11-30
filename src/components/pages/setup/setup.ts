@@ -48,10 +48,15 @@ export default class Setup extends Component {
       parameters. Each one still takes its lengths if your lists need more room,
       ${lang("<code>Staquia.urlSafe({ ln: 6 })</code>", { rust: "<code>Options { ln: 6, ..Options::url_safe() }</code>" })}.
     </p>
+    <p>
+      Every preset has <b>low noise</b>: one random digit at the end of every new position, so two people moving an item into the
+      same place at the same time don't get the same position (see ${new Link("concurrent-edits")}). The table shows the start
+      positions without it, ${lang(`<code>{ noise: "off" }</code>`, { rust: "<code>noise: Noise::Off</code>" })}.
+    </p>
     <div class="table__container">
       <table class="table">
         <thead>
-          <tr><th>Preset</th><th>Base</th><th>Start</th><th>Bits per byte</th><th>Pick it when</th></tr>
+          <tr><th>Preset</th><th>Base</th><th>Start without noise</th><th>Bits per byte</th><th>Pick it when</th></tr>
         </thead>
         <tbody>
           <tr><td>${lang("<code>Staquia.ascii()</code>", { rust: "<code>Staquia::ascii()</code>" })}</td><td>90</td><td><code>PPPPP!</code></td><td>6.5</td><td>You want <b>plain ASCII</b>: the most compact per byte, and no <code>'</code>, <code>\\</code> or <code>\`</code> to escape in JSON, SQL or logs.</td></tr>
@@ -78,6 +83,12 @@ export default class Setup extends Component {
     <p>
       To choose your own values, pick a preset below and change it in the <span class="azure">Setup App</span>, or type your
       own characters. The formulas are explained in the ${new Link("maths")} chapter.
+    </p>
+    <p>
+      The app starts with the default system and its <b>low noise</b>, like ${lang("<code>Staquia.default()</code>", { rust: "<code>Staquia::default()</code>" })}.
+      Choose <b>off</b>, <b>low</b> or <b>high</b> below to see what the ${new Link("noise")} costs and buys: the random digits
+      and the collision odds of two clients moving into the same gap at once. Without noise the moves into the same gap come from
+      the formula of ${new Link("maths")}; with noise they are counted by running the library on your system.
     </p>
   </section>
   ${new SetupApp()}

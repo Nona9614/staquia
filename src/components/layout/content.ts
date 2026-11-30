@@ -7,6 +7,7 @@ import NumberSystem from "../pages/number-system/number-system.ts";
 import Positions from "../pages/positions/positions.ts";
 import Reinsertions from "../pages/reinsertions/reinsertions.ts";
 import Segments from "../pages/segments/segments.ts";
+import Noise from "../pages/noise/noise.ts";
 import Maths from "../pages/maths/maths.ts";
 import ErrorHandling from "../pages/error-handling/error-handling.ts";
 import Example from "../pages/example/example.ts";
@@ -30,6 +31,7 @@ const views: Record<Page, new () => Component> = {
   positions: Positions,
   reinsertions: Reinsertions,
   segments: Segments,
+  noise: Noise,
   maths: Maths,
   "error-handling": ErrorHandling,
   example: Example,

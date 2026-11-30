@@ -1172,7 +1172,8 @@ article {
     "menu"
     "description"
     "characters"
-    "sliders";
+    "sliders"
+    "noise";
 }
 
 .setup-calculator__preset-description {
@@ -1227,6 +1228,86 @@ article {
 
   input[type="range"] {
     accent-color: var(--color-button);
+  }
+}
+
+.setup-calculator__noise {
+  grid-area: noise;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: var(--color-input-label);
+
+  legend {
+    width: 100%;
+    padding: 0;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+}
+
+/*
+ * A group of radio buttons drawn as one segmented control, like the preset buttons. The radios stay in the page (invisible
+ * on top of their option), so the keyboard, the arrow keys and the screen readers work as with plain radio buttons.
+ */
+.segmented {
+  display: inline-flex;
+  max-width: 100%;
+  border: var(--size-divider) solid var(--color-button);
+  border-radius: 6px;
+  overflow: hidden;
+  /* The size of the surrounding text: the preset buttons' size in the Setup App, the body text in the race */
+  font-size: inherit;
+
+  label {
+    position: relative;
+    display: flex;
+    cursor: pointer;
+  }
+
+  label + label {
+    border-left: var(--size-divider) solid var(--color-button);
+  }
+
+  input[type="radio"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  span {
+    /* In em, so the options shrink with the text and fit one row on a phone */
+    padding: 0.15em 0.7em;
+    color: var(--color-text);
+    white-space: nowrap;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  label:hover span {
+    background-color: var(--color-nav-pill);
+  }
+
+  input:checked + span {
+    color: var(--color-button-text);
+    background-color: var(--color-button);
+  }
+
+  input:checked:hover + span {
+    background-color: var(--color-button-hover);
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid var(--color-input-border);
+    outline-offset: -4px;
   }
 }
 
@@ -1638,15 +1719,16 @@ article {
 }
 
 .race__noise {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2rem;
+  display: grid;
+  justify-items: start;
   margin: 0;
-  border: var(--size-divider) solid var(--color-border);
-  border-radius: 4px;
+  padding: 0;
+  border: none;
 
-  label {
-    cursor: pointer;
+  legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
   }
 }
 
