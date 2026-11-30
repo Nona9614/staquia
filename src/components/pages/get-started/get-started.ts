@@ -7,6 +7,7 @@ import StaquiaList from "../../shared/staquia-list.ts";
 import { version } from "../../../data/app.ts";
 import { languages } from "../../../data/languages.ts";
 import { lang, only } from "../../shared/lang.ts";
+import { example, stackblitz } from "../../../data/stackblitz.ts";
 
 export default class GetStarted extends Component {
   render(): string {
@@ -118,6 +119,15 @@ export default class GetStarted extends Component {
         Ok(())
     }
   ` })}
+  ${only("javascript", `
+  <section class="text-block">
+    <p>
+      <b>Try it in your browser</b>, nothing to install (StackBlitz):
+      ${example(stackblitz.basics, "positions in five minutes")},
+      ${example(stackblitz.dragAndDrop, "drag and drop saving one row per move")} and
+      ${example(stackblitz.fullGap, "a full gap and its repair")}.
+    </p>
+  </section>`)}
   <section class="text-block">
     <p>
       To understand how it works, continue with the ${new Link("introduction")} chapter or open the ${new DocsButton()} from here.

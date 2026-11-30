@@ -3,6 +3,7 @@ import CodeBlock from "../../shared/code-block.ts";
 import Link from "../../shared/link.ts";
 import Note from "../../shared/note.ts";
 import { lang, only } from "../../shared/lang.ts";
+import { example, stackblitz } from "../../../data/stackblitz.ts";
 import StaquiaList from "../../shared/staquia-list.ts";
 
 export default class DragAndDrop extends Component {
@@ -25,6 +26,7 @@ export default class DragAndDrop extends Component {
       ${lang("<code>list.move</code>", { rust: "<code>list.move_to</code>" })}${lang("", { rust: " in your server" })}.
       ${lang("Each item carries its id in a <code>data-id</code> attribute:", { rust: "" })}
     </p>
+    ${only("javascript", `<p>The whole example runs in StackBlitz: ${example(stackblitz.dragAndDrop, "open the drag and drop example")}.</p>`)}
   </section>
   ${only("javascript", `${new CodeBlock("drag-and-drop-html", "html", `
     <ul id="tasks">

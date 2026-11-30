@@ -2,6 +2,7 @@ import Component from "../../component.ts";
 import CodeBlock from "../../shared/code-block.ts";
 import Link from "../../shared/link.ts";
 import { lang, only } from "../../shared/lang.ts";
+import { example, stackblitz } from "../../../data/stackblitz.ts";
 
 /** The errors of a list, and how to recover from a full gap with a repair. */
 export default class ListErrors extends Component {
@@ -60,6 +61,7 @@ export default class ListErrors extends Component {
       ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>" })} error (the threshold, the collision risk or the
       overflow was reached). Two operations space the positions again keeping the order, and return the affected items, the only rows to save:
     </p>
+    ${only("javascript", `<p>See it happen in StackBlitz: ${example(stackblitz.fullGap, "fill a gap until it's full, then repair it")}.</p>`)}
     <ul>
       <li>
         <code>repair</code> spaces only the positions <b>around one item</b>: the item and 8 items on each side (the <i>reach</i>)
