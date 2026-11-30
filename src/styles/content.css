@@ -1,0 +1,148 @@
+/* The content area, the pages and the footer. */
+
+/* Content and pages ------------------------------------------------------- */
+
+.content {
+  /* Box sizes use cqi: a percentage of this column, not of the window (the navigator takes part of it) */
+  container: content / inline-size;
+  height: calc(100% - var(--size-header-height));
+  width: calc(100% - var(--size-nav-width));
+  margin-left: var(--size-nav-width);
+  overflow: auto;
+}
+
+.page {
+  width: 100%;
+}
+
+article {
+  animation: 0.3s ease 0s 1 normal none running fade-in;
+  padding: 0.25rem var(--size-article-inset);
+
+  .doc-button,
+  .api-button {
+    padding: 0 0.45em;
+    margin-inline: 0.2em 0.35em;
+  }
+
+  h1,
+  h2 {
+    font-size: var(--font-size-title);
+    text-align: center;
+  }
+
+  h2 {
+    color: var(--color-text-muted);
+  }
+
+  code {
+    color: var(--color-code-inline);
+    background-color: var(--color-code-inline-background);
+    padding: 0.05em 0.3em;
+    border-radius: 0.25rem;
+  }
+
+  .n {
+    color: var(--color-segment-n);
+  }
+
+  .z {
+    color: var(--color-segment-z);
+  }
+}
+
+.text-block {
+  line-height: var(--line-height-text);
+  font-size: var(--font-size-text);
+
+  a {
+    color: var(--color-link);
+
+    &:visited {
+      color: var(--color-link-visited);
+    }
+  }
+}
+
+/* Footer ------------------------------------------------------------------ */
+
+.footer {
+  /* Starts at the same edge as the page text and the divider, with room above and below */
+  padding: 1rem var(--size-article-inset) 2rem;
+  font-size: var(--font-size-text);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+/*
+ * A link with an arrow beside both of its lines, so the label ("Previous") and the page name
+ * share the same edge. The negative margin keeps the text on the page edge while the hover pill
+ * extends around it.
+ */
+.footer__button {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  margin-inline: -0.75rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  color: var(--color-link);
+
+  &::before,
+  &::after {
+    grid-row: 1 / span 2;
+    font-size: 1.6em;
+    line-height: 1;
+    color: var(--color-text-muted);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-nav-pill-hover);
+  }
+}
+
+.footer__content {
+  text-transform: capitalize;
+  font-weight: bolder;
+  font-size: max(0.75rem, 0.7em);
+  color: var(--color-text);
+}
+
+.footer__name {
+  font-size: 0.9em;
+}
+
+.footer__button__previous {
+  text-align: left;
+
+  &::before {
+    content: "‹";
+    grid-column: 1;
+  }
+
+  .footer__content,
+  .footer__name {
+    grid-column: 2;
+  }
+}
+
+.footer__button__next {
+  /* On the first page there is no "previous": "next" still goes to the right */
+  margin-inline-start: auto;
+  text-align: right;
+
+  &::after {
+    content: "›";
+    grid-column: 2;
+  }
+
+  .footer__content,
+  .footer__name {
+    grid-column: 1;
+  }
+}

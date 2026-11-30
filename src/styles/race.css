@@ -1,0 +1,101 @@
+/* The race of two clients (Concurrent Edits page). */
+
+/* <staquia-race>: two clients moving an item into the same gap at the same time (Concurrent Edits page) */
+.race {
+  display: grid;
+  gap: 1.5rem;
+  margin: 2rem 0;
+  padding: 1.5rem;
+  border: var(--size-divider) solid var(--color-border);
+  border-radius: 6px;
+  font-size: calc(var(--font-size-text) * 0.85);
+
+  h4 {
+    margin: 0 0 0.5rem;
+  }
+
+  p {
+    margin: 0.25rem 0;
+  }
+
+  ol {
+    margin: 0;
+    padding-left: 2rem;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 22rem;
+  }
+}
+
+.race__noise {
+  display: grid;
+  justify-items: start;
+  margin: 0;
+  padding: 0;
+  border: none;
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+  }
+}
+
+.race__run {
+  justify-self: start;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  padding: 0.5rem var(--font-size-text);
+  border: none;
+  border-radius: 4px;
+  color: var(--color-button-text);
+  background-color: var(--color-button);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-button-hover);
+  }
+}
+
+.race__clients {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.race__client {
+  padding: 1rem;
+  border-radius: 4px;
+  background-color: var(--color-code-inline-background);
+}
+
+.race__position code {
+  overflow-wrap: anywhere;
+}
+
+.race__moved {
+  font-weight: bold;
+}
+
+.race[data-outcome="rejected"] .race__message {
+  color: var(--color-error);
+}
+
+.race[data-outcome="saved"] .race__message {
+  color: var(--color-text-teal);
+}
+
+@media (max-width: 670px) {
+  .race {
+    padding: 1rem;
+  }
+
+  .race__clients {
+    grid-template-columns: 1fr;
+  }
+}

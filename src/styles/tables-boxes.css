@@ -1,0 +1,114 @@
+/* Tables and the themed boxes. */
+
+/* Table ------------------------------------------------------------------- */
+
+.table__container {
+  overflow-x: auto;
+  margin: 1rem 0;
+  font-size: calc(var(--font-size-text) * 0.8);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.5;
+
+  /* Wide tables scroll sideways on small screens instead of squeezing their columns */
+  &.table--wide {
+    min-width: 46rem;
+  }
+
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  th {
+    color: var(--color-text-muted);
+    border-bottom-width: 2px;
+  }
+
+  code {
+    white-space: nowrap;
+  }
+}
+
+/* Boxes ------------------------------------------------------------------- */
+
+.box-container {
+  display: flex;
+  flex-wrap: nowrap;
+  /* Centered while it fits, and never cut on the left when it doesn't */
+  justify-content: safe center;
+  align-items: center;
+  gap: var(--box-gap);
+  min-width: 100%;
+  overflow: auto;
+  padding: 1rem 0.25rem;
+
+  .box {
+    height: var(--box-size);
+    width: var(--box-size);
+    flex: 0 0 auto;
+    overflow: hidden;
+    font-size: var(--box-font-size);
+    border-radius: 0.25rem;
+    background-color: var(--color-box-background);
+    color: var(--color-box-accent);
+    box-shadow: var(--shadow-box);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .box-symbol {
+    height: var(--box-size);
+    width: calc(var(--box-size) * 0.6);
+    flex: 0 0 auto;
+    font-size: calc(var(--box-font-size) * 1.4);
+    color: var(--color-box-symbol);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .box--reinserted {
+    color: whitesmoke;
+    background-color: var(--palette-teal-deep);
+  }
+
+  .box--invalid {
+    color: whitesmoke;
+    background-color: var(--palette-ichor-darker);
+  }
+
+  .box--number {
+    color: whitesmoke;
+    background-color: var(--palette-olive-deep);
+  }
+}
+
+/*
+ * Showcase: a few big boxes where the comparison is the lesson (a < ab < b, d + a = e).
+ * On a phone the longest one (4 boxes and 3 operators) still fits the column.
+ */
+.box-container--showcase {
+  --box-size: clamp(2.25rem, 11cqi, 7.5rem);
+  --box-font-size: calc(var(--box-size) * 0.45);
+  /* On narrow columns the gaps shrink first, so the boxes keep their size */
+  --box-gap: clamp(0.25rem, 2cqi - 0.25rem, 1.25rem);
+}
+
+/*
+ * Sequence: up to 8 boxes showing where an item lands between its neighbors,
+ * so the row must fit a phone without scrolling sideways.
+ */
+.box-container--sequence {
+  --box-size: clamp(1.75rem, 7cqi, 4.5rem);
+  --box-font-size: max(0.75rem, calc(var(--box-size) * 0.42));
+  /* On narrow columns the gaps shrink first, so the boxes keep their size */
+  --box-gap: clamp(0.125rem, 1.5cqi - 0.25rem, 1.5rem);
+}

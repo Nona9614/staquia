@@ -1,0 +1,192 @@
+/* The page specific styles: introduction, number system, positions and maths. */
+
+/* Page: introduction ------------------------------------------------------ */
+
+#page-introduction {
+  padding: 1rem 2rem;
+
+  .questions {
+    list-style: none;
+    margin: 0;
+    font-size: var(--font-size-text);
+
+    li {
+      margin: 10px 0;
+
+      &::marker {
+        content: "👉 ";
+      }
+    }
+  }
+}
+
+/* Page: number system ----------------------------------------------------- */
+
+.text-block .list {
+  margin: 0;
+  list-style: none;
+}
+
+.list__item:not(.list__item--invalid)::marker {
+  content: "✓    ";
+  color: var(--palette-teal);
+  font-weight: bolder;
+}
+
+.list__item--invalid::marker {
+  content: "✗    ";
+  color: var(--palette-ichor-dark);
+  font-weight: bolder;
+}
+
+.letters {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  .subtitle {
+    font-size: var(--font-size-text);
+    display: block;
+    text-align: center;
+    font-weight: normal;
+  }
+}
+
+/* Grid: a reference read at a glance, with letters bigger than the text and as many columns as fit */
+.letters__body {
+  width: 100%;
+  margin: 0;
+  padding: 1rem 0.5rem;
+  list-style: none;
+  font-size: clamp(1.15rem, 2.6cqi, 2.25rem);
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(4rem, 9cqi, 7rem), 1fr));
+
+  > li {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    outline: 1px solid var(--color-box-border);
+    color: var(--color-box-text);
+    background-color: var(--color-box-background);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    :nth-child(2) {
+      color: var(--palette-charcoal-lighter);
+    }
+
+    :nth-child(3) {
+      color: var(--color-box-accent);
+    }
+  }
+}
+
+/* Page: positions --------------------------------------------------------- */
+
+.market-list__container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.market-list {
+  font-size: var(--font-size-text);
+  background-color: var(--palette-grey-lighter);
+  padding: 0.25rem 0.5rem;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  justify-content: center;
+
+  .title {
+    text-align: center;
+    font-style: italic;
+    color: var(--palette-charcoal-lighter);
+    border-bottom: 2px solid var(--palette-ichor-darker);
+  }
+
+  .list {
+    min-width: 30rem;
+    margin: 0;
+    list-style: none;
+    counter-reset: list;
+
+    > li {
+      color: var(--palette-grey-darker);
+      list-style: none;
+      margin: 0.25rem 0 0.25rem 0.25rem;
+      counter-increment: list;
+
+      &::marker {
+        content: counter(list, lower-alpha) ")\a0";
+        font-weight: bolder;
+      }
+
+      &::after {
+        display: block;
+        content: " ";
+        border-bottom: 1px solid var(--palette-grey);
+      }
+    }
+  }
+}
+
+/* Page: maths ------------------------------------------------------------- */
+
+#maths code {
+  white-space: nowrap;
+}
+
+.race-list__container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.race-list {
+  font-size: var(--font-size-text);
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  background-color: var(--palette-grey-lighter);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: 27rem;
+  justify-content: center;
+  align-items: center;
+
+  .title {
+    text-align: center;
+    font-style: italic;
+    color: var(--palette-charcoal-light);
+  }
+
+  hr {
+    width: 98%;
+    border: 1px solid var(--palette-gold);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+
+    li {
+      color: var(--palette-grey-darker);
+
+      code {
+        color: var(--palette-gold-dark);
+      }
+
+      &::marker {
+        content: "🍰 ";
+      }
+
+      &::after {
+        display: block;
+        content: " ";
+        border-bottom: 1px solid var(--palette-grey);
+      }
+    }
+  }
+}

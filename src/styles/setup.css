@@ -1,0 +1,183 @@
+/* The Setup App. */
+
+/* Page: setup ------------------------------------------------------------- */
+
+.setup-calculator {
+  font-size: var(--font-size-title);
+  display: grid;
+  gap: 1rem;
+  grid-template-areas:
+    "menu"
+    "description"
+    "characters"
+    "sliders"
+    "noise";
+}
+
+.setup-calculator__preset-description {
+  grid-area: description;
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-text);
+  color: var(--color-input-label);
+}
+
+.setup-calculator__characters {
+  grid-area: characters;
+  justify-content: center;
+  display: flex;
+  gap: var(--font-size-title);
+
+  label {
+    font-size: inherit;
+    color: var(--color-input-label);
+    display: grid;
+    gap: 0.5rem;
+
+    span {
+      touch-action: none;
+      user-select: none;
+      text-align: center;
+    }
+
+    input {
+      font-family: inherit;
+      font-size: inherit;
+      height: var(--size-input-box);
+      width: var(--size-input-box);
+      color: var(--color-input-text);
+      background-color: var(--color-input-background);
+      text-align: center;
+      border: none;
+      border-radius: 2px;
+      outline: 2px solid var(--color-input-border);
+    }
+  }
+}
+
+.setup-calculator__characters input[aria-invalid="true"] {
+  outline-color: var(--color-error);
+}
+
+.setup-calculator__sliders {
+  color: var(--color-input-label);
+  grid-area: sliders;
+  display: grid;
+
+  input[type="range"] {
+    accent-color: var(--color-button);
+  }
+}
+
+.setup-calculator__noise {
+  grid-area: noise;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: var(--color-input-label);
+
+  legend {
+    width: 100%;
+    padding: 0;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+}
+
+/*
+ * A group of radio buttons drawn as one segmented control, like the preset buttons. The radios stay in the page (invisible
+ * on top of their option), so the keyboard, the arrow keys and the screen readers work as with plain radio buttons.
+ */
+.segmented {
+  display: inline-flex;
+  max-width: 100%;
+  border: var(--size-divider) solid var(--color-button);
+  border-radius: 6px;
+  overflow: hidden;
+  /* The size of the surrounding text: the preset buttons' size in the Setup App, the body text in the race */
+  font-size: inherit;
+
+  label {
+    position: relative;
+    display: flex;
+    cursor: pointer;
+  }
+
+  label + label {
+    border-left: var(--size-divider) solid var(--color-button);
+  }
+
+  input[type="radio"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  span {
+    /* In em, so the options shrink with the text and fit one row on a phone */
+    padding: 0.15em 0.7em;
+    color: var(--color-text);
+    white-space: nowrap;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  label:hover span {
+    background-color: var(--color-nav-pill);
+  }
+
+  input:checked + span {
+    color: var(--color-button-text);
+    background-color: var(--color-button);
+  }
+
+  input:checked:hover + span {
+    background-color: var(--color-button-hover);
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid var(--color-input-border);
+    outline-offset: -4px;
+  }
+}
+
+.setup-calculator__menu {
+  padding: 0;
+  grid-area: menu;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.setup-calculator__preset {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  padding: 4px var(--font-size-text);
+  border-width: 1px;
+  border-radius: 4px;
+  color: white;
+  background-color: var(--color-button);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-button-hover);
+  }
+
+  /* The selected preset */
+  &[aria-pressed="true"] {
+    outline: 2px solid var(--color-input-border);
+    outline-offset: 2px;
+    background-color: var(--color-button-hover);
+  }
+}

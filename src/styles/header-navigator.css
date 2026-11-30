@@ -1,0 +1,200 @@
+/* The header and the navigator, wide and narrow. */
+
+/* Header ------------------------------------------------------------------ */
+
+.header {
+  /* The same inset as the nav icons (nav item + nav link padding), so the logo sits over them */
+  --header-inset: calc(0.15rem + 0.5rem);
+  height: var(--size-header-height);
+  color: var(--color-text);
+  /* Mirrored on both sides */
+  padding-inline: var(--header-inset);
+  border-bottom: var(--size-divider) solid var(--color-border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  > h1 {
+    margin: 0;
+    font-weight: lighter;
+    font-size: 2.25rem;
+    line-height: 1;
+  }
+}
+
+.logo {
+  flex: 0 0 auto;
+  width: var(--size-nav-icon);
+  height: var(--size-nav-icon);
+  background-color: whitesmoke;
+  border-radius: 4px;
+}
+
+/* The two header buttons are a pair: same height, radius, icon size and text, icon first */
+.github-button,
+.header .api-button {
+  flex: 0 0 auto;
+  height: var(--size-header-button);
+  padding: 0 0.75rem;
+  margin: 0;
+  gap: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  font-size: 0.95rem;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: none;
+}
+
+/* Secondary: outlined */
+.github-button {
+  color: var(--color-text);
+  background-color: transparent;
+  border: var(--size-divider) solid var(--color-border);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-nav-pill-hover);
+  }
+}
+
+.github-button__icon {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Primary: filled */
+.header .api-button {
+  border: var(--size-divider) solid transparent;
+
+  i {
+    font-size: 1.15rem;
+  }
+}
+
+/* Navigator --------------------------------------------------------------- */
+
+.nav {
+  /* The links switch to the narrow layout and the short labels by the width of the navigator itself */
+  container: nav / inline-size;
+  position: absolute;
+  top: var(--size-header-height);
+  height: calc(100% - var(--size-header-height));
+  width: var(--size-nav-width);
+  padding: 0.5rem 0;
+  box-shadow: var(--size-divider) 0 0 0 var(--color-border);
+  transition-duration: 225ms;
+  transition-property: flex-basis, width;
+  transition-timing-function: ease-in-out;
+}
+
+.nav__list {
+  list-style: none;
+  height: 100%;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* The column never grows wider than the navigator, so a long label can't push the links off-center */
+  grid-template-columns: minmax(0, 1fr);
+  /* A small minimum gap: on tall screens the rows still stretch, on short ones they fit before scrolling */
+  gap: 0.25rem;
+  /*
+   * When the links don't fit (short windows, phones) a thin scrollbar shows there are more pages below. The narrow
+   * navigator reserves its space on both sides (see below) so the centered links stay centered.
+   */
+  scrollbar-width: thin;
+}
+
+.nav__item {
+  user-select: none;
+  width: 100%;
+  margin: 0;
+  padding: 0 0.15rem;
+  color: var(--color-text);
+}
+
+.nav__link {
+  width: 100%;
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+
+  svg {
+    flex: 0 0 auto;
+    color: inherit;
+    height: var(--size-nav-icon);
+    width: var(--size-nav-icon);
+  }
+
+  .nav__item__text {
+    color: inherit;
+    font-size: 1.1rem;
+    text-align: center;
+    text-wrap: wrap;
+  }
+
+  /* Only one label is shown, see the narrow navigator below */
+  .nav__item__text--short {
+    display: none;
+  }
+
+  /* The full title stays on one line next to its icon; a title too long for the navigator ends with "…" */
+  .nav__item__text--full,
+  .nav__item__text:only-child {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-nav-pill-hover);
+  }
+
+  /* The current page: its color and a pill, so it isn't marked by color alone */
+  &[aria-current="page"] {
+    color: var(--color-nav-selected);
+    background-color: var(--color-nav-pill);
+  }
+}
+
+/* Narrow navigator: icon over a one-word label, with room on both sides */
+@container nav (max-width: 120px) {
+  /* The scrollbar space on both sides, so the centered icons stay centered with or without it */
+  .nav__list {
+    scrollbar-gutter: stable both-edges;
+  }
+
+  .nav__item {
+    padding: 0 0.25rem;
+  }
+
+  .nav__link {
+    flex-direction: column;
+    gap: 0;
+    padding: 0.35rem 0.15rem;
+
+    .nav__item__text {
+      font-size: 0.75rem;
+    }
+
+    .nav__item__text--full {
+      display: none;
+    }
+
+    .nav__item__text--short {
+      display: inline;
+    }
+  }
+}

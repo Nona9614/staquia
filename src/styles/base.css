@@ -1,0 +1,210 @@
+/* Fonts, theme colors (light and dark) and the base elements. */
+
+/* Fonts ------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Montserrat";
+  font-weight: 400;
+  font-style: normal;
+  src: url("../assets/fonts/Montserrat-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* Custom properties --------------------------------------------------------
+ *
+ * --palette-<hue>[-<step>]                Raw colors, the same in both themes (see the end of the file).
+ * --color-<role>                          Themed colors: set once per theme below, used by the rules.
+ * --color-<component>-<part>[-<state>]    Themed colors of one component.
+ * --color-code-<token>                    Colors of the code samples (VS Code Dark+, the same in both themes).
+ * --shadow-<component>                    Themed shadows.
+ * --size-<thing>                          Layout sizes.
+ * --font-size-<role>, --line-height-<role> Typography.
+ * --box-*                                 Local to a row of boxes, set by its variant.
+ * ------------------------------------------------------------------------- */
+
+:root {
+  font-family: "Montserrat", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--color-text);
+  background-color: var(--color-background);
+
+  --size-header-height: 60px;
+  /* The side space of a page: its text, the divider and the footer all start at it */
+  --size-article-inset: 2rem;
+  --size-nav-width: 240px;
+  /* The nav icons and the logo above them */
+  --size-nav-icon: 2.2rem;
+  /* The lines between the header, the navigator and the content */
+  --size-divider: 1px;
+  /* Buttons of the header */
+  --size-header-button: 2.25rem;
+  --size-code-max-height: 510px;
+  --size-input-box: 5rem;
+  --font-size-text: 1.5rem;
+  --font-size-title: 2.5rem;
+  --line-height-text: 2.3rem;
+}
+
+/* Light theme */
+@media (prefers-color-scheme: light) {
+  :root {
+    /* Text and surfaces */
+    --color-text: var(--palette-charcoal-light);
+    --color-text-muted: var(--palette-grey-dark);
+    --color-text-azure: var(--palette-azure);
+    --color-text-teal: var(--palette-teal);
+    --color-text-gold: var(--palette-gold-darker);
+    --color-background: var(--palette-grey-lighter);
+    --color-border: var(--palette-grey-light);
+    --color-shadow: var(--palette-grey);
+    /* Errors and "bad" values: the ichor red, softer than a pure red */
+    --color-error: var(--palette-ichor-dark);
+    --color-warning: var(--palette-gold-darker);
+    /* Inline code: on a subtle chip, so it is recognized by its shape too (and never confused with Z) */
+    --color-code-inline: hsl(20, 80%, 36%);
+    --color-code-inline-background: rgb(0 0 0 / 6%);
+    /* Links and buttons */
+    --color-link: #0f8a75;
+    --color-link-visited: #0a5c4e;
+    --color-button: #0f8a75;
+    --color-button-hover: #4ca193;
+    --color-button-text: whitesmoke;
+    --color-api-button: var(--palette-azure);
+    --color-api-button-hover: var(--palette-azure-light);
+    --color-doc-button: var(--palette-teal);
+    --color-doc-button-hover: var(--palette-teal-light);
+    --color-nav-selected: #0e7d6a;
+    --color-nav-pill: rgb(15 138 117 / 14%);
+    --color-nav-pill-hover: rgb(15 138 117 / 8%);
+    /* Segments of a position */
+    /* N and Z: violet and orange stay apart for red-green color blindness too */
+    --color-segment-n: var(--palette-violet);
+    --color-segment-z: var(--palette-orange-darker);
+    /* Inputs of the Setup App */
+    --color-input-background: white;
+    --color-input-text: var(--palette-charcoal);
+    --color-input-border: var(--palette-grey-dark);
+    --color-input-label: var(--palette-grey-dark);
+    /* Letter boxes: light boxes on the light theme */
+    --color-box-background: hsl(0deg 0% 95% / 80%);
+    --color-box-text: var(--palette-charcoal);
+    --color-box-accent: var(--palette-teal);
+    --color-box-border: var(--palette-grey);
+    --color-box-symbol: var(--palette-grey-darker);
+    --shadow-box: 4px 5px 10px 2px var(--palette-grey);
+    /* Notes */
+    --color-note-border: rgba(100, 180, 200, 0.8);
+    --color-note-background: rgba(100, 180, 200, 0.2);
+    --color-note-title: var(--palette-azure-dark);
+    --color-note-code: var(--palette-azure);
+    --color-note-marker: var(--palette-azure);
+  }
+}
+
+/* Dark theme */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Text and surfaces */
+    --color-text: var(--palette-grey-light);
+    --color-text-muted: var(--palette-grey);
+    --color-text-azure: var(--palette-azure-light);
+    --color-text-teal: var(--palette-teal-light);
+    --color-text-gold: var(--palette-gold);
+    --color-background: var(--palette-charcoal);
+    --color-border: var(--palette-grey);
+    --color-shadow: var(--palette-charcoal-darker);
+    /* Errors and "bad" values: the ichor red, softer than a pure red */
+    --color-error: var(--palette-ichor-light);
+    --color-warning: var(--palette-gold-dark);
+    /* Inline code: on a subtle chip, so it is recognized by its shape too (and never confused with Z) */
+    --color-code-inline: hsl(17, 45%, 68%);
+    --color-code-inline-background: rgb(255 255 255 / 7%);
+    /* Links and buttons */
+    --color-link: #8bc4ba;
+    --color-link-visited: #95c1b9;
+    --color-button: #4c8d81;
+    --color-button-hover: #629c92;
+    --color-button-text: whitesmoke;
+    --color-api-button: var(--palette-azure-dark);
+    --color-api-button-hover: var(--palette-azure-darker);
+    --color-doc-button: var(--palette-teal-dark);
+    --color-doc-button-hover: var(--palette-teal-darker);
+    --color-nav-selected: var(--palette-teal-light);
+    --color-nav-pill: rgb(139 196 186 / 16%);
+    --color-nav-pill-hover: rgb(139 196 186 / 8%);
+    /* Segments of a position */
+    /* N and Z: violet and orange stay apart for red-green color blindness too */
+    --color-segment-n: var(--palette-violet-light);
+    --color-segment-z: var(--palette-orange-light);
+    /* Inputs of the Setup App */
+    --color-input-background: var(--palette-charcoal-light);
+    --color-input-text: var(--palette-grey-light);
+    --color-input-border: var(--palette-grey);
+    --color-input-label: var(--palette-grey);
+    /* Letter boxes: dark boxes on the dark theme */
+    --color-box-background: hsl(0deg 0% 10% / 80%);
+    --color-box-text: var(--palette-grey-light);
+    --color-box-accent: var(--palette-teal-light);
+    --color-box-border: var(--palette-grey-light);
+    --color-box-symbol: var(--palette-grey);
+    --shadow-box: 2px 2px 4px 2px var(--palette-charcoal-darker);
+    /* Notes */
+    --color-note-border: rgba(100, 180, 200, 0.8);
+    --color-note-background: rgba(0, 31, 38, 0.7);
+    --color-note-title: var(--palette-azure-light);
+    --color-note-code: var(--palette-azure-light);
+    --color-note-marker: var(--palette-azure-lighter);
+  }
+}
+
+/* Text accents */
+.azure {
+  color: var(--color-text-azure);
+}
+
+.teal {
+  color: var(--color-text-teal);
+}
+
+.gold {
+  color: var(--color-text-gold);
+}
+
+.ichor {
+  color: var(--color-error);
+}
+
+.warn {
+  color: var(--color-warning);
+}
+
+/* Base -------------------------------------------------------------------- */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#app {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.filler {
+  flex: 1 1 auto;
+}
+
+.divider {
+  height: 0;
+  margin: 2.5rem var(--size-article-inset) 0;
+  border: 0;
+  border-top: var(--size-divider) solid var(--color-border);
+}

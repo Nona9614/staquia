@@ -3,6 +3,7 @@ import CodeBlock from "../../shared/code-block.ts";
 import Link from "../../shared/link.ts";
 import Note from "../../shared/note.ts";
 import { lang, only } from "../../shared/lang.ts";
+import ListErrors from "./list-errors.ts";
 
 export default class ErrorHandling extends Component {
   render(): string {
@@ -213,106 +214,7 @@ export default class ErrorHandling extends Component {
     system.is_collision_risk(&position); // Its length is bigger than ln + lu: the random digits don't fit after it
     system.has_overflow(&position); // Its length is bigger than ln + lz
   ` })}
-  <section class="text-block">
-    <h3>List errors</h3>
-    <p>
-      A <code>LexicalList</code> (see ${new Link("example")}) returns a <code>LexicalError</code>
-      ${lang("with a <code>type</code> field", { rust: "whose variant tells the reason" })}. When any error is returned, neither the list nor
-      your ${lang("objects", { rust: "values" })} are changed.
-    </p>
-    ${only("javascript", `<div class="table__container">
-      <table class="table">
-        <thead>
-          <tr><th>Type</th><th>Reason</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>"not-found"</code></td><td>The item, or a neighbor passed to <code>move</code>, is not in the list.</td></tr>
-          <tr><td><code>"not-adjacent"</code></td><td>The neighbors passed to <code>move</code> are not next to each other.</td></tr>
-          <tr><td><code>"position"</code></td><td>A position could not be generated (threshold or overflow), or is empty or invalid.</td></tr>
-          <tr><td><code>"invalid-id"</code></td><td>An item with a <code>null</code> or <code>undefined</code> id.</td></tr>
-          <tr><td><code>"duplicate-id"</code></td><td>An item with an id that is already in the list.</td></tr>
-          <tr><td><code>"not-ordered"</code></td><td><code>set</code> received items that are not sorted by position.</td></tr>
-          <tr><td><code>"map-overflow"</code></td><td>The list structure is corrupted.</td></tr>
-        </tbody>
-      </table>
-    </div>`)}
-    ${only("rust", `<div class="table__container">
-      <table class="table">
-        <thead>
-          <tr><th>Variant</th><th>Reason</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>LexicalError::</code><br /><code>NotFound(id)</code></td><td>The item, or a neighbor passed to <code>move_to</code>, is not in the list.</td></tr>
-          <tr><td><code>LexicalError::</code><br /><code>NotAdjacent { previous, next }</code></td><td>The neighbors passed to <code>move_to</code> are not next to each other.</td></tr>
-          <tr><td><code>LexicalError::</code><br /><code>MissingNeighbors(id)</code></td><td><code>move_to</code> received no neighbor.</td></tr>
-          <tr><td><code>LexicalError::</code><br /><code>SelfNeighbor(id)</code></td><td><code>move_to</code> received the item itself as a neighbor.</td></tr>
-          <tr><td><code>LexicalError::</code><br /><code>Position(error)</code></td><td>A position could not be generated (threshold, collision risk or overflow), the <code>PositionError</code> is inside.</td></tr>
-          <tr><td><code>LexicalError::</code><br /><code>DuplicateId(id)</code></td><td>An item with an id that is already in the list.</td></tr>
-          <tr><td><code>LexicalError::</code><br /><code>InvalidPosition { id, reason }</code></td><td><code>set</code> received an item with an empty or invalid position.</td></tr>
-          <tr><td><code>LexicalError::</code><br /><code>NotOrdered { index, previous, id }</code></td><td><code>set</code> received items that are not sorted by position.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>
-      <code>push</code>, <code>unshift</code>, <code>set</code> and <code>set_untrusted</code> take your values, so when they fail
-      they return a <code>Rejected</code>: the error and your values given back (<code>into_value()</code>), for example to retry
-      after a <code>repair</code> or a <code>rebalance()</code>.
-    </p>`)}
-  </section>
-  <section class="text-block">
-    <h3>Recovering from a full gap</h3>
-    <p>
-      When many moves land in the same gap, a move fails with a
-      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>" })} error (the threshold, the collision risk or the
-      overflow was reached). Two operations space the positions again keeping the order, and return the affected items, the only rows to save:
-    </p>
-    <ul>
-      <li>
-        <code>repair</code> spaces only the positions <b>around one item</b>: the item and 8 items on each side (the <i>reach</i>)
-        get positions spread evenly between the two items around them, which don't change. When they don't fit in a short length
-        the reach is doubled. It usually writes 17 rows or fewer, so use it to retry the failed move.
-      </li>
-      <li>
-        <code>rebalance</code> spaces <b>every</b> position of the list again from the start, for example as a maintenance task.
-      </li>
-    </ul>
-  </section>
-  ${new CodeBlock("error-repair", "javascript", `
-    let moved = list.move(id, previousId, nextId);
-    if (!moved.ok && moved.error.type === "position") {
-      // Space the positions around the gap again, then retry
-      const repaired = list.repair(previousId ?? nextId);
-      if (repaired.ok) saveAll(repaired.value); // Usually 17 rows or fewer
-      moved = list.move(id, previousId, nextId);
-    }
-    if (moved.ok) save(moved.value);
-
-    // Around any item, starting with 32 items on each side instead of 8
-    list.repair(id, 32);
-  `, { rust: `
-    match list.move_to(&id, previous, next) {
-        Ok(moved) => save(moved.value()),
-        Err(LexicalError::Position(_)) => {
-            // Space the positions around the gap again, then retry
-            for item in list.repair(previous.or(next).unwrap_or(&id))? {
-                save(item.value()); // Usually 17 rows or fewer
-            }
-            save(list.move_to(&id, previous, next)?.value());
-        }
-        Err(error) => return Err(error.into()),
-    }
-
-    // Around any item, starting with 32 items on each side instead of 8
-    list.repair_with(&id, 32)?;
-  ` })}
-  <section class="text-block">
-    <p>
-      Both are all or nothing: the positions are computed before anything changes. When
-      <code>repair</code> reaches an end of the list it stacks the positions from the
-      other side, and when its window covers the whole list it is a <code>rebalance</code>. If even that fails, the system has no
-      room for that many items: use one with a longer <span class="n">N</span> (see ${new Link("setup")}).
-    </p>
-  </section>
+  ${new ListErrors()}
   ${only("javascript", `${new Note(`
     There are no event handlers for the threshold or the overflow anymore (<code>onThresholdReached</code> and
     <code>onOverflow</code> were removed in <code>0.5.0</code>). Every failure is returned and checked synchronously.`)}`)}

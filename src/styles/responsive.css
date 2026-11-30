@@ -1,0 +1,165 @@
+/* Animations and the responsive breakpoints. After the rest, so its rules win. */
+
+/* Animations -------------------------------------------------------------- */
+
+@keyframes written {
+  0% {
+    box-shadow: 0 0 0 4px var(--color-link);
+  }
+  100% {
+    box-shadow: 4px 5px 10px 2px var(--color-shadow);
+  }
+}
+
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 1700px) {
+  :root {
+    --font-size-title: 2.25rem;
+    --font-size-text: 1.75rem;
+  }
+}
+
+@media (max-width: 1450px) {
+  :root {
+    --font-size-title: 2rem;
+    --font-size-text: 1.5rem;
+  }
+}
+
+@media (max-width: 980px) {
+  :root {
+    --size-nav-width: 87px;
+    --line-height-text: 2rem;
+    --font-size-text: 1.2rem;
+    --font-size-title: 1.75rem;
+  }
+  .header {
+    /* Centers the logo over the narrow navigator */
+    --header-inset: calc((var(--size-nav-width) - var(--size-nav-icon)) / 2);
+    gap: 0.5rem;
+
+    > h1 {
+      font-size: 1.75rem;
+    }
+  }
+  /* Icon-only square buttons; the text is hidden visually but still names the link */
+  .github-button,
+  .header .api-button {
+    width: var(--size-header-button);
+    padding: 0;
+  }
+  .github-button__text,
+  .header .api-button__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :root {
+    --size-article-inset: 1rem;
+  }
+  article {
+    padding-block: 0.4rem;
+  }
+  .code-block__display {
+    width: 100%;
+  }
+  .note ul {
+    padding-left: 1.5rem;
+  }
+  .sortable-box {
+    height: 6rem;
+    width: 6rem;
+  }
+  .sortable__item {
+    font-size: 0.8rem;
+
+    .sortable__item__header {
+      padding: 2px 5px;
+    }
+
+    i {
+      font-size: 2rem;
+    }
+  }
+}
+
+@media (max-width: 670px) {
+  /* Phones: the language switch with the short names */
+  .language-switch--full {
+    display: none;
+  }
+  .language-switch--short {
+    display: inline-block;
+  }
+  :root {
+    --size-code-max-height: 300px;
+  }
+  .market-list .list {
+    min-width: 20rem;
+  }
+  .race-list {
+    grid-template-columns: 21rem;
+  }
+  .sortable-box {
+    height: 5rem;
+    width: 5rem;
+  }
+  .sortable__item {
+    font-size: 0.7rem;
+
+    i {
+      font-size: 1.5rem;
+    }
+  }
+}
+
+@media (max-width: 450px) {
+  :root {
+    --size-nav-width: 75px;
+    --font-size-text: 1rem;
+    --font-size-title: 1.5rem;
+    --size-input-box: 3.2rem;
+  }
+  .header > h1 {
+    font-size: 1.5rem;
+  }
+  .copy-button span {
+    display: none;
+  }
+  article {
+    padding-block: 0.25rem;
+  }
+  .code-block__text {
+    padding: 0.25rem 0.75rem;
+  }
+  .market-list .list {
+    min-width: auto;
+  }
+  .race-list {
+    grid-template-columns: 15rem;
+  }
+  .sortable-box {
+    height: 4rem;
+    width: 4rem;
+  }
+  .sortable__item {
+    font-size: 0.6rem;
+
+    i {
+      font-size: 1.3rem;
+    }
+  }
+}

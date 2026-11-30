@@ -1,0 +1,202 @@
+/* Code blocks and the code language switch. */
+
+/* Code block -------------------------------------------------------------- */
+
+.code-block {
+  display: grid;
+  justify-items: center;
+  margin: 1rem 0;
+}
+
+.code-block__display {
+  width: 85%;
+  border-radius: 4px;
+  outline: 1px solid var(--palette-charcoal-dark);
+  overflow: hidden;
+}
+
+.code-block__menu {
+  color: #1e1e1e;
+  background-color: var(--palette-grey-lighter);
+  font-size: var(--font-size-text);
+  padding: 0;
+  margin: 0;
+  line-height: 0;
+  display: flex;
+  align-items: center;
+
+  .title {
+    text-transform: lowercase;
+    padding: 1rem 0 1rem 1rem;
+  }
+}
+
+.code-block__text {
+  margin: 0;
+  max-height: var(--size-code-max-height);
+  overflow: auto;
+  line-height: var(--line-height-text);
+  font-size: var(--font-size-text);
+  font-family: "Courier New", Courier, monospace;
+  width: 100%;
+  padding: 0.25rem 1rem 0.25rem 2rem;
+  color: var(--color-code-text);
+  background-color: var(--color-code-background);
+  white-space: pre;
+
+  code {
+    color: inherit;
+    font-family: inherit;
+    background-color: transparent;
+    padding: 0;
+  }
+}
+
+.copy-button {
+  cursor: pointer;
+  margin-right: 0.5rem;
+  border: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--palette-charcoal-dark);
+  color: var(--palette-charcoal-dark);
+  background-color: var(--palette-grey-light);
+  font-family: inherit;
+  font-size: 15px;
+  padding: 2px 6px;
+
+  i {
+    font-style: normal;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--palette-grey);
+  }
+}
+
+/*
+ * Code colors: the VS Code "Dark+" theme with semantic highlighting,
+ * plus the C# color for interfaces.
+ */
+.code-block {
+  --color-code-background: #1e1e1e;
+  --color-code-text: #d4d4d4;
+  --color-code-comment: #6a9955;
+  --color-code-string: #ce9178;
+  --color-code-number: #b5cea8;
+  --color-code-keyword: #569cd6;
+  --color-code-control: #c586c0;
+  --color-code-type: #4ec9b0;
+  --color-code-interface: #b8d7a3;
+  --color-code-function: #dcdcaa;
+  --color-code-variable: #9cdcfe;
+  --color-code-constant: #4fc1ff;
+  --color-code-punctuation: #808080;
+  --color-code-bracket-0: #ffd700;
+  --color-code-bracket-1: #da70d6;
+  --color-code-bracket-2: #179fff;
+}
+
+.code-block__text {
+  .comment {
+    color: var(--color-code-comment);
+  }
+  .string {
+    color: var(--color-code-string);
+  }
+  .number {
+    color: var(--color-code-number);
+  }
+  .keyword,
+  .macro {
+    color: var(--color-code-keyword);
+  }
+}
+
+/* HTML blocks too: the code of their <script> elements is highlighted as JavaScript */
+.code-block__typescript,
+.code-block__javascript,
+.code-block__rust,
+.code-block__html,
+.code-block__prisma {
+  .control {
+    color: var(--color-code-control);
+  }
+  .type {
+    color: var(--color-code-type);
+  }
+  .interface {
+    color: var(--color-code-interface);
+  }
+  .function {
+    color: var(--color-code-function);
+  }
+  .variable,
+  .property {
+    color: var(--color-code-variable);
+  }
+  .constant {
+    color: var(--color-code-constant);
+  }
+  .bracket-0 {
+    color: var(--color-code-bracket-0);
+  }
+  .bracket-1 {
+    color: var(--color-code-bracket-1);
+  }
+  .bracket-2 {
+    color: var(--color-code-bracket-2);
+  }
+}
+
+.code-block__bash .command {
+  color: var(--color-code-function);
+}
+
+.code-block__html {
+  .symbol {
+    color: var(--color-code-punctuation);
+  }
+  .tag {
+    color: var(--color-code-keyword);
+  }
+  .attribute {
+    color: var(--color-code-variable);
+  }
+}
+
+/* Code language ------------------------------------------------------------
+ * The CSS that hides the other languages is generated from `CodeLanguage` (contract.ts) by
+ * components/layout/language-boot.ts. Here only the look of the global <select> in the header.
+ */
+
+.language-switch {
+  flex: 0 0 auto;
+  cursor: pointer;
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.375rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.2;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--palette-teal-deep);
+  }
+}
+
+/* Wide screens show the full names, phones the short ones (see the 670px breakpoint) */
+.language-switch--short {
+  display: none;
+}
+
+/* In the header: outlined like the GitHub button, with its height, following the theme */
+.header .language-switch {
+  height: var(--size-header-button);
+  border: var(--size-divider) solid var(--color-border);
+  color: var(--color-text);
+  background-color: var(--color-background);
+  /* The opened list follows the theme too */
+  color-scheme: light dark;
+}

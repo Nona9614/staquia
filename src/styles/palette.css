@@ -1,0 +1,39 @@
+/* The shared palette of the deployed site. */
+
+/* Palette ----------------------------------------------------------------- */
+/* The colors used above, from the shared palette of the deployed site.      */
+:root {
+  --palette-azure: hsl(197, 45%, 38%);
+  --palette-azure-dark: hsl(197, 45%, 30%);
+  --palette-azure-darker: hsla(197, 45%, 25%);
+  --palette-azure-light: #78b8d1;
+  --palette-azure-lighter: #acd4e3;
+  --palette-charcoal: #303030;
+  --palette-charcoal-dark: #252525;
+  --palette-charcoal-darker: #050505;
+  --palette-charcoal-light: #363636;
+  --palette-charcoal-lighter: #999;
+  --palette-gold: oklch(83.306% .15723 89.252);
+  --palette-gold-dark: oklch(70.988% .14007 92.682);
+  --palette-gold-darker: hsl(38, 89%, 33%);
+  --palette-grey: #b8b8b8;
+  --palette-grey-dark: #777;
+  --palette-grey-darker: #616161;
+  --palette-grey-light: #dedede;
+  --palette-grey-lighter: #f0f0f0;
+  --palette-ichor-dark: hsl(360, 100%, 35%);
+  --palette-ichor-darker: hsl(360, 100%, 25%);
+  --palette-ichor-light: hsl(360, 100%, 75%);
+  --palette-khaki-lighter: oklch(82.283% .07882 94.766);
+  --palette-orange-darker: oklch(52.149% .16163 39.505);
+  --palette-orange-light: oklch(77.721% .13157 56.054);
+  --palette-violet: oklch(48% 0.16 300);
+  --palette-violet-light: oklch(74% 0.12 300);
+  --palette-teal: hsl(170, 80%, 30%);
+  --palette-teal-dark: hsl(170, 80%, 20%);
+  --palette-teal-darker: hsl(170, 80%, 15%);
+  --palette-teal-light: hsl(170, 65%, 70%);
+  /* Fills with light text: readable (≥ 4.5:1) and distinct from the boxes in both themes */
+  --palette-teal-deep: hsl(170, 80%, 25%);
+  --palette-olive-deep: hsl(75, 27%, 35%);
+}

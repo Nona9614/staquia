@@ -1,0 +1,100 @@
+/* Links, buttons and notes. */
+
+/* Links and buttons ------------------------------------------------------- */
+
+.link {
+  color: var(--color-link);
+  text-decoration: none;
+
+  .text-block &:visited,
+  &:visited {
+    color: var(--color-link);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-link-visited);
+    text-decoration: underline;
+  }
+}
+
+.api-button,
+.doc-button {
+  /* Icon and text side by side; the space around the button is outside it */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  text-decoration: none;
+  font-size: inherit;
+  line-height: 1.5;
+  cursor: pointer;
+  text-wrap: nowrap;
+  border: none;
+  margin: 0;
+  border-radius: 0.25rem;
+  box-shadow: 2px 2px 4px 2px var(--color-shadow);
+
+  span {
+    color: var(--color-button-text);
+  }
+
+  i {
+    font-style: normal;
+  }
+}
+
+.api-button {
+  background-color: var(--color-api-button);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-api-button-hover);
+  }
+}
+
+.doc-button {
+  background-color: var(--color-doc-button);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-doc-button-hover);
+  }
+}
+
+/* Note -------------------------------------------------------------------- */
+
+.note {
+  margin: 1rem 0;
+  padding: 1rem;
+  border-radius: 6px;
+  border: 2px solid var(--color-note-border);
+  background-color: var(--color-note-background);
+  line-height: 125%;
+  font-size: var(--font-size-text);
+
+  .note__start {
+    font-weight: bolder;
+    color: var(--color-note-title);
+  }
+
+  code {
+    color: var(--color-note-code);
+  }
+
+  a {
+    color: var(--color-link);
+
+    &:visited {
+      color: var(--color-link-visited);
+    }
+  }
+
+  ul {
+    list-style: none;
+
+    li::marker {
+      content: "❧ ";
+      color: var(--color-note-marker);
+    }
+  }
+}
