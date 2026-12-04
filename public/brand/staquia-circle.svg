@@ -1,10 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" width="42" height="42" role="img" aria-label="Staquia">
-  <!-- For round avatars and app icons: the whole design stays inside the circle, a crop to a circle loses nothing -->
-  <circle cx="21" cy="21" r="21" fill="#099CA1"/>
-  <!-- The row being moved, as a band across the middle, with the dashed edges of its slot -->
-  <rect x="7" y="16" width="28" height="10" rx="2" fill="#AED3D4"/>
-  <path d="M7 13.5H35M7 28.5H35" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2" stroke-linecap="round"/>
-  <!-- The double arrow: white on the teal, blue where it crosses the row -->
-  <path d="M21 5 25.5 9.5H22.6V32.5H25.5L21 37 16.5 32.5H19.4V9.5H16.5Z" fill="#fff"/>
-  <rect x="19.4" y="16" width="3.2" height="10" fill="#147BB0"/>
+  <!-- For round avatars and app icons: staquia.svg with a round frame. The whole design stays inside the circle, so a
+       crop to a circle loses nothing -->
+  <defs>
+    <!-- The inside of the frame: the row and its dashed edges reach the frame, but never cover it -->
+    <clipPath id="inside">
+      <circle cx="21" cy="21" r="19"/>
+    </clipPath>
+  </defs>
+  <!-- The list: a round frame -->
+  <circle cx="21" cy="21" r="20" fill="#fff"/>
+  <!-- The row being moved: highlighted, across the list, between the dashed edges of its slot -->
+  <g clip-path="url(#inside)">
+    <rect x="0" y="15" width="42" height="12" fill="#AED3D4"/>
+    <path d="M0 14H42M0 28H42" stroke="#099CA1" stroke-width="2" stroke-dasharray="3 2"/>
+  </g>
+  <circle cx="21" cy="21" r="20" fill="none" stroke="#099CA1" stroke-width="2"/>
+  <!-- Moving up or down: one arrow for each movement, up from the top of the row and down from its bottom -->
+  <path d="M21 6 26 11H23V17H19V11H16Z" fill="#147BB0"/>
+  <path d="M21 36 26 31H23V25H19V31H16Z" fill="#147BB0"/>
 </svg>
