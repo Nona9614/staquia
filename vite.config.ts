@@ -83,7 +83,7 @@ function inline(): Plugin {
 }
 
 export default defineConfig({
-  // Relative URLs: the site is served from https://nona9614.github.io/staquia-js/
+  // Relative URLs: the site is served from https://nona9614.github.io/staquia/
   base: "./",
   plugins: [prerender(), inline()],
   build: {

@@ -5,7 +5,7 @@
 //   node scripts/export.mjs web      → only the local web server folder
 //
 // Only the files of the site are replaced in a target (SITE_FILES). Everything else in it is left
-// untouched, like the TypeDoc reference in `docs/api` or `.nojekyll`.
+// untouched, like `.nojekyll`.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -13,17 +13,20 @@ import url from "node:url";
 
 const root = path.dirname(path.dirname(url.fileURLToPath(import.meta.url)));
 const dist = path.join(root, "dist");
-const docs = path.resolve(root, "../javascript/docs");
+const docs = path.join(root, "docs");
 
 /** What the build produces: the only entries removed and replaced in a target. */
 const SITE_FILES = ["index.html", "favicon.ico", "assets"];
 
 /** Where the site is published. */
 const targets = {
-  /** GitHub Pages serves this folder (https://nona9614.github.io/staquia-js/), next to the TypeDoc `api/`. */
+  /**
+   * GitHub Pages serves this folder of this repository (https://nona9614.github.io/staquia/). The API references live
+   * with their libraries: TypeDoc in staquia-js, pdoc in staquia-python and docs.rs for Rust.
+   */
   docs: { dir: docs },
-  /** The local web server, to try everything before pushing. It also gets the TypeDoc reference so the API link works. */
-  web: { dir: path.join(os.homedir(), "web", "staquia"), extra: [{ from: path.join(docs, "api"), to: "api" }] },
+  /** The local web server, to try everything before pushing. */
+  web: { dir: path.join(os.homedir(), "web", "staquia") },
 };
 
 function fail(message) {

@@ -1,6 +1,6 @@
 # Staquia documentation site
 
-The intro and guide site of [Staquia](../javascript), published at <https://nona9614.github.io/staquia-js/> next to the TypeDoc API reference.
+The intro and guide site of Staquia, for its [JavaScript](https://github.com/Nona9614/staquia-js), [Rust](https://github.com/Nona9614/staquia-rust) and [Python](https://github.com/Nona9614/staquia-python) libraries, published from this repository at <https://nona9614.github.io/staquia/>. The API references live with their libraries: [TypeDoc](https://nona9614.github.io/staquia-js/api/), [docs.rs](https://docs.rs/staquia) and [pdoc](https://nona9614.github.io/staquia-python/).
 
 It is plain TypeScript with no framework. Every page is rendered to HTML **at build time**, and the final site is a single `index.html` with the CSS and JS inlined, plus the font.
 
@@ -12,7 +12,7 @@ It is plain TypeScript with no framework. Every page is rendered to HTML **at bu
 | `pnpm build`         | Type-check and build into `dist/` (doesn't publish anything)         |
 | `pnpm run export`    | `build`, then copy the site to **both** places below                 |
 | `pnpm export:web`    | `build`, then copy only to `~/web/staquia/`                          |
-| `pnpm export:docs`   | `build`, then copy only to `../javascript/docs/`                     |
+| `pnpm export:docs`   | `build`, then copy only to `docs/`                                   |
 
 The project uses **pnpm only** (for its supply-chain checks and because it doesn't run dependencies' install scripts unless allowed). Install with `pnpm install --frozen-lockfile`; don't add a `package-lock.json`.
 
@@ -22,15 +22,17 @@ There are two outputs, written by [`scripts/export.mjs`](scripts/export.mjs):
 
 | Target                  | For                                         | Served at                                   |
 | ----------------------- | ------------------------------------------- | ------------------------------------------- |
-| `../javascript/docs/`   | GitHub Pages (published from `master`)      | `https://nona9614.github.io/staquia-js/`    |
+| `docs/`                 | GitHub Pages (published from `main`)        | `https://nona9614.github.io/staquia/`       |
 | `~/web/staquia/`        | My local web server, to try it before pushing | `/staquia/` on the local server           |
 
 The usual flow:
 
 1. `pnpm export:web` and check the site on the local server.
-2. `pnpm export:docs`, then commit and push `javascript/docs` (the export never commits).
+2. `pnpm export:docs`, then commit and push `docs/` (the export never commits).
 
-Only the site's own files are replaced in a target: `index.html`, `favicon.ico` and `assets/`. Everything else is left untouched, like the TypeDoc reference in `docs/api/` (generated with `pnpm run doc` in `../javascript`) and `docs/.nojekyll`. The local copy also gets a copy of `docs/api/`, so the API link works there too.
+Only the site's own files are replaced in a target: `index.html`, `favicon.ico` and `assets/`. Everything else is left untouched, like `docs/.nojekyll`.
+
+The old address, <https://nona9614.github.io/staquia-js/>, is a redirect kept in `staquia-js/docs/index.html`: it forwards to this site with the same `#view=…&lang=…`, so the links in the published packages keep working.
 
 All URLs are relative (`base: "./"`), so the same build works under any folder.
 

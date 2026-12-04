@@ -20,7 +20,8 @@ export interface LanguageLinks {
 export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks>>> = {
   javascript: {
     version,
-    api: "api/index.html",
+    // TypeDoc, published by the staquia-js repository
+    api: "https://nona9614.github.io/staquia-js/api/index.html",
     package: "https://www.npmjs.com/package/staquia",
     repository: "https://github.com/Nona9614/staquia-js",
   },
@@ -32,9 +33,9 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
     repository: "https://github.com/Nona9614/staquia-rust",
   },
   python: {
-    // `python/src/staquia/__init__.py`; the reference is the README and the docstrings (help() in Python)
+    // `python/src/staquia/__init__.py`; pdoc, published by the staquia-python repository
     version: "0.1.0",
-    api: "https://github.com/Nona9614/staquia-python#readme",
+    api: "https://nona9614.github.io/staquia-python/staquia.html",
     package: "https://pypi.org/project/staquia/",
     repository: "https://github.com/Nona9614/staquia-python",
   },
