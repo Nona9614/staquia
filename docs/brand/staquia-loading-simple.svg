@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" width="96" height="96" role="img" aria-label="Loading">
+  <style>
+    /* Three rows of a list. In each third of the cycle the bottom row is lifted to the top (highlighted, pushed to the
+       right like a dragged row) while the other two step down together, so the loop never ends. Every row runs the same
+       keyframes, a third of a cycle apart. */
+    .row { animation: reorder 2.7s cubic-bezier(.55, 0, .3, 1) infinite; fill: #fff; stroke: #099CA1; stroke-width: 1.5 }
+    .r2 { animation-delay: -.9s }
+    .r3 { animation-delay: -1.8s }
+    @keyframes reorder {
+      /* slot 3 -> slot 1: the moved row */
+      0% { transform: translate(0, 20px); fill: #AED3D4; stroke: #147BB0 }
+      7% { transform: translate(4px, 10px) }
+      15% { transform: translate(0, 0) }
+      26% { fill: #AED3D4; stroke: #147BB0 }
+      /* slot 1 -> slot 2 -> slot 3: stepping down while another row is moved */
+      33%, 33.3% { transform: translate(0, 0); fill: #fff; stroke: #099CA1 }
+      48%, 66.6% { transform: translate(0, 10px) }
+      81%, 96% { transform: translate(0, 20px); fill: #fff; stroke: #099CA1 }
+      100% { transform: translate(0, 20px); fill: #AED3D4; stroke: #147BB0 }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .row { animation: none }
+      .r1 { fill: #AED3D4; stroke: #147BB0 }
+      .r2 { transform: translateY(10px) }
+      .r3 { transform: translateY(20px) }
+    }
+  </style>
+  <rect x="1" y="1" width="40" height="40" rx="4" fill="#fff" stroke="#099CA1" stroke-width="2"/>
+  <rect class="row r1" x="7" y="8" width="28" height="6" rx="2"/>
+  <rect class="row r2" x="7" y="8" width="28" height="6" rx="2"/>
+  <rect class="row r3" x="7" y="8" width="28" height="6" rx="2"/>
+</svg>

@@ -16,7 +16,7 @@ const dist = path.join(root, "dist");
 const docs = path.join(root, "docs");
 
 /** What the build produces: the only entries removed and replaced in a target. */
-const SITE_FILES = ["index.html", "favicon.ico", "assets"];
+const SITE_FILES = ["index.html", "favicon.ico", "assets", "brand"];
 
 /** Where the site is published. */
 const targets = {

@@ -1,3 +1,5 @@
+<img src="https://nona9614.github.io/staquia/brand/staquia.svg" alt="" width="72" align="right" />
+
 # Staquia documentation site
 
 The intro and guide site of Staquia, for its [JavaScript](https://github.com/Nona9614/staquia-js), [Rust](https://github.com/Nona9614/staquia-rust), [Python](https://github.com/Nona9614/staquia-python) and [C#](https://github.com/Nona9614/staquia-csharp) libraries, published from this repository at <https://nona9614.github.io/staquia/>. The API references live with their libraries: [TypeDoc](https://nona9614.github.io/staquia-js/api/), [docs.rs](https://docs.rs/staquia), [pdoc](https://nona9614.github.io/staquia-python/) and [DocFX](https://nona9614.github.io/staquia-csharp/).

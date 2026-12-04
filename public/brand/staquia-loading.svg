@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" width="96" height="96" role="img" aria-label="Loading">
+  <style>
+    /* A drag and drop in a stack of three rows. The middle row is the selected one (a blue tint and blue borders).
+       Its ghost (highlighted, with dashed borders) is dragged to the next spot first; once it lands, the selected row
+       follows it and the row that was there moves into the place it left. The loop drags it middle -> top -> middle -> bottom ->
+       middle, and the arrow that points where it goes lights up. A row is 12.667 units high: three fill the frame. */
+    .ghost, .selected, .top, .bottom { animation: 4.8s cubic-bezier(.6, 0, .3, 1) infinite }
+    .ghost { animation-name: ghost }
+    .selected { animation-name: selected }
+    .top { animation-name: top }
+    .bottom { animation-name: bottom }
+    /* Each quarter is one drag: the ghost moves (9%), lands, then the rows follow (8%) and rest */
+    @keyframes ghost {
+      0% { transform: translateY(0) }
+      9%, 25% { transform: translateY(-12.667px) }
+      34%, 50% { transform: translateY(0) }
+      59%, 75% { transform: translateY(12.667px) }
+      84%, 100% { transform: translateY(0) }
+    }
+    @keyframes selected {
+      0%, 12% { transform: translateY(0) }
+      20%, 37% { transform: translateY(-12.667px) }
+      45%, 62% { transform: translateY(0) }
+      70%, 87% { transform: translateY(12.667px) }
+      95%, 100% { transform: translateY(0) }
+    }
+    /* The rows that make room: down into the middle while the selected row is at the top, up while it is at the bottom */
+    @keyframes top {
+      0%, 12% { transform: translateY(0) }
+      20%, 37% { transform: translateY(12.667px) }
+      45%, 100% { transform: translateY(0) }
+    }
+    @keyframes bottom {
+      0%, 62% { transform: translateY(0) }
+      70%, 87% { transform: translateY(-12.667px) }
+      95%, 100% { transform: translateY(0) }
+    }
+    .up, .down { opacity: .45; animation: 4.8s ease-in-out infinite }
+    .up { animation-name: up }
+    .down { animation-name: down }
+    /* Up: the drag to the top and the drag back from the bottom. Down: the two drags in between */
+    @keyframes up {
+      0% { opacity: .45 }
+      3%, 20% { opacity: 1 }
+      24%, 74% { opacity: .45 }
+      78%, 95% { opacity: 1 }
+      99%, 100% { opacity: .45 }
+    }
+    @keyframes down {
+      0%, 24% { opacity: .45 }
+      28%, 70% { opacity: 1 }
+      74%, 100% { opacity: .45 }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ghost, .selected, .top, .bottom, .up, .down { animation: none }
+      .up, .down { opacity: 1 }
+    }
+  </style>
+  <defs>
+    <!-- The inside of the frame: the rows and the ghost are cut to it, so they never cover the rounded corners -->
+    <clipPath id="inside">
+      <rect x="2" y="2" width="38" height="38" rx="3"/>
+    </clipPath>
+  </defs>
+  <!-- The list: its background -->
+  <rect x="1" y="1" width="40" height="40" rx="4" fill="#fff"/>
+  <!-- The clip is on a still group (a clip on a moving group would move with it) -->
+  <g clip-path="url(#inside)">
+    <!-- The rows, each with its real borders -->
+    <g class="top">
+      <rect x="2" y="2" width="38" height="12.667" fill="#fff"/>
+      <path d="M2 2H40M2 14.667H40" stroke="#099CA1" stroke-width="1.5"/>
+    </g>
+    <g class="bottom">
+      <rect x="2" y="27.333" width="38" height="12.667" fill="#fff"/>
+      <path d="M2 27.333H40M2 40H40" stroke="#099CA1" stroke-width="1.5"/>
+    </g>
+    <!-- The selected row: a blue tint and blue borders (the color of the arrows), drawn over the row it swaps with -->
+    <g class="selected">
+      <rect x="2" y="14.667" width="38" height="12.667" fill="#fff"/>
+      <rect x="2" y="14.667" width="38" height="12.667" fill="#147BB0" fill-opacity=".22"/>
+      <path d="M2 14.667H40M2 27.333H40" stroke="#147BB0" stroke-width="1.5"/>
+    </g>
+    <!-- Its ghost: the fill and the dashed borders move together -->
+    <g class="ghost">
+      <rect x="2" y="14.667" width="38" height="12.667" fill="#AED3D4" fill-opacity=".85"/>
+      <path d="M2 14.667H40M2 27.333H40" stroke="#099CA1" stroke-width="2" stroke-dasharray="3 2"/>
+    </g>
+  </g>
+  <!-- The rounded frame, over the rows: where a dashed border reaches it, the frame's own border shows -->
+  <rect x="1" y="1" width="40" height="40" rx="4" fill="none" stroke="#099CA1" stroke-width="2"/>
+  <!-- Two arrows, one for each movement: up from the top of the row, down from its bottom -->
+  <path class="up" d="M20 6 25 11H22V17H18V11H15Z" fill="#147BB0"/>
+  <path class="down" d="M20 36 25 31H22V25H18V31H15Z" fill="#147BB0"/>
+</svg>

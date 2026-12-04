@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" width="42" height="42" role="img" aria-label="Staquia">
+  <!-- For round avatars and app icons: the whole design stays inside the circle, a crop to a circle loses nothing -->
+  <circle cx="21" cy="21" r="21" fill="#099CA1"/>
+  <!-- The row being moved, as a band across the middle, with the dashed edges of its slot -->
+  <rect x="7" y="16" width="28" height="10" rx="2" fill="#AED3D4"/>
+  <path d="M7 13.5H35M7 28.5H35" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2" stroke-linecap="round"/>
+  <!-- The double arrow: white on the teal, blue where it crosses the row -->
+  <path d="M21 5 25.5 9.5H22.6V32.5H25.5L21 37 16.5 32.5H19.4V9.5H16.5Z" fill="#fff"/>
+  <rect x="19.4" y="16" width="3.2" height="10" fill="#147BB0"/>
+</svg>
