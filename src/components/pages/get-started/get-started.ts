@@ -87,14 +87,18 @@ export default class GetStarted extends Component {
     const milk = { id: 1, text: "Milk", position: "" };
     const meat = { id: 2, text: "Meat", position: "" };
     const bread = { id: 3, text: "Bread", position: "" };
-    list.push(milk);
-    list.push(meat);
-    list.push(bread);
 
-    // Move the bread between the milk and the meat
+    // Every operation returns a Result: expect() what can only fail by a bug...
+    list.push(milk).expect("a new id");
+    list.push(meat).expect("a new id");
+    list.push(bread).expect("a new id");
+
+    // ...and handle what can fail, like a gap with no room left
     const moved = list.move(3, 1, 2);
     if (moved.ok) {
       // Only bread.position changed, save only that item
+    } else {
+      console.error(moved.error.message);
     }
   `, { rust: `
     use staquia::{Item, LexicalList, Position, Staquia};
@@ -131,7 +135,7 @@ export default class GetStarted extends Component {
   `, python: `
     from dataclasses import dataclass
 
-    from staquia import LexicalList, Staquia
+    from staquia import Err, LexicalList, Ok, Staquia
 
     # Any object with an "id" and a "position" attribute: a dataclass, a Django or SQLAlchemy model...
     @dataclass
@@ -144,15 +148,19 @@ export default class GetStarted extends Component {
     system = Staquia.ascii()
     items = LexicalList(system)
 
-    items.append(Product(1, "Milk"))
-    items.append(Product(2, "Meat"))
-    items.append(Product(3, "Bread"))
+    # Every operation returns a Result: an Ok with the value, or an Err with what failed
+    for product in (Product(1, "Milk"), Product(2, "Meat"), Product(3, "Bread")):
+        added = items.append(product)
+        if not added.ok:
+            print(added.error)  # For example a repeated id
 
     # Move the bread between the milk and the meat
-    moved = items.move(3, after=1, before=2)
-    if moved.ok:
-        # Only the bread's position changed, save only that item
-        print(moved.value.value.position)
+    match items.move(3, after=1, before=2):
+        case Ok(moved):
+            # Only the bread's position changed, save only that item
+            print(moved.value.position)
+        case Err(error):
+            print(error)  # For example a gap with no room left
   ` })}
   ${only("javascript", `
   <section class="text-block">

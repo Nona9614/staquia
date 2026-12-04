@@ -44,7 +44,7 @@ export default class SetupDisplayCodeBlock extends Component {
       `
       import Staquia from "staquia";
       ${resilience}
-      const system = Staquia.__js_preset__({ ln: __ln__, lz: __lz__, fϰ: __fϰ__, noise: "__noise__" });
+      const system = Staquia.__js_preset__({ ln: __ln__, lz: __lz__, fϰ: __fϰ__, noise: "__noise__" }).expect("a valid system");
       `,
       {
         transform: bind,
@@ -84,7 +84,7 @@ export default class SetupDisplayCodeBlock extends Component {
         __lz__, // lz
         __fϰ__, // fϰ
         { noise: "__noise__" },
-      );
+      ).expect("a valid system");
       `,
       {
         transform: bind,

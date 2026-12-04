@@ -122,10 +122,13 @@ export default class Database extends Component {
     items = LexicalList(Staquia.ascii())
     for row in rows:
         row.position = ""
-    affected, _ = items.set(rows, untrusted=True).unwrap()  # Every row, in the old order
-    with connection.transaction():
-        for item in affected:
-            connection.execute("UPDATE tasks SET position = %s WHERE id = %s", (str(item.position), item.id))
+    match items.set(rows, untrusted=True):
+        case Ok((affected, _)):
+            with connection.transaction():
+                for item in affected:  # Every row, in the old order
+                    connection.execute("UPDATE tasks SET position = %s WHERE id = %s", (str(item.position), item.id))
+        case Err(error):
+            print(f"Nothing changed: {error}")  # For example a repeated id
   ` })}
   <section class="text-block">
     <h3>Reading</h3>

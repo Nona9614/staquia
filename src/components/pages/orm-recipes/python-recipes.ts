@@ -34,21 +34,27 @@ export default class PythonRecipes extends Component {
   `)}
   ${new CodeBlock("orm-django", "python", `
     from django.db import transaction
-    from staquia import LexicalList, Staquia
+    from staquia import Err, LexicalList, Ok, Staquia
 
     items = LexicalList(Staquia.alphabet())
 
     # Reading: the rows of the list in their order
-    items.set(Task.objects.filter(list_id=list_id).order_by("position")).unwrap()
+    loaded = items.set(Task.objects.filter(list_id=list_id).order_by("position"))
+    if not loaded.ok:
+        logger.error("The tasks of list %s can't be loaded: %s", list_id, loaded.error)
 
     # A move: save the only row that changed
-    moved = items.move(task_id, after=previous, before=next_id).unwrap()
-    moved.value.save(update_fields=["position"])
-
-    # A repair: every affected row in one transaction, one query
-    with transaction.atomic():
-        repaired = items.repair(task_id).unwrap()
-        Task.objects.bulk_update([item.value for item in repaired], ["position"])
+    match items.move(task_id, after=previous, before=next_id):
+        case Ok(moved):
+            moved.value.save(update_fields=["position"])
+        case Err(error) if error.kind == "position":
+            # A full gap: every affected row in one transaction, one query
+            with transaction.atomic():
+                repaired = items.repair(task_id)
+                if repaired.ok:
+                    Task.objects.bulk_update([item.value for item in repaired.value], ["position"])
+        case Err(error):
+            logger.warning("The task %s can't be moved: %s", task_id, error)
   `)}
   <section class="text-block">
     <h3><a href="https://docs.sqlalchemy.org/en/20/orm/quickstart.html">SQLAlchemy</a></h3>
@@ -62,7 +68,7 @@ export default class PythonRecipes extends Component {
   ${new CodeBlock("orm-sqlalchemy", "python", `
     from sqlalchemy import String, UniqueConstraint, select
     from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
-    from staquia import LexicalList, Staquia
+    from staquia import Err, LexicalList, Ok, Staquia
 
 
     class Base(DeclarativeBase):
@@ -87,15 +93,20 @@ export default class PythonRecipes extends Component {
         items = LexicalList(Staquia.alphabet())
 
         # Reading: the rows of the list in their order
-        items.set(session.scalars(select(Task).where(Task.list_id == list_id).order_by(Task.position))).unwrap()
+        loaded = items.set(session.scalars(select(Task).where(Task.list_id == list_id).order_by(Task.position)))
+        if not loaded.ok:
+            logger.error("The tasks of list %s can't be loaded: %s", list_id, loaded.error)
 
         # A move: the commit saves the only row that changed
-        items.move(task_id, after=previous, before=next_id).unwrap()
-        session.commit()
-
-        # A repair: every affected row in one transaction
-        items.repair(task_id).unwrap()
-        session.commit()
+        match items.move(task_id, after=previous, before=next_id):
+            case Ok(_):
+                session.commit()
+            case Err(error) if error.kind == "position":
+                # A full gap: every affected row in one transaction
+                if items.repair(task_id).ok:
+                    session.commit()
+            case Err(error):
+                logger.warning("The task %s can't be moved: %s", task_id, error)
   `)}`;
   }
 }

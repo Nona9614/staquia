@@ -46,7 +46,7 @@ export default class Setup extends Component {
     <p>
       Most applications don't need to choose any character: the library comes with <b>ready to use systems</b>, one call and no
       parameters. Each one still takes its lengths if your lists need more room,
-      ${lang("<code>Staquia.urlSafe({ ln: 6 })</code>", { rust: "<code>Options { ln: 6, ..Options::url_safe() }</code>", python: "<code>Staquia.url_safe(ln=6)</code>" })}.
+      ${lang(`<code>Staquia.urlSafe({ ln: 6 })</code>, which returns a <code>Result</code> as the options may break a rule (see ${new Link("error-handling")})`, { rust: "<code>Options { ln: 6, ..Options::url_safe() }</code> with <code>create_with_options</code>, which returns a <code>Result</code> as the options may break a rule", python: "<code>Staquia.url_safe(ln=6)</code>, which raises a <code>CreateError</code> if the options break a rule" })}.
     </p>
     <p>
       Every preset has <b>low noise</b>: one random digit at the end of every new position, so two people moving an item into the
@@ -121,12 +121,18 @@ export default class Setup extends Component {
       </li>
     </ul>
     Only a very small base (a few digits) gains much from longer positions, and a bigger base is the better fix there.
-    The sliders above go further because the JavaScript library has no fixed array.`)}`)}
+    The JavaScript and Python libraries have the same limit, so the same columns fit the positions of every language.`)}`)}
+  ${only("javascript", `${new Note(`
+    <b><code>ln + lz</code> can be at most <code>32</code></b>, the same limit as the Rust and Python libraries, so the same
+    columns fit the positions of every language. <code>Staquia.create</code> returns a <code>CreateError</code> above it, and the
+    Setup App marks the slider that breaks a rule, with the message of the error. The default system uses <code>25</code>
+    (<code>ln = 5</code>, <code>lz = 20</code>), and a longer <span class="z">Z</span> only allows more moves into the
+    <b>same gap</b> before a repair.`)}`)}
   ${only("python", `${new Note(`
     <b>In Python, <code>ln + lz</code> can be at most <code>32</code></b>, like in Rust, and <code>Staquia.create</code> raises a
     <code>CreateError</code> above it, so the same columns fit the positions of every language. The default system uses
     <code>25</code> (<code>ln = 5</code>, <code>lz = 20</code>), and a longer <span class="z">Z</span> only allows more moves into
-    the <b>same gap</b> before a repair. The sliders above go further because the JavaScript library has no limit.`)}`)}
+    the <b>same gap</b> before a repair. The Setup App marks the slider that breaks a rule, with the message of the error.`)}`)}
   ${new Note(`
     Changing the configuration of a system that already has stored positions changes the meaning of their digits. To migrate
     them, read the rows sorted by their old position, clear their positions and load them into a list of the new system with

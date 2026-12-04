@@ -95,7 +95,7 @@ export default class OrmRecipes extends Component {
           return await saveMove(id, moved.value.position.toString());
         } catch (error) {
           if (!isUniqueViolation(error)) throw error;
-          list.set(await readList(listId)); // Someone else took that position: load their write
+          list.set(await readList(listId)).expect("rows sorted by position"); // Someone else took that position: load their write
         }
       }
     }
@@ -112,15 +112,22 @@ export default class OrmRecipes extends Component {
     }
   `, python: `
     # The same for every ORM: save, and on a unique violation reload the list and move again once
-    for attempt in range(2):
-        moved = items.move(task_id, after=previous, before=next_id).unwrap()
-        try:
-            save_move(moved.value)
-            break
-        except IntegrityError:
-            if attempt:
-                raise
-            items.set(read_list(list_id)).unwrap()  # Someone else took that position: load their write
+    def move_and_save(task_id: int, previous: int | None, next_id: int | None) -> LexicalError | None:
+        for attempt in range(2):
+            moved = items.move(task_id, after=previous, before=next_id)
+            if not moved.ok:
+                return moved.error  # A full gap: repair it, see the recipes
+            try:
+                save_move(moved.value)
+                return None
+            except IntegrityError:
+                if attempt:
+                    raise
+                # Someone else took that position: load their write
+                reloaded = items.set(read_list(list_id))
+                if not reloaded.ok:
+                    return reloaded.error
+        return None
   ` })}
   ${new Note(`
     Keep the ${lang("<code>LexicalList</code>", { rust: "<code>LexicalList</code>", python: "<code>LexicalList</code>" })} for the request (or the user session) and the rows in

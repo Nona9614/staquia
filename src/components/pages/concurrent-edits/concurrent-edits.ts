@@ -62,7 +62,7 @@ export default class ConcurrentEdits extends Component {
   ${new CodeBlock("concurrent-noise", "javascript", `
     import Staquia from "staquia";
 
-    const system = Staquia.default({ noise: "high" });
+    const system = Staquia.default({ noise: "high" }).expect("a valid system");
 
     const start = system.start();
     if (start.ok) console.log(start.value.toString()); // "ʰʰʰʰʰ" and two random digits
@@ -98,6 +98,7 @@ export default class ConcurrentEdits extends Component {
     <p>
       The random digits are taken from <span class="z">lz</span>, so fewer moves fit into the same gap before the
       ${new Link("maths", "threshold")} (the ranges depend on the direction of the moves).
+      ${only("javascript", "<code>create</code> returns a <code>CreateError</code> when <code>lz</code> doesn't leave at least 2 digits for the order.", "span")}
       ${only("rust", "<code>create_with_options</code> checks that <code>lz</code> leaves at least 2 digits for the order.", "span")}
       ${only("python", "<code>create</code> raises a <code>CreateError</code> when <code>lz</code> doesn't leave at least 2 digits for the order.", "span")}
     </p>

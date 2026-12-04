@@ -125,12 +125,18 @@ export default class ListErrors extends Component {
             save(moved.value)
         case Err(error) if error.kind == "position":
             # Space the positions around the gap again, then retry
-            for item in items.repair(previous if previous is not None else next_id).unwrap():
-                save(item.value)  # Usually 17 rows or fewer
-            save(items.move(item_id, after=previous, before=next_id).unwrap().value)
+            repaired = items.repair(previous if previous is not None else next_id)
+            if repaired.ok:
+                for item in repaired.value:
+                    save(item.value)  # Usually 17 rows or fewer
+            moved = items.move(item_id, after=previous, before=next_id)
+            if moved.ok:
+                save(moved.value.value)
+        case Err(error):
+            print(error)  # For example an id that is not in the list
 
     # Around any item, starting with 32 items on each side instead of 8
-    items.repair(item_id, 32)
+    wider = items.repair(item_id, 32)
   ` })}
   <section class="text-block">
     <p>

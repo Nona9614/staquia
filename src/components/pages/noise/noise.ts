@@ -119,16 +119,18 @@ export default class Noise extends Component {
     let between = system.core(&previous, &next)?;
     println!("{between}"); // "mmmmmv" and a random letter, like "mmmmmvn"
   `, python: `
-    from staquia import Staquia
+    from staquia import Ok, Staquia
 
     # The alphabet with low noise (the presets have it by default)
     system = Staquia.alphabet()
-    previous = system.forge("mmmmmq").unwrap()
-    following = system.forge("mmmmn!").unwrap()
 
-    between = system.core(previous, following)
-    if between.ok:
-        print(between.value)  # "mmmmmv" and a random letter, like "mmmmmvn"
+    match system.forge("mmmmmq"), system.forge("mmmmn!"):
+        case Ok(previous), Ok(following):
+            between = system.core(previous, following)
+            if between.ok:
+                print(between.value)  # "mmmmmv" and a random letter, like "mmmmmvn"
+        case _:
+            print("Not positions of the system")
   ` })}
   <section class="text-block">
     <h3>Why the order never breaks</h3>
@@ -199,16 +201,16 @@ export default class Noise extends Component {
 
     assert!(previous < mine && mine < next);
   `, python: `
-    from staquia import Staquia
+    from staquia import Ok, Staquia
 
     system = Staquia.alphabet()
-    previous = system.forge("mmmmmq").unwrap()
-    following = system.forge("mmmmn!").unwrap()
 
     # U = "mmmmmv" (see above), and your own random letter
-    mine = system.forge("mmmmmv" + "k").unwrap()
-
-    print(previous < mine < following)  # True
+    match system.forge("mmmmmq"), system.forge("mmmmmv" + "k"), system.forge("mmmmn!"):
+        case Ok(previous), Ok(mine), Ok(following):
+            print(previous < mine < following)  # True
+        case _:
+            print("Not positions of the system")
   ` })}
   <section class="text-block">
     <h3>Where the random letters come from</h3>
@@ -252,8 +254,9 @@ export default class Noise extends Component {
     from staquia import Staquia, noise_seed
 
     noise_seed(0)  # Seeds the current thread
-    start = Staquia.alphabet().start().unwrap()
-    print(start)  # "mmmmmw" on every run, in every language
+    start = Staquia.alphabet().start()
+    if start.ok:
+        print(start.value)  # "mmmmmw" on every run, in every language
 
     noise_seed()  # A new seed from the operating system
   ` })}

@@ -242,9 +242,15 @@ export default class Example extends Component {
                 save(moved.value)  # The only item that changed
             case Err(error) if error.kind == "position":
                 # Keep the order and space the positions around the gap again
-                for item in items.repair(previous if previous is not None else next_id).unwrap():
-                    save(item.value)
-                save(items.move(item_id, after=previous, before=next_id).unwrap().value)
+                repaired = items.repair(previous if previous is not None else next_id)
+                if repaired.ok:
+                    for item in repaired.value:
+                        save(item.value)
+                moved = items.move(item_id, after=previous, before=next_id)
+                if moved.ok:
+                    save(moved.value.value)
+            case Err(error):
+                show(error)  # For example an item another user deleted
   ` })}
   <section class="text-block">
     <p>

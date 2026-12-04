@@ -31,7 +31,7 @@ export default class JavaScriptRecipes extends Component {
     const list = new LexicalList(Staquia.alphabet());
 
     // Reading: the rows of the list in their order
-    list.set(await prisma.task.findMany({ where: { listId }, orderBy: { position: "asc" } }));
+    list.set(await prisma.task.findMany({ where: { listId }, orderBy: { position: "asc" } })).expect("rows sorted by position");
 
     // A move: save the only row that changed
     const moved = list.move(id, previousId, nextId);
@@ -70,7 +70,7 @@ export default class JavaScriptRecipes extends Component {
     });
 
     // Reading: the rows of the list in their order
-    list.set(await db.select().from(tasks).where(eq(tasks.listId, listId)).orderBy(asc(tasks.position)));
+    list.set(await db.select().from(tasks).where(eq(tasks.listId, listId)).orderBy(asc(tasks.position))).expect("rows sorted by position");
 
     // A move: save the only row that changed
     const moved = list.move(id, previousId, nextId);
@@ -116,7 +116,7 @@ export default class JavaScriptRecipes extends Component {
 
     // Reading: the rows of the list in their order
     const tasks = dataSource.getRepository(Task);
-    list.set(await tasks.find({ where: { listId }, order: { position: "ASC" } }));
+    list.set(await tasks.find({ where: { listId }, order: { position: "ASC" } })).expect("rows sorted by position");
 
     // A move: save the only row that changed
     const moved = list.move(id, previousId, nextId);
@@ -155,7 +155,7 @@ export default class JavaScriptRecipes extends Component {
     }
 
     // Reading: the rows of the list in their order
-    list.set(await db.selectFrom("tasks").selectAll().where("list_id", "=", listId).orderBy("position").execute());
+    list.set(await db.selectFrom("tasks").selectAll().where("list_id", "=", listId).orderBy("position").execute()).expect("rows sorted by position");
 
     // A move: save the only row that changed
     const moved = list.move(id, previousId, nextId);

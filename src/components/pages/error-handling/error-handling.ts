@@ -19,14 +19,18 @@ export default class ErrorHandling extends Component {
     </p>
     <p>
       <span class="azure">Staquia</span> <b>never throws</b>. Every function that can fail returns a <code>Result</code>, so you
-      decide what to do, in the same place where it happened, without stopping the application:
+      decide what to do, in the same place where it happened, without stopping the application${lang(
+        " (only <code>expect</code> and <code>unwrap</code> throw, when you call them on an error)",
+        { rust: "", python: " (creating a system is the exception: an invalid configuration raises a <code>CreateError</code>, like any invalid argument in Python)" },
+      )}:
     </p>
   </section>
   ${new CodeBlock("result-type", "typescript", `
-    // A Result is either a success with its value, or a failure with its error
-    type Result<T, E> =
-      | { ok: true; value: T }
-      | { ok: false; error: E };
+    // A Result is either an Ok with its value, or an Err with its error: result.ok tells which one
+    type Result<T, E> = Ok<T> | Err<E>;
+
+    class Ok<T> { readonly ok: true; readonly value: T }
+    class Err<E> { readonly ok: false; readonly error: E }
   `, { rust: `
     // The Result of the standard library: a success with its value, or a failure with its error
     enum Result<T, E> {
@@ -60,7 +64,8 @@ export default class ErrorHandling extends Component {
   `, python: `
     from staquia import Err, Ok
 
-    match system.next(system.forge("zzzzz").unwrap()):
+    # position: a Position read with system.forge, or created before
+    match system.next(position):
         case Ok(position):
             print(position)  # The position
         case Err(error):
@@ -74,8 +79,7 @@ export default class ErrorHandling extends Component {
       The <code>?</code> operator chains the calls without unwrapping each one. Once a call fails, its error is returned and no
       new positions are created:
     </p>`, python: `<p>
-      <code>unwrap()</code> returns the value or raises the error, as every error is also an exception. Chain the calls with it
-      when a failure should stop the code: no new positions are created after the first one fails.
+      Check <code>ok</code> before each call: once a call fails, its error is kept and no new positions are created after it.
     </p>` }, "div")}
   </section>
   ${new CodeBlock("result-chain", "javascript", `
@@ -85,8 +89,65 @@ export default class ErrorHandling extends Component {
     let position = system.next(&system.next(&system.start()?)?)?;
     println!("{position}"); // "mmmmo" and a random letter, with Staquia::alphabet()
   `, python: `
-    position = system.next(system.next(system.start().unwrap()).unwrap()).unwrap()
-    print(position)  # "mmmmo" and a random letter, with Staquia.alphabet()
+    result = system.start()
+    if result.ok:
+        result = system.next(result.value)
+    if result.ok:
+        result = system.next(result.value)
+
+    if result.ok:
+        print(result.value)  # "mmmmo" and a random letter, with Staquia.alphabet()
+    else:
+        print(result.error)  # The first error: no new positions were created after it
+  ` })}
+  <section class="text-block">
+    <h3>The quick path: <code>expect</code></h3>
+    ${lang(`<p>
+      When a failure can only be a bug in your code, like a configuration written by hand, <code>expect</code> returns the value
+      or throws an <code>Error</code> with your message, followed by the message of the error, and the error as its
+      <code>cause</code>. <code>unwrap()</code> throws the error itself without saying why it was not expected: keep it as a last
+      resort, for scripts and tests.
+    </p>`, { rust: `<p>
+      When a failure can only be a bug in your code, like a configuration written by hand, <code>expect</code> returns the value
+      or panics with your message and the error. <code>unwrap()</code> panics without saying why it was not expected: keep it as
+      a last resort, for scripts and tests.
+    </p>`, python: `<p>
+      Creating a system raises a <code>CreateError</code> when the configuration is not valid, like any invalid argument in Python.
+      Every other result is checked with <code>ok</code> or <code>match</code>. <code>unwrap()</code> raises the error itself
+      without saying why it was not expected: keep it as a last resort, for scripts and tests.
+    </p>` }, "div")}
+    <p>
+      In an app, handle the errors: they tell what failed and how to fix it, which is lost when every result is unwrapped.
+    </p>
+  </section>
+  ${new CodeBlock("result-expect", "javascript", `
+    import Staquia from "staquia";
+
+    // Written by hand: it can only fail by a bug
+    const system = Staquia.create("!", "a", "z", 5, 20, 0.15).expect("a valid system");
+
+    // A position can run out of room: handle it
+    const next = system.next(position);
+    if (!next.ok) repair();
+  `, { rust: `
+    use staquia::Staquia;
+
+    // Written by hand: it can only fail by a bug
+    let system = Staquia::create('!', 'a', 'z', 5, 20, 0.15).expect("a valid system");
+
+    // A position can run out of room: handle it
+    if system.next(&position).is_err() {
+        repair();
+    }
+  `, python: `
+    from staquia import Staquia
+
+    # Written by hand: it can only fail by a bug, an invalid one raises a CreateError
+    system = Staquia.create("!", "a", "z", 5, 20, 0.15)
+
+    # A position can run out of room: handle it
+    if not system.next(position).ok:
+        repair()
   ` })}
   <section class="text-block">
     <h3>Errors</h3>
@@ -124,6 +185,11 @@ export default class ErrorHandling extends Component {
             <td><code class="ichor">InvalidCharacterError</code></td>
             <td><code>forge</code></td>
             <td>The string has a character that is not a digit of the system, <code>error.index</code> tells which one.</td>
+          </tr>
+          <tr>
+            <td><code class="ichor">CreateError</code></td>
+            <td><code>Staquia.create</code>, <code>Staquia.fromCharacters</code>, presets with options</td>
+            <td>The configuration of the system is not valid, <code>error.type</code> tells which rule it breaks.</td>
           </tr>
           <tr>
             <td><code class="ichor">LexicalError</code></td>
@@ -230,7 +296,7 @@ export default class ErrorHandling extends Component {
           <tr>
             <td><code class="ichor">CreateError</code></td>
             <td><code>Staquia.create</code></td>
-            <td>Raised (a <code>ValueError</code>) when the configuration of the system is not valid. The presets never raise it.</td>
+            <td>Raised (a <code>ValueError</code>) when the configuration of the system is not valid. The presets without arguments never raise it.</td>
           </tr>
           <tr>
             <td><code class="ichor">LexicalError</code></td>
@@ -241,8 +307,8 @@ export default class ErrorHandling extends Component {
       </table>
     </div>
     <p>
-      They all extend <code>StaquiaError</code> (the position errors also <code>PositionError</code>), so <code>unwrap()</code> raises
-      them and <code>except</code> catches them. Match the ones you handle:
+      They all extend <code>StaquiaError</code> (the position errors also <code>PositionError</code>), so one
+      <code>case Err(StaquiaError())</code> or <code>except StaquiaError</code> covers them all. Match the ones you handle:
     </p>`)}
   </section>
   ${new CodeBlock("error-instanceof", "javascript", `

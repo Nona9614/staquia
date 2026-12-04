@@ -25,7 +25,7 @@ export default class Segments extends Component {
     import Staquia from "staquia";
 
     // The alphabet: zero "!", digits "a" to "z", ln = 5, lz = 20
-    const system = Staquia.create("!", "a", "z", 5, 20, 0.15);
+    const system = Staquia.create("!", "a", "z", 5, 20, 0.15).expect("a valid system");
 
     // The first position: N is the middle digit repeated, Z is a zero
     const start = system.start(); // "mmmmm!" → N = "mmmmm", Z = "!"
@@ -38,13 +38,17 @@ export default class Segments extends Component {
     // The first position: N is the middle digit repeated, Z is a zero
     let start = system.start()?; // "mmmmm!" → N = "mmmmm", Z = "!"
   `, python: `
-    from staquia import Staquia
+    from staquia import Err, Ok, Staquia
 
     # The alphabet: zero "!", digits "a" to "z", ln = 5, lz = 20
     system = Staquia.create("!", "a", "z", 5, 20, 0.15)
 
     # The first position: N is the middle digit repeated, Z is a zero
-    start = system.start().unwrap()  # "mmmmm!" → N = "mmmmm", Z = "!"
+    match system.start():
+        case Ok(start):
+            print(start)  # "mmmmm!" → N = "mmmmm", Z = "!"
+        case Err(error):
+            print(error)
   ` })}
   <section class="text-block">
     <h3>Segment <span class="n">N</span></h3>
@@ -114,7 +118,11 @@ export default class Segments extends Component {
     system.previous(start)  # "mmmml!"
 
     # The start is the middle of N, so there is room to stack on both sides
-    system.next(system.forge("!!!!a").unwrap())  # "!!!!b!"
+    match system.forge("!!!!a"):
+        case Ok(low):
+            system.next(low)  # "!!!!b!"
+        case Err(error):
+            print(error)
   ` })}
   <section class="text-block">
     <p>
@@ -183,10 +191,18 @@ export default class Segments extends Component {
     system.core(&start, &system.next(&start)?)?; // "mmmmmn"
   `, python: `
     # There is room in N between "a!!!!!" and "b!!!!!"
-    system.core(system.forge("a").unwrap(), system.forge("b").unwrap())  # "ammmn!"
+    match system.forge("a"), system.forge("b"):
+        case Ok(a), Ok(b):
+            system.core(a, b)  # "ammmn!"
+        case _:
+            print("Not positions of the system")
 
     # "mmmmm!" and "mmmmn!" are adjacent, Z takes the middle
-    system.core(start, system.next(start).unwrap())  # "mmmmmn"
+    match system.next(start):
+        case Ok(following):
+            system.core(start, following)  # "mmmmmn"
+        case Err(error):
+            print(error)
   ` })}
   <section class="text-block">
     <h3>Summary</h3>

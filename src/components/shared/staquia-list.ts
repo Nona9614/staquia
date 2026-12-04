@@ -35,7 +35,7 @@ export default class StaquiaList extends Component {
     this.system = options.system ?? exampleSystem;
     this.caption = options.caption ?? "Rows written to the database";
     const { zero, first, last, ln, lz, fϰ } = this.system;
-    this.items = stack(Staquia.create(zero, first, last, ln, lz, fϰ), examples, options.count ?? initialItemsCount);
+    this.items = stack(Staquia.create(zero, first, last, ln, lz, fϰ).expect("the example systems are valid"), examples, options.count ?? initialItemsCount);
   }
 
   /** Renders one item; with no item it renders the empty shape used by the `<template>`. */

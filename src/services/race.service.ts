@@ -50,7 +50,7 @@ function ok<T>(result: { ok: true; value: T } | { ok: false; error: unknown }): 
  * @param noise - The noise of both clients.
  */
 export function race(noise: NoiseLevel): RaceResult {
-  const system = Staquia.alphabet({ noise });
+  const system = Staquia.alphabet({ noise }).expect("a valid noise level");
   const { a: movedA, b: movedB, after, before } = raceMoves;
 
   const rowsA = copy();
@@ -74,7 +74,7 @@ export function race(noise: NoiseLevel): RaceResult {
   if (rejected) {
     // B reloads the rows (with A's write) and drops its item right after "Apples" again
     const reloaded = database.map((row) => ({ ...row })).sort(byPosition);
-    const list = new LexicalList<number, RaceRow>(Staquia.alphabet({ noise }));
+    const list = new LexicalList<number, RaceRow>(Staquia.alphabet({ noise }).expect("a valid noise level"));
     ok(list.set(reloaded));
     ok(list.move(movedB, after, list.find(after)!.next));
     retry = reloaded.find((row) => row.id === movedB)!.position;

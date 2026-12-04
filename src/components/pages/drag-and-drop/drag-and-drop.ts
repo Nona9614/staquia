@@ -41,7 +41,7 @@ export default class DragAndDrop extends Component {
 
     // rows: SELECT * FROM tasks ORDER BY position
     const list = new LexicalList(Staquia.ascii());
-    list.set(rows);
+    list.set(rows).expect("rows sorted by position");
 
     const element = document.querySelector("#tasks");
 
@@ -118,11 +118,15 @@ export default class DragAndDrop extends Component {
                 save(moved.value)  # One row: UPDATE tasks SET position = %s WHERE id = %s
             case Err(error) if error.kind == "position":
                 # The gap is full (rare): space the positions around it again, save them, and retry
-                for item in items.repair(previous if previous is not None else next_id).unwrap():
-                    save(item.value)
-                save(items.move(item_id, after=previous, before=next_id).unwrap().value)
+                repaired = items.repair(previous if previous is not None else next_id)
+                if repaired.ok:
+                    for item in repaired.value:
+                        save(item.value)
+                moved = items.move(item_id, after=previous, before=next_id)
+                if moved.ok:
+                    save(moved.value.value)
             case Err(error):
-                raise error
+                reject_drop(error)  # The page puts the item back, for example when another user deleted it
   ` })}
   <section class="text-block">
     <h3>Other libraries</h3>

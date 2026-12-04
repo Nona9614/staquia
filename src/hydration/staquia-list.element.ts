@@ -41,7 +41,7 @@ export default class StaquiaListElement extends HTMLElement {
     this.#template = template;
 
     const { zero, first, last, ln, lz, fϰ } = this.#system();
-    this.#store = new ListStore(Staquia.create(zero, first, last, ln, lz, fϰ));
+    this.#store = new ListStore(Staquia.create(zero, first, last, ln, lz, fϰ).expect("the example systems are valid"));
     const loaded = this.#store.load(this.#read());
     if (!loaded.ok) {
       console.error(`${StaquiaList.tag}: the items could not be loaded`, loaded.error);

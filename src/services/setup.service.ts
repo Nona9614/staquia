@@ -1,4 +1,4 @@
-import Staquia, { LexicalList, noiseSeed, type NoiseLevel } from "staquia";
+import Staquia, { LexicalList, noiseSeed, type CreateError, type NoiseLevel, type Result } from "staquia";
 import { presets, type PresetName, type SetupValues } from "../data/setup.ts";
 import { collisionOdds } from "./race.service.ts";
 
@@ -29,15 +29,10 @@ export type SetupChange = { ok: true; values: SetupValues } | { ok: false; reaso
 /** The highest unicode value allowed for a digit (the Basic Multilingual Plane). */
 const MAX_CODE = 0xffff;
 
-/** Checks the rules of a number system: `zero < first < last`, all inside the Basic Multilingual Plane. */
+/** Checks the values with the library: the reason is the message of its `CreateError`, the same in every language. */
 function verify(values: SetupValues): SetupChange {
-  const zero = values.zero.codePointAt(0)!;
-  const first = values.first.codePointAt(0)!;
-  const last = values.last.codePointAt(0)!;
-  if (last > MAX_CODE) return { ok: false, reason: "Use characters up to U+FFFF" };
-  if (!(zero < first)) return { ok: false, reason: "zero must be smaller than first" };
-  if (!(first < last)) return { ok: false, reason: "first must be smaller than last" };
-  return { ok: true, values };
+  const system = systemOf(values);
+  return system.ok ? { ok: true, values } : { ok: false, reason: system.error.message };
 }
 
 /**
@@ -79,7 +74,7 @@ export function changeBase(values: Readonly<SetupValues>, base: number): SetupCh
  */
 export function changeNumber(values: Readonly<SetupValues>, key: "ln" | "lz" | "fϰ", value: number): SetupChange {
   if (!Number.isFinite(value)) return { ok: false, reason: `${key} must be a number` };
-  return { ok: true, values: { ...values, [key]: value } };
+  return verify({ ...values, [key]: value });
 }
 
 /**
@@ -93,7 +88,7 @@ export function changeNoise(values: Readonly<SetupValues>, noise: string): Setup
     case "off":
     case "low":
     case "high":
-      return { ok: true, values: { ...values, noise } };
+      return verify({ ...values, noise });
     default:
       return { ok: false, reason: "The noise is off, low or high" };
   }
@@ -244,8 +239,8 @@ export function resilience(values: Readonly<SetupValues>, measure = true): Resil
   };
 }
 
-/** The system of the setup values. */
-function systemOf(values: Readonly<SetupValues>): Staquia {
+/** The system of the setup values, or why they are not valid. */
+function systemOf(values: Readonly<SetupValues>): Result<Staquia, CreateError> {
   const options = { noise: values.noise };
   const set = presetOf(values.preset)?.set;
   return set !== undefined
@@ -287,7 +282,7 @@ function measureGap(values: Readonly<SetupValues>): { min: number; max: number }
 /** The moves into the same gap in one direction (`0` after, `1` before, `2` alternating) with one seed. */
 function countMoves(values: Readonly<SetupValues>, direction: number, seed: number): number {
   noiseSeed(seed);
-  const list = new LexicalList<number, { id: number; position: string }>(systemOf(values));
+  const list = new LexicalList<number, { id: number; position: string }>(systemOf(values).expect("the stored setup values are verified"));
   list.push({ id: 1, position: "" });
   list.push({ id: 2, position: "" });
   let [previous, next] = [1, 2];
