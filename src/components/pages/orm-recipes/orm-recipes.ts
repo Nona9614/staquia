@@ -6,6 +6,7 @@ import { lang, only } from "../../shared/lang.ts";
 import JavaScriptRecipes from "./javascript-recipes.ts";
 import RustRecipes from "./rust-recipes.ts";
 import PythonRecipes from "./python-recipes.ts";
+import CSharpRecipes from "./csharp-recipes.ts";
 
 /** The table of how each ORM reports a unique violation (one table per language: rows can't be wrapped). */
 const violations = (rows: readonly (readonly [string, string])[]) => `
@@ -39,7 +40,7 @@ export default class OrmRecipes extends Component {
       </li>
       <li><b>Reading:</b> the rows of a list <code>ORDER BY position</code>, loaded with <code>set</code>.</li>
       <li>
-        <b>Writing:</b> one row after a move, and the rows of a ${lang("<code>repair</code>", { rust: "<code>repair</code>", python: "<code>repair</code>" })} in one
+        <b>Writing:</b> one row after a move, and the rows of a ${lang("<code>repair</code>", { rust: "<code>repair</code>", python: "<code>repair</code>", csharp: "<code>Repair</code>" })} in one
         transaction.
       </li>
     </ol>
@@ -62,6 +63,7 @@ export default class OrmRecipes extends Component {
   ${only("javascript", `${new JavaScriptRecipes()}`)}
   ${only("rust", `${new RustRecipes()}`)}
   ${only("python", `${new PythonRecipes()}`)}
+  ${only("csharp", `${new CSharpRecipes()}`)}
   <section class="text-block">
     <h3>When two writes collide</h3>
     <p>
@@ -83,6 +85,10 @@ export default class OrmRecipes extends Component {
     ${only("python", violations([
       ["Django", "<code>django.db.IntegrityError</code>, raised when the transaction ends (the constraint is deferred)"],
       ["SQLAlchemy", '<code>sqlalchemy.exc.IntegrityError</code> on <code>commit()</code>, with <code>error.orig.sqlstate == "23505"</code> (psycopg 3)'],
+    ]))}
+    ${only("csharp", violations([
+      ["EF Core", '<code>DbUpdateException</code>, whose <code>InnerException</code> is a <code>PostgresException</code> with <code>SqlState == "23505"</code> (Npgsql) or a <code>SqlException</code> with <code>Number</code> 2601 or 2627 (SQL Server)'],
+      ["Dapper", 'the exception of the driver itself, the same codes'],
     ]))}
   </section>
   ${new CodeBlock("orm-retry", "javascript", `
@@ -128,9 +134,32 @@ export default class OrmRecipes extends Component {
                 if not reloaded.ok:
                     return reloaded.error
         return None
+  `, csharp: `
+    // The same for every ORM: save, and on a unique violation reload the list and move again once
+    async Task<LexicalError?> MoveAndSave(int id, int after, int before)
+    {
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var moved = list.Move(id, after, before);
+            if (!moved.TryGetValue(out var item, out var error))
+                return error; // A full gap: repair it, see the recipes
+            try
+            {
+                await SaveMove(item.Value);
+                return null;
+            }
+            catch (DbUpdateException exception) when (IsUniqueViolation(exception) && attempt == 0)
+            {
+                // Someone else took that position: load their write
+                if (!list.Load(await ReadList(listId)).TryGetValue(out _, out var loadError))
+                    return loadError;
+            }
+        }
+        return null;
+    }
   ` })}
   ${new Note(`
-    Keep the ${lang("<code>LexicalList</code>", { rust: "<code>LexicalList</code>", python: "<code>LexicalList</code>" })} for the request (or the user session) and the rows in
+    Keep the ${lang("<code>LexicalList</code>", { rust: "<code>LexicalList</code>", python: "<code>LexicalList</code>", csharp: "<code>LexicalList</code>" })} for the request (or the user session) and the rows in
     the database: the list only tells you which rows to write. After a failed transaction, reload the list before trying again, so it
     matches what the database has.`)}
 </article>`;

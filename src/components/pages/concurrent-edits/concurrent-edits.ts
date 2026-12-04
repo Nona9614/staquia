@@ -23,7 +23,7 @@ export default class ConcurrentEdits extends Component {
       .map(
         ([name, base]) => `
           <tr>
-            <td>${lang(`<code>${name}()</code>`, { rust: `<code>${name === "urlSafe" ? "url_safe" : name}()</code>`, python: `<code>${name === "urlSafe" ? "url_safe" : name}()</code>` })}</td>
+            <td>${lang(`<code>${name}()</code>`, { rust: `<code>${name === "urlSafe" ? "url_safe" : name}()</code>`, python: `<code>${name === "urlSafe" ? "url_safe" : name}()</code>`, csharp: `<code>${name[0]!.toUpperCase() + name.slice(1)}()</code>` })}</td>
             <td>${base}</td>
             <td>1 in ${format(collisionOdds(base, 1))}</td>
             <td>1 in ${format(collisionOdds(base, 2))}</td>
@@ -53,9 +53,9 @@ export default class ConcurrentEdits extends Component {
   <section class="text-block">
     <h3>Turning the noise on</h3>
     <p>
-      The noise is an option of the system, in ${lang("<code>Staquia.create</code>", { rust: "<code>Options</code>", python: "<code>Staquia.create</code>" })} and
+      The noise is an option of the system, in ${lang("<code>Staquia.create</code>", { rust: "<code>Options</code>", python: "<code>Staquia.create</code>", csharp: "<code>Staquia.Create</code>" })} and
       every preset. The presets have <b>low</b> noise by default;
-      ${lang("<code>Staquia.create</code> and <code>Staquia.fromCharacters</code>", { rust: "<code>Staquia::create</code> and <code>Staquia::from_characters</code>", python: "<code>Staquia.create</code> and <code>Staquia.from_characters</code>" })}
+      ${lang("<code>Staquia.create</code> and <code>Staquia.fromCharacters</code>", { rust: "<code>Staquia::create</code> and <code>Staquia::from_characters</code>", python: "<code>Staquia.create</code> and <code>Staquia.from_characters</code>", csharp: "<code>Staquia.Create</code> and <code>Staquia.FromCharacters</code>" })}
       have none unless you pass it:
     </p>
   </section>
@@ -81,6 +81,13 @@ export default class ConcurrentEdits extends Component {
     start = system.start()
     if start.ok:
         print(start.value)  # "ʰʰʰʰʰ" and two random digits
+  `, csharp: `
+    using Nona9614.Staquia;
+
+    var system = Staquia.Default(noise: Noise.High);
+
+    if (system.Start().TryGetValue(out var start, out var error))
+        Console.WriteLine(start); // "ʰʰʰʰʰ" and two random digits
   ` })}
   <section class="text-block">
     <div class="table__container">
@@ -89,9 +96,9 @@ export default class ConcurrentEdits extends Component {
           <tr><th>Noise</th><th>Random digits</th><th>Two clients collide (default system)</th><th>Moves into one gap (default system)</th></tr>
         </thead>
         <tbody>
-          <tr><td>${lang(`<code>"off"</code> (<code>create</code>)`, { rust: "<code>Noise::Off</code> (<code>create</code>)", python: "<code>Noise.OFF</code> (<code>create</code>)" })}</td><td>0</td><td>Always the same position</td><td>160 to 176</td></tr>
-          <tr><td>${lang(`<code>"low"</code> (presets)`, { rust: "<code>Noise::Low</code> (presets)", python: "<code>Noise.LOW</code> (presets)" })}</td><td>1</td><td>1 in ${format(collisionOdds(1027, 1))}</td><td>About 100 to 158</td></tr>
-          <tr><td>${lang(`<code>"high"</code>`, { rust: "<code>Noise::High</code>", python: "<code>Noise.HIGH</code>" })}</td><td>2</td><td>1 in ${format(collisionOdds(1027, 2))}</td><td>About 98 to 150</td></tr>
+          <tr><td>${lang(`<code>"off"</code> (<code>create</code>)`, { rust: "<code>Noise::Off</code> (<code>create</code>)", python: "<code>Noise.OFF</code> (<code>create</code>)", csharp: "<code>Noise.Off</code> (<code>Create</code>)" })}</td><td>0</td><td>Always the same position</td><td>160 to 176</td></tr>
+          <tr><td>${lang(`<code>"low"</code> (presets)`, { rust: "<code>Noise::Low</code> (presets)", python: "<code>Noise.LOW</code> (presets)", csharp: "<code>Noise.Low</code> (presets)" })}</td><td>1</td><td>1 in ${format(collisionOdds(1027, 1))}</td><td>About 100 to 158</td></tr>
+          <tr><td>${lang(`<code>"high"</code>`, { rust: "<code>Noise::High</code>", python: "<code>Noise.HIGH</code>", csharp: "<code>Noise.High</code>" })}</td><td>2</td><td>1 in ${format(collisionOdds(1027, 2))}</td><td>About 98 to 150</td></tr>
         </tbody>
       </table>
     </div>
@@ -101,6 +108,7 @@ export default class ConcurrentEdits extends Component {
       ${only("javascript", "<code>create</code> returns a <code>CreateError</code> when <code>lz</code> doesn't leave at least 2 digits for the order.", "span")}
       ${only("rust", "<code>create_with_options</code> checks that <code>lz</code> leaves at least 2 digits for the order.", "span")}
       ${only("python", "<code>create</code> raises a <code>CreateError</code> when <code>lz</code> doesn't leave at least 2 digits for the order.", "span")}
+      ${only("csharp", "<code>Create</code> throws a <code>CreateException</code> when <code>lz</code> doesn't leave at least 2 digits for the order.", "span")}
     </p>
     <h3>Who goes first?</h3>
     <p>
@@ -147,7 +155,7 @@ export default class ConcurrentEdits extends Component {
     <p>
       In a crowded gap the random digits may not fit whole in <code>ln + lz</code>. The position is still created and keeps the
       order, but with fewer random digits, so it is returned inside a
-      ${lang("<code>CollisionRiskError</code>", { rust: "<code>PositionError::CollisionRisk</code>", python: "<code>CollisionRiskError</code>" })} (like the threshold, a
+      ${lang("<code>CollisionRiskError</code>", { rust: "<code>PositionError::CollisionRisk</code>", python: "<code>CollisionRiskError</code>", csharp: "<code>CollisionRiskError</code>" })} (like the threshold, a
       warning with a valid position). It comes after the threshold and before the overflow, and the answer is the same: repair the
       positions around that gap (see ${new Link("error-handling")}).
     </p>
@@ -179,21 +187,27 @@ export default class ConcurrentEdits extends Component {
             save(str(position))
         case Err(error):
             raise error
+  `, csharp: `
+    var result = system.Core(previous, next);
+    if (result.TryGetValue(out var position, out var error))
+        Save(position);
+    else if (error is CollisionRiskError risk)
+        Save(risk.Position); // Valid, with fewer random digits (risk.Random): save it and repair the gap soon
   ` })}
   <section class="text-block">
     <h3>What stays deterministic</h3>
     <p>
-      Only the new positions of ${lang("<code>start</code>, <code>next</code>, <code>previous</code> and <code>core</code> (so <code>push</code>, <code>unshift</code> and <code>move</code>)", { rust: "<code>start</code>, <code>next</code>, <code>previous</code> and <code>core</code> (so <code>push</code>, <code>unshift</code> and <code>move_to</code>)", python: "<code>start</code>, <code>next</code>, <code>previous</code> and <code>core</code> (so <code>append</code>, <code>appendleft</code> and <code>move</code>)" })}
-      are noisy. Spacing the positions again (<code>rebalance</code>, ${lang("<code>sort</code>, <code>set</code>", { rust: "<code>sort_by</code>, <code>set_untrusted</code>", python: "<code>sort</code>, <code>set</code>" })}
+      Only the new positions of ${lang("<code>start</code>, <code>next</code>, <code>previous</code> and <code>core</code> (so <code>push</code>, <code>unshift</code> and <code>move</code>)", { rust: "<code>start</code>, <code>next</code>, <code>previous</code> and <code>core</code> (so <code>push</code>, <code>unshift</code> and <code>move_to</code>)", python: "<code>start</code>, <code>next</code>, <code>previous</code> and <code>core</code> (so <code>append</code>, <code>appendleft</code> and <code>move</code>)", csharp: "<code>Start</code>, <code>Next</code>, <code>Previous</code> and <code>Core</code> (so <code>AddLast</code>, <code>AddFirst</code> and <code>Move</code>)" })}
+      are noisy. Spacing the positions again (<code>rebalance</code>, ${lang("<code>sort</code>, <code>set</code>", { rust: "<code>sort_by</code>, <code>set_untrusted</code>", python: "<code>sort</code>, <code>set</code>", csharp: "<code>Sort</code>, <code>Load</code>" })}
       and <code>repair</code>) gives the same positions every time, so two clients repairing the same list agree.
     </p>
   </section>
   ${new Note(`
     The random digits come from <b>SplitMix64</b>, the same generator in every version of the library, seeded once per
-    ${lang("page, worker or process from <code>crypto.getRandomValues</code> (it also works on plain HTTP)", { rust: "thread from the operating system", python: "thread from the operating system (and again in every forked worker)" })},
+    ${lang("page, worker or process from <code>crypto.getRandomValues</code> (it also works on plain HTTP)", { rust: "thread from the operating system", python: "thread from the operating system (and again in every forked worker)", csharp: "thread from the operating system (<code>RandomNumberGenerator</code>)" })},
     so you never need to seed it. For the same digits on every run, in tests, call
-    ${lang("<code>noiseSeed(42)</code>", { rust: "<code>staquia::noise_seed(42)</code>", python: "<code>noise_seed(42)</code>" })}: the same seed gives the same positions in every
-    language. ${lang("<code>noiseSeed()</code> takes a new seed from the platform.", { rust: "In a browser (WebAssembly), call it once with a seed from <code>crypto.getRandomValues</code>.", python: "<code>noise_seed()</code> takes a new seed from the operating system." })}
+    ${lang("<code>noiseSeed(42)</code>", { rust: "<code>staquia::noise_seed(42)</code>", python: "<code>noise_seed(42)</code>", csharp: "<code>Staquia.NoiseSeed(42)</code>" })}: the same seed gives the same positions in every
+    language. ${lang("<code>noiseSeed()</code> takes a new seed from the platform.", { rust: "In a browser (WebAssembly), call it once with a seed from <code>crypto.getRandomValues</code>.", python: "<code>noise_seed()</code> takes a new seed from the operating system.", csharp: "<code>Staquia.NoiseSeed()</code> takes a new seed from the operating system." })}
     Never give every client the same seed (a constant or the clock), or they all draw the same digits.`)}
 </article>`;
   }

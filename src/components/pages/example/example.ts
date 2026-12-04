@@ -23,7 +23,8 @@ export default class Example extends Component {
     <p>
       First, the ${new Link("number-system")} and the list. ${lang("Any object with an <code>id</code> and a <code>position</code> field works:", { rust:
       "Any type that implements the <code>Item</code> trait works: its id, its stored position, and how it receives a new one:",
-      python: "Any object with an <code>id</code> and a <code>position</code> attribute works, like a dataclass or a Django model:" })}
+      python: "Any object with an <code>id</code> and a <code>position</code> attribute works, like a dataclass or a Django model:",
+      csharp: "Any class that implements <code>IPositioned</code> works (or pass the functions that read its id and position, for an EF Core entity):" })}
     </p>
   </section>
   ${new CodeBlock("example-create", "typescript", `
@@ -80,12 +81,27 @@ export default class Example extends Component {
 
     # The list keeps your objects: items.get(item_id).value gives them back after each operation
     items: LexicalList[MarketItem] = LexicalList(system)
+  `, csharp: `
+    using Nona9614.Staquia;
+
+    var system = Staquia.Alphabet();
+
+    // The list keeps your objects: list.Find(id).Value gives them back after each operation
+    var list = new LexicalList<int, MarketItem>(system);
+
+    public sealed class MarketItem : IPositioned<int>
+    {
+        public int Id { get; init; }
+        public string Text { get; init; } = "";
+        public string Emoji { get; init; } = "";
+        public string Position { get; set; } = "";
+    }
   ` })}
   <section class="text-block">
     <h3>Loading the items</h3>
     <p>
       <code>set</code> loads the items stored in your database, <b>already sorted by position</b>. Their order is verified with one
-      comparison per item, and it fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>` })} error if they are not sorted.
+      comparison per item, and it fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>`, csharp: "<code>LexicalErrorKind.NotOrdered</code>" })} error if they are not sorted.
     </p>
   </section>
   ${new CodeBlock("example-load", "javascript", `
@@ -106,10 +122,15 @@ export default class Example extends Component {
     loaded = items.set(rows)
     if not loaded.ok:
         print(loaded.error.kind)
+  `, csharp: `
+    // rows: SELECT * FROM market ORDER BY position (any IEnumerable, like an EF Core query)
+    var loaded = list.Load(rows);
+    if (!loaded.IsOk)
+        Console.WriteLine(loaded.Error.Kind);
   ` })}
   <section class="text-block">
     <p>
-      If the items can't be trusted (repeated, empty or invalid positions), ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>" })} sorts and repairs
+      If the items can't be trusted (repeated, empty or invalid positions), ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>" })} sorts and repairs
       them. It returns the items whose position changed, the only ones that need to be saved:
     </p>
   </section>
@@ -128,14 +149,20 @@ export default class Example extends Component {
     if repaired.ok:
         affected, _ = repaired.value
         # Save only the affected items
+  `, csharp: `
+    if (list.Load(rows, untrusted: true).TryGetValue(out var affected, out var error))
+        SaveAll(affected.Select(item => item.Value)); // Save only the affected items
+    else
+        Console.WriteLine(error.Message);
   ` })}
   <section class="text-block">
     <h3>Adding items</h3>
     <p>
-      ${lang("<code>push</code> stacks an item at the end and <code>unshift</code> at the start", { python: "<code>append</code> stacks an item at the end and <code>appendleft</code> at the start" })}, using the segment
+      ${lang("<code>push</code> stacks an item at the end and <code>unshift</code> at the start", { python: "<code>append</code> stacks an item at the end and <code>appendleft</code> at the start", csharp: "<code>AddLast</code> stacks an item at the end and <code>AddFirst</code> at the start" })}, using the segment
       <span class="n">N</span>. ${lang("The <code>position</code> field of your object is updated, so the object itself can be saved:", { rust:
       "Your value receives its position through <code>set_position</code>, so the value itself can be saved:",
-      python: "The <code>position</code> attribute of your object is updated, so the object itself can be saved:" })}
+      python: "The <code>position</code> attribute of your object is updated, so the object itself can be saved:",
+      csharp: "The <code>Position</code> property of your object is updated, so the object itself can be saved:" })}
     </p>
   </section>
   ${new CodeBlock("example-add", "javascript", `
@@ -154,15 +181,20 @@ export default class Example extends Component {
     added = items.append(bread)
     if added.ok:
         save(bread)  # bread.position is now set
+  `, csharp: `
+    var bread = new MarketItem { Id = 14, Text = "Bread", Emoji = "🍞" };
+    if (list.AddLast(bread).IsOk)
+        Save(bread); // bread.Position is now set
   ` })}
   <section class="text-block">
     <h3>Moving items</h3>
     <p>
       When a drag and drop ends, your drag and drop library tells you where the item was dropped. Pass the ids of its new
-      neighbors to ${lang("<code>move</code>", { rust: "<code>move_to</code>", python: "<code>move</code>" })}${lang(`: <code>undefined</code> as the previous one moves it to the start, and as the next one to the
+      neighbors to ${lang("<code>move</code>", { rust: "<code>move_to</code>", python: "<code>move</code>", csharp: "<code>Move</code>" })}${lang(`: <code>undefined</code> as the previous one moves it to the start, and as the next one to the
       end.`, { rust: `: <code>None</code> as the previous one moves it to the start, and as the next one to the
       end.`, python: ` as <code>after</code> (the item before it) and <code>before</code> (the item after it): leave out
-      <code>after</code> to move it to the start, and <code>before</code> to move it to the end.` })} Only the moved item gets a new position.
+      <code>after</code> to move it to the start, and <code>before</code> to move it to the end.`, csharp: `: <code>Move(id, after, before)</code> between two
+      items, <code>MoveBefore(id, first)</code> to the start and <code>MoveAfter(id, last)</code> to the end.` })} Only the moved item gets a new position.
     </p>
   </section>
   ${new CodeBlock("example-move", "javascript", `
@@ -186,16 +218,31 @@ export default class Example extends Component {
         moved = items.move(item_id, after=previous, before=next_id)
         if moved.ok:
             save(moved.value.value)  # The only item that changed
+  `, csharp: `
+    void OnDrop(int id, int? previous, int? next)
+    {
+        var moved = (previous, next) switch
+        {
+            ({ } after, { } before) => list.Move(id, after, before),
+            ({ } after, null) => list.MoveAfter(id, after), // To the end
+            (null, { } before) => list.MoveBefore(id, before), // To the start
+            _ => throw new ArgumentException("A drop always has a neighbor."),
+        };
+        if (moved.TryGetValue(out var item, out var error))
+            Save(item.Value); // The only item that changed
+        else
+            Console.WriteLine(error.Message);
+    }
   ` })}
   <section class="text-block">
     <p>
-      ${lang("<code>move</code>", { rust: "<code>move_to</code>", python: "<code>move</code>" })} checks that both neighbors are next to each other, so a stale or wrong drop fails with a
-      ${lang(`<code>"not-adjacent"</code> or <code>"not-found"</code>`, { rust: "<code>LexicalError::NotAdjacent</code> or <code>LexicalError::NotFound</code>", python: `<code>"not-adjacent"</code> or <code>"not-found"</code>` })} error instead of breaking the order.
+      ${lang("<code>move</code>", { rust: "<code>move_to</code>", python: "<code>move</code>", csharp: "<code>Move</code>" })} checks that both neighbors are next to each other, so a stale or wrong drop fails with a
+      ${lang(`<code>"not-adjacent"</code> or <code>"not-found"</code>`, { rust: "<code>LexicalError::NotAdjacent</code> or <code>LexicalError::NotFound</code>", python: `<code>"not-adjacent"</code> or <code>"not-found"</code>`, csharp: "<code>NotAdjacent</code> or <code>NotFound</code>" })} error instead of breaking the order.
     </p>
     <h3>Spacing the positions again</h3>
     <p>
       After many moves into the same gap the ${new Link("maths", "threshold")} is reached, and the move fails with a
-      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>` })} error. <code>repair</code> spaces the positions around that gap again keeping the order, and returns the
+      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>`, csharp: "<code>LexicalErrorKind.Position</code>" })} error. <code>repair</code> spaces the positions around that gap again keeping the order, and returns the
       affected items:
     </p>
   </section>
@@ -251,6 +298,22 @@ export default class Example extends Component {
                     save(moved.value.value)
             case Err(error):
                 show(error)  # For example an item another user deleted
+  `, csharp: `
+    void OnDrop(int id, int? previous, int? next)
+    {
+        var moved = Move(id, previous, next); // The switch of the previous sample
+        if (moved.IsErr && moved.Error.Kind == LexicalErrorKind.Position)
+        {
+            // Keep the order and space the positions around the gap again
+            if (list.Repair(previous ?? next!.Value).TryGetValue(out var repaired, out _))
+                SaveAll(repaired.Select(item => item.Value));
+            moved = Move(id, previous, next);
+        }
+        if (moved.TryGetValue(out var item, out var error))
+            Save(item.Value); // The only item that changed
+        else
+            Show(error.Message); // For example an item another user deleted
+    }
   ` })}
   <section class="text-block">
     <p>

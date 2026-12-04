@@ -12,8 +12,8 @@ export default class ListErrors extends Component {
     <h3>List errors</h3>
     <p>
       A <code>LexicalList</code> (see ${new Link("example")}) returns a <code>LexicalError</code>
-      ${lang("with a <code>type</code> field", { rust: "whose variant tells the reason", python: "with a <code>kind</code> field" })}. When any error is returned, neither the list nor
-      your ${lang("objects", { rust: "values", python: "objects" })} are changed.
+      ${lang("with a <code>type</code> field", { rust: "whose variant tells the reason", python: "with a <code>kind</code> field", csharp: "with a <code>Kind</code> property" })}. When any error is returned, neither the list nor
+      your ${lang("objects", { rust: "values", python: "objects", csharp: "objects" })} are changed.
     </p>
     ${only("javascript", `<div class="table__container">
       <table class="table">
@@ -72,12 +72,31 @@ export default class ListErrors extends Component {
       <code>kind</code> is a <code>LexicalErrorKind</code>, a string enum: <code>error.kind == "position"</code> and
       <code>error.kind is LexicalErrorKind.POSITION</code> both work. <code>error.id</code> is the item that caused it.
     </p>`)}
+    ${only("csharp", `<div class="table__container">
+      <table class="table">
+        <thead>
+          <tr><th>Kind</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>NotFound</code></td><td>The item, or a neighbor passed to <code>Move</code>, is not in the list.</td></tr>
+          <tr><td><code>NotAdjacent</code></td><td>The neighbors passed to <code>Move</code> are not next to each other, or one is the item itself.</td></tr>
+          <tr><td><code>Position</code></td><td>A position could not be generated (threshold, collision risk or overflow; the <code>PositionError</code> is its <code>Cause</code>), or is empty or invalid.</td></tr>
+          <tr><td><code>InvalidId</code></td><td>An item whose id is <code>null</code>.</td></tr>
+          <tr><td><code>DuplicateId</code></td><td>An item with an id that is already in the list.</td></tr>
+          <tr><td><code>NotOrdered</code></td><td><code>Load</code> received items that are not sorted by position.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <code>Kind</code> is a <code>LexicalErrorKind</code>, <code>Id</code> is the item that caused it, and <code>Cause</code> the
+      position error behind a <code>Position</code> error.
+    </p>`)}
   </section>
   <section class="text-block">
     <h3>Recovering from a full gap</h3>
     <p>
       When many moves land in the same gap, a move fails with a
-      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>` })} error (the threshold, the collision risk or the
+      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>`, csharp: "<code>LexicalErrorKind.Position</code>" })} error (the threshold, the collision risk or the
       overflow was reached). Two operations space the positions again keeping the order, and return the affected items, the only rows to save:
     </p>
     ${only("javascript", `<p>See it happen in StackBlitz: ${example(stackblitz.fullGap, "fill a gap until it's full, then repair it")}.</p>`)}
@@ -137,6 +156,20 @@ export default class ListErrors extends Component {
 
     # Around any item, starting with 32 items on each side instead of 8
     wider = items.repair(item_id, 32)
+  `, csharp: `
+    var moved = list.Move(id, after: previous, before: next);
+    if (moved.IsErr && moved.Error.Kind == LexicalErrorKind.Position)
+    {
+        // Space the positions around the gap again, then retry
+        if (list.Repair(previous).TryGetValue(out var repaired, out _))
+            SaveAll(repaired.Select(item => item.Value)); // Usually 17 rows or fewer
+        moved = list.Move(id, after: previous, before: next);
+    }
+    if (moved.TryGetValue(out var item, out var error)) Save(item.Value);
+    else Console.WriteLine(error.Message); // For example an id that is not in the list
+
+    // Around any item, starting with 32 items on each side instead of 8
+    var wider = list.Repair(id, reach: 32);
   ` })}
   <section class="text-block">
     <p>

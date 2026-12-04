@@ -180,6 +180,13 @@ export function bindings(values: Readonly<SetupValues>, measure = true): Record<
     python_threshold: Number.isInteger(values.fϰ) ? values.fϰ.toFixed(1) : String(values.fϰ),
     python_noise: values.noise,
     python_preset: presetOf(values.preset)?.python ?? "default",
+    // The C# sample: char literals, a double literal and the Noise enum
+    csharp_zero: rustChar(values.zero),
+    csharp_first: rustChar(values.first),
+    csharp_last: rustChar(values.last),
+    csharp_threshold: String(values.fϰ),
+    csharp_noise: rustNoise(values.noise),
+    csharp_preset: presetOf(values.preset)?.csharp ?? "Default",
     "preset-label": presetOf(values.preset)?.label ?? "Custom range",
     "preset-description":
       presetOf(values.preset)?.description ??

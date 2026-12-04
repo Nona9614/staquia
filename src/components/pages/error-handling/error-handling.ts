@@ -21,7 +21,7 @@ export default class ErrorHandling extends Component {
       <span class="azure">Staquia</span> <b>never throws</b>. Every function that can fail returns a <code>Result</code>, so you
       decide what to do, in the same place where it happened, without stopping the application${lang(
         " (only <code>expect</code> and <code>unwrap</code> throw, when you call them on an error)",
-        { rust: "", python: " (creating a system is the exception: an invalid configuration raises a <code>CreateError</code>, like any invalid argument in Python)" },
+        { rust: "", python: " (creating a system is the exception: an invalid configuration raises a <code>CreateError</code>, like any invalid argument in Python)", csharp: " (only <code>Expect</code> and <code>Unwrap</code> throw, when you call them on an error, and creating a system with an invalid configuration throws a <code>CreateException</code>, like any invalid argument in .NET)" },
       )}:
     </p>
   </section>
@@ -48,6 +48,15 @@ export default class ErrorHandling extends Component {
         error: E
 
     Result = Ok[T] | Err[E]
+  `, csharp: `
+    // A struct: an Ok with its Value, or an Err with its Error (a default one was never set)
+    public readonly struct Result<T, TError>
+    {
+        public bool IsOk { get; }
+        public T Value { get; } // Throws when it is not Ok: check IsOk first
+        public TError Error { get; }
+        public bool TryGetValue(out T value, out TError error); // Both in one check
+    }
   ` })}
   ${new CodeBlock("result-check", "javascript", `
     const result = system.next(system.forge("zzzzz"));
@@ -70,6 +79,12 @@ export default class ErrorHandling extends Component {
             print(position)  # The position
         case Err(error):
             print(error)  # Why it failed
+  `, csharp: `
+    // position: a Position read with system.Forge, or created before
+    if (system.Next(position).TryGetValue(out var next, out var error))
+        Console.WriteLine(next); // The position
+    else
+        Console.WriteLine(error.Message); // Why it failed
   ` })}
   <section class="text-block">
     ${lang(`<p>
@@ -80,6 +95,8 @@ export default class ErrorHandling extends Component {
       new positions are created:
     </p>`, python: `<p>
       Check <code>ok</code> before each call: once a call fails, its error is kept and no new positions are created after it.
+    </p>`, csharp: `<p>
+      Chain the calls with <code>&amp;&amp;</code>: once a call fails, its error is kept and no new positions are created after it.
     </p>` }, "div")}
   </section>
   ${new CodeBlock("result-chain", "javascript", `
@@ -99,6 +116,13 @@ export default class ErrorHandling extends Component {
         print(result.value)  # "mmmmo" and a random letter, with Staquia.alphabet()
     else:
         print(result.error)  # The first error: no new positions were created after it
+  `, csharp: `
+    if (system.Start().TryGetValue(out var start, out var error)
+        && system.Next(start).TryGetValue(out var second, out error)
+        && system.Next(second).TryGetValue(out var third, out error))
+        Console.WriteLine(third); // "mmmmo" and a random letter, with Staquia.Alphabet()
+    else
+        Console.WriteLine(error.Message); // The first error: no new positions were created after it
   ` })}
   <section class="text-block">
     <h3>The quick path: <code>expect</code></h3>
@@ -115,6 +139,12 @@ export default class ErrorHandling extends Component {
       Creating a system raises a <code>CreateError</code> when the configuration is not valid, like any invalid argument in Python.
       Every other result is checked with <code>ok</code> or <code>match</code>. <code>unwrap()</code> raises the error itself
       without saying why it was not expected: keep it as a last resort, for scripts and tests.
+    </p>`, csharp: `<p>
+      Creating a system throws a <code>CreateException</code> when the configuration is not valid, like any invalid argument in
+      .NET (<code>TryCreate</code> returns it instead, for a configuration from your settings or your users). For any other result,
+      when a failure can only be a bug in your code, <code>Expect</code> returns the value or throws a
+      <code>StaquiaException</code> with your message and the error. <code>Unwrap()</code> throws without saying why it was not
+      expected: keep it as a last resort, for scripts and tests.
     </p>` }, "div")}
     <p>
       In an app, handle the errors: they tell what failed and how to fix it, which is lost when every result is unwrapped.
@@ -148,6 +178,15 @@ export default class ErrorHandling extends Component {
     # A position can run out of room: handle it
     if not system.next(position).ok:
         repair()
+  `, csharp: `
+    using Nona9614.Staquia;
+
+    // Written by hand: it can only fail by a bug, an invalid one throws a CreateException
+    var system = Staquia.Create('!', 'a', 'z', 5, 20, 0.15);
+
+    // A position can run out of room: handle it
+    if (!system.Next(position).IsOk)
+        Repair();
   ` })}
   <section class="text-block">
     <h3>Errors</h3>
@@ -310,6 +349,62 @@ export default class ErrorHandling extends Component {
       They all extend <code>StaquiaError</code> (the position errors also <code>PositionError</code>), so one
       <code>case Err(StaquiaError())</code> or <code>except StaquiaError</code> covers them all. Match the ones you handle:
     </p>`)}
+    ${only("csharp", `<p>Each kind of failure is its own record, returned inside the <code>Err</code>:</p>
+    <div class="table__container">
+      <table class="table">
+        <thead>
+          <tr><th>Error</th><th>Returned by</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="warn">ThresholdReachedError</code></td>
+            <td>Position functions</td>
+            <td>The position is valid but long, <code>error.Position</code> contains it. Space the positions again soon.</td>
+          </tr>
+          <tr>
+            <td><code class="warn">CollisionRiskError</code></td>
+            <td>Position functions</td>
+            <td>
+              The position is valid but the random digits of the ${new Link("noise")} didn't fit whole: <code>error.Position</code>
+              contains it and <code>error.Random</code> how many fit. It is more likely to collide, space the positions again soon.
+            </td>
+          </tr>
+          <tr>
+            <td><code class="ichor">SystemOverflowError</code></td>
+            <td>Position functions</td>
+            <td>
+              There is no valid position, <code>error.Position</code> contains the one that failed (<code>error.Length</code> digits
+              long, above <code>error.Limit</code>), or <span class="n">N</span> is already its last or first value
+              (<code>error.Direction</code>).
+            </td>
+          </tr>
+          <tr>
+            <td><code class="ichor">SystemMismatchError</code></td>
+            <td><code>Next</code>, <code>Previous</code>, <code>Core</code></td>
+            <td>The position was created by a system with a different configuration.</td>
+          </tr>
+          <tr>
+            <td><code class="ichor">InvalidCharacterError</code></td>
+            <td><code>Forge</code></td>
+            <td>The string has a character that is not a digit of the system, <code>error.Index</code> tells which one.</td>
+          </tr>
+          <tr>
+            <td><code class="ichor">CreateError</code></td>
+            <td><code>Staquia.Create</code></td>
+            <td>Inside the <code>CreateException</code> that <code>Create</code> throws (an <code>ArgumentException</code>), or from <code>TryCreate</code>: the configuration of the system is not valid, <code>error.Kind</code> tells which rule it breaks.</td>
+          </tr>
+          <tr>
+            <td><code class="ichor">LexicalError</code></td>
+            <td><code>LexicalList</code></td>
+            <td>An operation over a list failed, <code>error.Kind</code> tells the reason.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      They all derive from the record <code>StaquiaError</code> (the position errors also from <code>PositionError</code>, whose
+      <code>IsWarning</code> tells the two that still carry a valid position), so a <code>switch</code> matches the ones you handle:
+    </p>`)}
   </section>
   ${new CodeBlock("error-instanceof", "javascript", `
     import Staquia, { CollisionRiskError, OverflowError, ThresholdReachedError } from "staquia";
@@ -362,6 +457,24 @@ export default class ErrorHandling extends Component {
         case Err(SystemOverflowError()):
             # There is no room left, space the positions again before inserting
             ...
+  `, csharp: `
+    using Nona9614.Staquia;
+
+    var system = Staquia.Alphabet();
+
+    switch (system.Core(previous, next))
+    {
+        case { IsOk: true } result:
+            Save(result.Value.ToString());
+            break;
+        case { Error: ThresholdReachedError or CollisionRiskError } result:
+            // Still a valid position (with fewer random digits for a collision risk): use it and space the positions again soon
+            Save(result.Error.Position!.ToString());
+            break;
+        case { Error: SystemOverflowError }:
+            // There is no room left, space the positions again before inserting
+            break;
+    }
   ` })}
   <section class="text-block">
     <p>To check a position you already have, the system exposes the same conditions as the errors:</p>
@@ -378,6 +491,10 @@ export default class ErrorHandling extends Component {
     system.is_threshold_reached(position)  # Its length reached lϰ
     system.is_collision_risk(position)  # Its length is bigger than ln + lu: the random digits don't fit after it
     system.has_overflow(position)  # Its length is bigger than ln + lz
+  `, csharp: `
+    system.IsThresholdReached(position); // Its length reached lϰ
+    system.IsCollisionRisk(position); // Its length is bigger than ln + lu: the random digits don't fit after it
+    system.HasOverflow(position); // Its length is bigger than ln + lz
   ` })}
   ${new ListErrors()}
   ${only("javascript", `${new Note(`

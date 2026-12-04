@@ -23,8 +23,8 @@ export default class DragAndDrop extends Component {
     <p>
       <a href="https://sortablejs.github.io/Sortable/">SortableJS</a> moves the element in the page and calls <code>onEnd</code>.
       The neighbors of the moved element are its new previous and next items: pass their ids to
-      ${lang("<code>list.move</code>", { rust: "<code>list.move_to</code>", python: "<code>items.move</code>" })}${lang("", { rust: " in your server", python: " in your server" })}.
-      ${lang("Each item carries its id in a <code>data-id</code> attribute:", { rust: "", python: "" })}
+      ${lang("<code>list.move</code>", { rust: "<code>list.move_to</code>", python: "<code>items.move</code>", csharp: "<code>list.Move</code>" })}${lang("", { rust: " in your server", python: " in your server", csharp: " in your server" })}.
+      ${lang("Each item carries its id in a <code>data-id</code> attribute:", { rust: "", python: "", csharp: "" })}
     </p>
     ${only("javascript", `<p>The whole example runs in StackBlitz: ${example(stackblitz.dragAndDrop, "open the drag and drop example")}.</p>`)}
   </section>
@@ -127,6 +127,26 @@ export default class DragAndDrop extends Component {
                     save(moved.value.value)
             case Err(error):
                 reject_drop(error)  # The page puts the item back, for example when another user deleted it
+  `, csharp: `
+    // The page sends { id, previous, next } after a drop (with SortableJS like in the JavaScript sample),
+    // and the server keeps the list and saves the position (an ASP.NET Core minimal API)
+    app.MapPost("/tasks/{id}/move", (int id, Drop drop) =>
+    {
+        var moved = Move(id, drop.Previous, drop.Next); // Move, MoveAfter or MoveBefore, by the neighbors
+        if (moved.IsErr && moved.Error.Kind == LexicalErrorKind.Position)
+        {
+            // The gap is full (rare): space the positions around it again, save them, and retry
+            if (list.Repair(drop.Previous ?? drop.Next!.Value).TryGetValue(out var repaired, out _))
+                SaveAll(repaired.Select(item => item.Value));
+            moved = Move(id, drop.Previous, drop.Next);
+        }
+        // One row: UPDATE tasks SET position = @position WHERE id = @id
+        return moved.TryGetValue(out var item, out var error)
+            ? Results.Ok(Save(item.Value))
+            : Results.Conflict(error.Message); // The page puts the item back, for example when another user deleted it
+    });
+
+    public sealed record Drop(int? Previous, int? Next);
   ` })}
   <section class="text-block">
     <h3>Other libraries</h3>

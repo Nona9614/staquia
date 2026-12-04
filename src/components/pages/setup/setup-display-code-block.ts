@@ -64,6 +64,11 @@ export default class SetupDisplayCodeBlock extends Component {
       ${pythonResilience}
       system = Staquia.__python_preset__(ln=__ln__, lz=__lz__, threshold=__python_threshold__, noise="__python_noise__")
       `,
+        csharp: `
+      using Nona9614.Staquia;
+      ${resilience}
+      var system = Staquia.__csharp_preset__(ln: __ln__, lz: __lz__, threshold: __csharp_threshold__, noise: Noise.__csharp_noise__);
+      `,
       },
     );
     // A preset shows its method, a custom range `Staquia.create` with every character
@@ -114,6 +119,18 @@ export default class SetupDisplayCodeBlock extends Component {
           __python_threshold__,  # threshold
           noise="__python_noise__",
       )
+      `,
+        csharp: `
+      using Nona9614.Staquia;
+      ${resilience}
+      var system = Staquia.Create(
+          '__csharp_zero__', // zero
+          '__csharp_first__', // first
+          '__csharp_last__', // last
+          __ln__, // ln
+          __lz__, // lz
+          __csharp_threshold__, // threshold
+          Noise.__csharp_noise__);
       `,
       },
     )}</div>`;

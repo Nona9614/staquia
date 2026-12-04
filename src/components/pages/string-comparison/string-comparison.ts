@@ -39,6 +39,14 @@ export default class StringComparison extends Component {
     z = "z"
     # Prints True, as 0x61 < 0x7A
     print(a < z)
+  `, csharp: String.raw`
+    // "a" is the unicode character "a", its number is 0x61
+    var a = "a";
+    // "z" is the unicode character "z", its number is 0x7A
+    var z = "z";
+    // Prints True, as 0x61 < 0x7A. Ordinal compares the numbers; the default string comparison
+    // (string.Compare, OrderBy) follows the culture instead, so always sort positions with StringComparer.Ordinal
+    Console.WriteLine(string.CompareOrdinal(a, z) < 0);
   ` })}
   <section class="text-block">
     <p>

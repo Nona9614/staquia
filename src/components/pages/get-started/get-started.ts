@@ -45,6 +45,9 @@ export default class GetStarted extends Component {
   ` }, python: { language: "bash", code: `
     # Install it with pip (or uv add, poetry add...)
     pip install staquia==${languages.python.version}
+  ` }, csharp: { language: "bash", code: `
+    # Add the package to your project (or Install-Package in Visual Studio)
+    dotnet add package Staquia --version ${languages.csharp.version}
   ` } })}
   ${only("javascript", `
   <section class="text-block">
@@ -62,6 +65,14 @@ export default class GetStarted extends Component {
       JavaScript library, so a Rust server and a JavaScript app can share the same rows.
     </p>
   </section>`)}
+  ${only("csharp", `
+  <section class="text-block">
+    <p>
+      The package has <b>zero dependencies</b>, for <code>netstandard2.0</code> (also .NET Framework 4.6.1 or later) and
+      <code>net10.0</code>, with nullable annotations and SourceLink. It creates <b>the same positions</b> as the JavaScript
+      library, so an ASP.NET server and a JavaScript app can share the same rows.
+    </p>
+  </section>`)}
   ${only("python", `
   <section class="text-block">
     <p>
@@ -73,7 +84,7 @@ export default class GetStarted extends Component {
     <h3>Quick start</h3>
     <p>
       Give each item a <span class="teal">position</span> and let a <code>LexicalList</code> keep them in sync${lang("", { rust: ` (your type
-      implements the <code>Item</code> trait)` })}:
+      implements the <code>Item</code> trait)`, csharp: ` (your class implements <code>IPositioned</code>)` })}:
     </p>
   </section>
   ${new CodeBlock("quick-start", "javascript", `
@@ -161,6 +172,33 @@ export default class GetStarted extends Component {
             print(moved.value.position)
         case Err(error):
             print(error)  # For example a gap with no room left
+  `, csharp: `
+    using Nona9614.Staquia;
+
+    // Plain ASCII positions, ready for production (other presets in the Setup chapter)
+    var system = Staquia.Ascii();
+    var items = new LexicalList<int, Product>(system);
+
+    // Every operation returns a Result: TryGetValue gives the value, or what failed
+    foreach (var (id, text) in new[] { (1, "Milk"), (2, "Meat"), (3, "Bread") })
+    {
+        if (!items.AddLast(new Product { Id = id, Text = text }).TryGetValue(out _, out var error))
+            Console.WriteLine(error.Message); // For example a repeated id
+    }
+
+    // Move the bread between the milk and the meat
+    if (items.Move(3, after: 1, before: 2).TryGetValue(out var moved, out var moveError))
+        Console.WriteLine(moved.Value.Position); // Only the bread's position changed, save only that item
+    else
+        Console.WriteLine(moveError.Message); // For example a gap with no room left
+
+    // Any class with an Id and a Position: implement IPositioned, or pass the functions that read them
+    public sealed class Product : IPositioned<int>
+    {
+        public int Id { get; init; }
+        public string Text { get; init; } = "";
+        public string Position { get; set; } = "";
+    }
   ` })}
   ${only("javascript", `
   <section class="text-block">

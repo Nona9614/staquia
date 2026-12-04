@@ -118,6 +118,7 @@
 .code-block__javascript,
 .code-block__rust,
 .code-block__python,
+.code-block__csharp,
 .code-block__html,
 .code-block__prisma {
   .control {

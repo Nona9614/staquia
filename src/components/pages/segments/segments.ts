@@ -49,6 +49,17 @@ export default class Segments extends Component {
             print(start)  # "mmmmm!" → N = "mmmmm", Z = "!"
         case Err(error):
             print(error)
+  `, csharp: `
+    using Nona9614.Staquia;
+
+    // The alphabet: zero '!', digits 'a' to 'z', ln = 5, lz = 20
+    var system = Staquia.Create('!', 'a', 'z', 5, 20, 0.15);
+
+    // The first position: N is the middle digit repeated, Z is a zero
+    if (system.Start().TryGetValue(out var start, out var error))
+        Console.WriteLine(start); // "mmmmm!" → N = "mmmmm", Z = "!"
+    else
+        Console.WriteLine(error.Message);
   ` })}
   <section class="text-block">
     <h3>Segment <span class="n">N</span></h3>
@@ -97,6 +108,15 @@ export default class Segments extends Component {
     # Subtract 1 and turn it back into a character
     c = chr(d - 1)
     print(c)  # "c", the previous character before "d"
+  `, csharp: `
+    // The unicode number of "d"
+    var d = 'd';
+    // Add 1 and turn it back into a character
+    var e = (char)(d + 1);
+    Console.WriteLine(e); // "e", the next character after "d"
+    // Subtract 1 and turn it back into a character
+    var c = (char)(d - 1);
+    Console.WriteLine(c); // "c", the previous character before "d"
   ` })}
   <section class="text-block">
     <p>Staquia does the same over the whole segment, carrying to the next digit when needed:</p>
@@ -123,12 +143,20 @@ export default class Segments extends Component {
             system.next(low)  # "!!!!b!"
         case Err(error):
             print(error)
+  `, csharp: `
+    system.Next(start); // "mmmmn!"
+    system.Previous(start); // "mmmml!"
+    // The start is the middle of N, so there is room to stack on both sides
+    if (system.Forge("!!!!a").TryGetValue(out var low, out var error))
+        system.Next(low); // "!!!!b!"
+    else
+        Console.WriteLine(error.Message);
   ` })}
   <section class="text-block">
     <p>
       Since <span class="n">N</span> has a fixed length, it has a last value (<span class="teal">zzzzz</span>) and a first one
       (<span class="teal">!!!!!</span>). Stacking past them fails with an
-      ${lang(`<code class="ichor">OverflowError</code>`, { rust: `<code class="ichor">PositionError::EdgeReached</code>`, python: `<code class="ichor">SystemOverflowError</code>` })}, see
+      ${lang(`<code class="ichor">OverflowError</code>`, { rust: `<code class="ichor">PositionError::EdgeReached</code>`, python: `<code class="ichor">SystemOverflowError</code>`, csharp: `<code class="ichor">SystemOverflowError</code>` })}, see
       ${new Link("error-handling")}.
     </p>
     <p>
@@ -170,6 +198,12 @@ export default class Segments extends Component {
     # Sum both values, divide them by 2 and round upwards
     average = -(-(a + z) // 2)
     print(chr(average))  # "n", the middle of "a" and "z"
+  `, csharp: `
+    var a = 'a';
+    var z = 'z';
+    // Sum both values, divide them by 2 and round upwards
+    var average = (a + z + 1) / 2;
+    Console.WriteLine((char)average); // "n", the middle of "a" and "z"
   ` })}
   <section class="text-block">
     <p>
@@ -203,6 +237,16 @@ export default class Segments extends Component {
             system.core(start, following)  # "mmmmmn"
         case Err(error):
             print(error)
+  `, csharp: `
+    // There is room in N between "a!!!!!" and "b!!!!!"
+    if (system.Forge("a").TryGetValue(out var a, out _) && system.Forge("b").TryGetValue(out var b, out _))
+        system.Core(a, b); // "ammmn!"
+
+    // "mmmmm!" and "mmmmn!" are adjacent, Z takes the middle
+    if (system.Next(start).TryGetValue(out var following, out var error))
+        system.Core(start, following); // "mmmmmn"
+    else
+        Console.WriteLine(error.Message);
   ` })}
   <section class="text-block">
     <h3>Summary</h3>

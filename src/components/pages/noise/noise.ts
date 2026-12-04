@@ -35,7 +35,7 @@ export default class Noise extends Component {
     </p>
     <p>
       <code>l<sub>r</sub></code> is the noise: <code>0</code> (off), <code>1</code> (low) or <code>2</code> (high). The presets
-      have low noise, ${lang("<code>Staquia.create</code>", { rust: "<code>Staquia::create</code>", python: "<code>Staquia.create</code>" })} has none unless it is
+      have low noise, ${lang("<code>Staquia.create</code>", { rust: "<code>Staquia::create</code>", python: "<code>Staquia.create</code>", csharp: "<code>Staquia.Create</code>" })} has none unless it is
       asked for (see ${new Link("concurrent-edits")}).
     </p>
   </section>
@@ -77,6 +77,13 @@ export default class Noise extends Component {
     noise = random.choice("abcdefghijklmnopqrstuvwxyz")
 
     print(n + noise)  # like "mmmmnq"
+  `, csharp: `
+    // N + 1, the same as without noise: "mmmmm" → "mmmmn"
+    var n = "mmmmn";
+    // The noise: a random letter, never the zero ('!')
+    var letters = "abcdefghijklmnopqrstuvwxyz";
+    var noise = letters[Random.Shared.Next(letters.Length)];
+    Console.WriteLine(n + noise); // like "mmmmnq"
   ` })}
   <section class="text-block">
     <h3>Between two positions with noise</h3>
@@ -131,6 +138,17 @@ export default class Noise extends Component {
                 print(between.value)  # "mmmmmv" and a random letter, like "mmmmmvn"
         case _:
             print("Not positions of the system")
+  `, csharp: `
+    using Nona9614.Staquia;
+
+    // The alphabet with low noise (the presets have it by default)
+    var system = Staquia.Alphabet();
+    if (system.Forge("mmmmmq").TryGetValue(out var previous, out var error)
+        && system.Forge("mmmmn!").TryGetValue(out var next, out error)
+        && system.Core(previous, next).TryGetValue(out var between, out error))
+        Console.WriteLine(between); // "mmmmmv" and a random letter, like "mmmmmvn"
+    else
+        Console.WriteLine(error.Message);
   ` })}
   <section class="text-block">
     <h3>Why the order never breaks</h3>
@@ -211,6 +229,15 @@ export default class Noise extends Component {
             print(previous < mine < following)  # True
         case _:
             print("Not positions of the system")
+  `, csharp: `
+    using Nona9614.Staquia;
+
+    var system = Staquia.Alphabet();
+    // U = "mmmmmv" (see above), and your own random letter
+    if (system.Forge("mmmmmq").TryGetValue(out var previous, out _)
+        && system.Forge("mmmmmv" + 'k').TryGetValue(out var mine, out _)
+        && system.Forge("mmmmn!").TryGetValue(out var next, out _))
+        Console.WriteLine(previous < mine && mine < next); // True
   ` })}
   <section class="text-block">
     <h3>Where the random letters come from</h3>
@@ -225,11 +252,11 @@ export default class Noise extends Component {
         statistical tests and costs a few integer operations per letter.
       </li>
       <li>
-        <b>Seeded once,</b> ${lang("per page, worker or process from <code>crypto.getRandomValues</code>, which also works on plain HTTP (or <code>Math.random</code> where there is no crypto API)", { rust: "per thread from the operating system (the keys of the standard library's <code>RandomState</code>)", python: "per thread from the operating system (<code>secrets</code>), and again in every forked worker (gunicorn, Celery, multiprocessing)" })},
+        <b>Seeded once,</b> ${lang("per page, worker or process from <code>crypto.getRandomValues</code>, which also works on plain HTTP (or <code>Math.random</code> where there is no crypto API)", { rust: "per thread from the operating system (the keys of the standard library's <code>RandomState</code>)", python: "per thread from the operating system (<code>secrets</code>), and again in every forked worker (gunicorn, Celery, multiprocessing)", csharp: "per thread from the operating system (<code>RandomNumberGenerator</code>)" })},
         so every client draws its own letters and you never need to seed it.
       </li>
       <li>
-        <b>The same in every language.</b> With the same seed, JavaScript, Rust and Python draw the same letters and create the
+        <b>The same in every language.</b> With the same seed, JavaScript, Rust, Python and C# draw the same letters and create the
         same positions, which is how the tests of the libraries are compared.
       </li>
     </ul>
@@ -259,6 +286,15 @@ export default class Noise extends Component {
         print(start.value)  # "mmmmmw" on every run, in every language
 
     noise_seed()  # A new seed from the operating system
+  `, csharp: `
+    using Nona9614.Staquia;
+
+    Staquia.NoiseSeed(0); // Seeds the current thread
+    var start = Staquia.Alphabet().Start();
+    if (start.TryGetValue(out var position, out _))
+        Console.WriteLine(position); // "mmmmmw" on every run, in every language
+
+    Staquia.NoiseSeed(); // A new seed from the operating system
   ` })}
   <section class="text-block">
     <p>
@@ -270,9 +306,9 @@ export default class Noise extends Component {
     </p>
   </section>
   ${new Note(`
-    Spacing the positions again (<code>rebalance</code>, ${lang("<code>sort</code>, <code>set</code>", { rust: "<code>sort_by</code>, <code>set</code>, <code>set_untrusted</code>", python: "<code>sort</code>, <code>set</code>" })}
-    and <code>repair</code>) never adds noise: the list turns it off with ${lang("<code>deterministic()</code>", { rust: "<code>deterministic()</code>" })}
-    and back on with <code>noisy()</code>, so two clients repairing the same list get the same positions.`)}
+    Spacing the positions again (<code>rebalance</code>, ${lang("<code>sort</code>, <code>set</code>", { rust: "<code>sort_by</code>, <code>set</code>, <code>set_untrusted</code>", python: "<code>sort</code>, <code>set</code>", csharp: "<code>Sort</code>, <code>Load</code>" })}
+    and <code>repair</code>) never adds noise: ${lang("the list turns it off with <code>deterministic()</code> and back on with <code>noisy()</code>", { csharp: "the list always spaces them like the system <code>Deterministic()</code> returns" })},
+    so two clients repairing the same list get the same positions.`)}
 </article>`;
   }
 }

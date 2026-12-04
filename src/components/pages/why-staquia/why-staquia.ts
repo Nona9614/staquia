@@ -123,6 +123,10 @@ export default class WhyStaquia extends Component {
             save(moved.value)  # One row
         case Err(error) if error.kind == "position":
             repair(previous)  # Rare, a few rows around the gap
+  `, csharp: `
+    var moved = list.Move(id, after: previous, before: next);
+    if (moved.IsOk) Save(moved.Value); // One row
+    else if (moved.Error.Kind == LexicalErrorKind.Position) Repair(previous); // Rare, a few rows around the gap
   ` })}
   <section class="text-block">
     <h4>5. Your own alphabet</h4>
@@ -141,7 +145,9 @@ export default class WhyStaquia extends Component {
       ${lang(`Zero dependencies, a single ES module, and positions are plain data objects: they keep no reference to the system or the list,
       so nothing stays alive longer than you need it.`, { rust: `Zero dependencies and no <code>unsafe</code> code. Positions are small <code>Copy</code> values on the stack: they
       keep no reference to the system or the list, and creating one never allocates.`, python: `Zero dependencies, pure Python and fully typed. Positions are immutable values: they keep no reference to the
-      system or the list, and they compare, hash and pickle like their strings.` })}
+      system or the list, and they compare, hash and pickle like their strings.`, csharp: `Zero dependencies, for <code>netstandard2.0</code> and
+      <code>net10.0</code>. Positions and systems are immutable: they keep no reference to the list, compare and hash like their
+      strings, and are safe to share between threads.` })}
     </p>
     <h3>When Staquia is not the right tool</h3>
     <ul>
