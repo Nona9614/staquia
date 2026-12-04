@@ -82,7 +82,7 @@ export default class ConcurrentEdits extends Component {
     if start.ok:
         print(start.value)  # "ʰʰʰʰʰ" and two random digits
   `, csharp: `
-    using Nona9614.Staquia;
+    using Nona.Staquia;
 
     var system = Staquia.Default(noise: Noise.High);
 

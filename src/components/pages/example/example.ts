@@ -82,7 +82,7 @@ export default class Example extends Component {
     # The list keeps your objects: items.get(item_id).value gives them back after each operation
     items: LexicalList[MarketItem] = LexicalList(system)
   `, csharp: `
-    using Nona9614.Staquia;
+    using Nona.Staquia;
 
     var system = Staquia.Alphabet();
 

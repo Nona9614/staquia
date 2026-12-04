@@ -65,7 +65,7 @@ export default class SetupDisplayCodeBlock extends Component {
       system = Staquia.__python_preset__(ln=__ln__, lz=__lz__, threshold=__python_threshold__, noise="__python_noise__")
       `,
         csharp: `
-      using Nona9614.Staquia;
+      using Nona.Staquia;
       ${resilience}
       var system = Staquia.__csharp_preset__(ln: __ln__, lz: __lz__, threshold: __csharp_threshold__, noise: Noise.__csharp_noise__);
       `,
@@ -121,7 +121,7 @@ export default class SetupDisplayCodeBlock extends Component {
       )
       `,
         csharp: `
-      using Nona9614.Staquia;
+      using Nona.Staquia;
       ${resilience}
       var system = Staquia.Create(
           '__csharp_zero__', // zero

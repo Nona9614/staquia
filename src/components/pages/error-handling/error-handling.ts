@@ -179,7 +179,7 @@ export default class ErrorHandling extends Component {
     if not system.next(position).ok:
         repair()
   `, csharp: `
-    using Nona9614.Staquia;
+    using Nona.Staquia;
 
     // Written by hand: it can only fail by a bug, an invalid one throws a CreateException
     var system = Staquia.Create('!', 'a', 'z', 5, 20, 0.15);
@@ -458,7 +458,7 @@ export default class ErrorHandling extends Component {
             # There is no room left, space the positions again before inserting
             ...
   `, csharp: `
-    using Nona9614.Staquia;
+    using Nona.Staquia;
 
     var system = Staquia.Alphabet();
 

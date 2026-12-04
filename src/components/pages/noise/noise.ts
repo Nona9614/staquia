@@ -139,7 +139,7 @@ export default class Noise extends Component {
         case _:
             print("Not positions of the system")
   `, csharp: `
-    using Nona9614.Staquia;
+    using Nona.Staquia;
 
     // The alphabet with low noise (the presets have it by default)
     var system = Staquia.Alphabet();
@@ -230,7 +230,7 @@ export default class Noise extends Component {
         case _:
             print("Not positions of the system")
   `, csharp: `
-    using Nona9614.Staquia;
+    using Nona.Staquia;
 
     var system = Staquia.Alphabet();
     // U = "mmmmmv" (see above), and your own random letter
@@ -287,7 +287,7 @@ export default class Noise extends Component {
 
     noise_seed()  # A new seed from the operating system
   `, csharp: `
-    using Nona9614.Staquia;
+    using Nona.Staquia;
 
     Staquia.NoiseSeed(0); // Seeds the current thread
     var start = Staquia.Alphabet().Start();

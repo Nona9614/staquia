@@ -50,7 +50,7 @@ export default class Segments extends Component {
         case Err(error):
             print(error)
   `, csharp: `
-    using Nona9614.Staquia;
+    using Nona.Staquia;
 
     // The alphabet: zero '!', digits 'a' to 'z', ln = 5, lz = 20
     var system = Staquia.Create('!', 'a', 'z', 5, 20, 0.15);

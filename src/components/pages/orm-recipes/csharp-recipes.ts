@@ -35,7 +35,7 @@ export default class CSharpRecipes extends Component {
   `)}
   ${new CodeBlock("orm-efcore", "csharp", `
     using Microsoft.EntityFrameworkCore;
-    using Nona9614.Staquia;
+    using Nona.Staquia;
 
     var list = new LexicalList<int, Task>(
         Staquia.Alphabet(),
@@ -68,7 +68,7 @@ export default class CSharpRecipes extends Component {
   </section>
   ${new CodeBlock("orm-dapper", "csharp", `
     using Dapper;
-    using Nona9614.Staquia;
+    using Nona.Staquia;
 
     var rows = await connection.QueryAsync<TaskRow>(
         "SELECT id, title, position FROM tasks WHERE list_id = @listId ORDER BY position", new { listId });

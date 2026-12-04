@@ -173,7 +173,7 @@ export default class GetStarted extends Component {
         case Err(error):
             print(error)  # For example a gap with no room left
   `, csharp: `
-    using Nona9614.Staquia;
+    using Nona.Staquia;
 
     // Plain ASCII positions, ready for production (other presets in the Setup chapter)
     var system = Staquia.Ascii();
