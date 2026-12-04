@@ -34,7 +34,7 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
   },
   python: {
     // `python/src/staquia/__init__.py`; pdoc, published by the staquia-python repository
-    version: "0.1.0",
+    version: "0.1.1",
     api: "https://nona9614.github.io/staquia-python/staquia.html",
     package: "https://pypi.org/project/staquia/",
     repository: "https://github.com/Nona9614/staquia-python",
