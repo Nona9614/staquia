@@ -37,6 +37,14 @@ export default class Segments extends Component {
 
     // The first position: N is the middle digit repeated, Z is a zero
     let start = system.start()?; // "mmmmm!" → N = "mmmmm", Z = "!"
+  `, python: `
+    from staquia import Staquia
+
+    # The alphabet: zero "!", digits "a" to "z", ln = 5, lz = 20
+    system = Staquia.create("!", "a", "z", 5, 20, 0.15)
+
+    # The first position: N is the middle digit repeated, Z is a zero
+    start = system.start().unwrap()  # "mmmmm!" → N = "mmmmm", Z = "!"
   ` })}
   <section class="text-block">
     <h3>Segment <span class="n">N</span></h3>
@@ -74,6 +82,17 @@ export default class Segments extends Component {
     // Subtract 1 and turn it back into a character
     let c = (d - 1) as char;
     println!("{c}"); // "c", the previous character before "d"
+  `, python: `
+    # The unicode number of "d"
+    d = ord("d")
+
+    # Add 1 and turn it back into a character
+    e = chr(d + 1)
+    print(e)  # "e", the next character after "d"
+
+    # Subtract 1 and turn it back into a character
+    c = chr(d - 1)
+    print(c)  # "c", the previous character before "d"
   ` })}
   <section class="text-block">
     <p>Staquia does the same over the whole segment, carrying to the next digit when needed:</p>
@@ -90,12 +109,18 @@ export default class Segments extends Component {
 
     // The start is the middle of N, so there is room to stack on both sides
     system.next(&system.forge("!!!!a")?)?; // "!!!!b!"
+  `, python: `
+    system.next(start)  # "mmmmn!"
+    system.previous(start)  # "mmmml!"
+
+    # The start is the middle of N, so there is room to stack on both sides
+    system.next(system.forge("!!!!a").unwrap())  # "!!!!b!"
   ` })}
   <section class="text-block">
     <p>
       Since <span class="n">N</span> has a fixed length, it has a last value (<span class="teal">zzzzz</span>) and a first one
       (<span class="teal">!!!!!</span>). Stacking past them fails with an
-      ${lang(`<code class="ichor">OverflowError</code>`, { rust: `<code class="ichor">PositionError::EdgeReached</code>` })}, see
+      ${lang(`<code class="ichor">OverflowError</code>`, { rust: `<code class="ichor">PositionError::EdgeReached</code>`, python: `<code class="ichor">SystemOverflowError</code>` })}, see
       ${new Link("error-handling")}.
     </p>
     <p>
@@ -130,6 +155,13 @@ export default class Segments extends Component {
     // Sum both values, divide them by 2 and round upwards
     let average = (a + z).div_ceil(2);
     println!("{}", average as char); // "n", the middle of "a" and "z"
+  `, python: `
+    a = ord("a")
+    z = ord("z")
+
+    # Sum both values, divide them by 2 and round upwards
+    average = -(-(a + z) // 2)
+    print(chr(average))  # "n", the middle of "a" and "z"
   ` })}
   <section class="text-block">
     <p>
@@ -149,6 +181,12 @@ export default class Segments extends Component {
 
     // "mmmmm!" and "mmmmn!" are adjacent, Z takes the middle
     system.core(&start, &system.next(&start)?)?; // "mmmmmn"
+  `, python: `
+    # There is room in N between "a!!!!!" and "b!!!!!"
+    system.core(system.forge("a").unwrap(), system.forge("b").unwrap())  # "ammmn!"
+
+    # "mmmmm!" and "mmmmn!" are adjacent, Z takes the middle
+    system.core(start, system.next(start).unwrap())  # "mmmmmn"
   ` })}
   <section class="text-block">
     <h3>Summary</h3>

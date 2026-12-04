@@ -31,4 +31,11 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
     package: "https://crates.io/crates/staquia",
     repository: "https://github.com/Nona9614/staquia-rust",
   },
+  python: {
+    // `python/src/staquia/__init__.py`; the reference is the README and the docstrings (help() in Python)
+    version: "0.1.0",
+    api: "https://github.com/Nona9614/staquia-python#readme",
+    package: "https://pypi.org/project/staquia/",
+    repository: "https://github.com/Nona9614/staquia-python",
+  },
 };

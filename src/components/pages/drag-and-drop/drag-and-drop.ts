@@ -23,8 +23,8 @@ export default class DragAndDrop extends Component {
     <p>
       <a href="https://sortablejs.github.io/Sortable/">SortableJS</a> moves the element in the page and calls <code>onEnd</code>.
       The neighbors of the moved element are its new previous and next items: pass their ids to
-      ${lang("<code>list.move</code>", { rust: "<code>list.move_to</code>" })}${lang("", { rust: " in your server" })}.
-      ${lang("Each item carries its id in a <code>data-id</code> attribute:", { rust: "" })}
+      ${lang("<code>list.move</code>", { rust: "<code>list.move_to</code>", python: "<code>items.move</code>" })}${lang("", { rust: " in your server", python: " in your server" })}.
+      ${lang("Each item carries its id in a <code>data-id</code> attribute:", { rust: "", python: "" })}
     </p>
     ${only("javascript", `<p>The whole example runs in StackBlitz: ${example(stackblitz.dragAndDrop, "open the drag and drop example")}.</p>`)}
   </section>
@@ -106,6 +106,23 @@ export default class DragAndDrop extends Component {
         }
         Ok(())
     }
+  `, python: `
+    # The page sends { id, previous, next } after a drop (with SortableJS like in the JavaScript sample),
+    # and the server keeps the list and saves the position
+    from staquia import Err, LexicalList, Ok
+
+
+    def on_drop(items: LexicalList[Task], item_id: int, previous: int | None, next_id: int | None) -> None:
+        match items.move(item_id, after=previous, before=next_id):
+            case Ok(moved):
+                save(moved.value)  # One row: UPDATE tasks SET position = %s WHERE id = %s
+            case Err(error) if error.kind == "position":
+                # The gap is full (rare): space the positions around it again, save them, and retry
+                for item in items.repair(previous if previous is not None else next_id).unwrap():
+                    save(item.value)
+                save(items.move(item_id, after=previous, before=next_id).unwrap().value)
+            case Err(error):
+                raise error
   ` })}
   <section class="text-block">
     <h3>Other libraries</h3>

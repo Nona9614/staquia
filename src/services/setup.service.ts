@@ -178,6 +178,13 @@ export function bindings(values: Readonly<SetupValues>, measure = true): Record<
     // The preset: its methods for the code, and what it is for
     js_preset: presetOf(values.preset)?.js ?? "default",
     rust_preset: presetOf(values.preset)?.rust ?? "default",
+    // The Python sample: string literals, a float and the noise as a string
+    python_zero: pythonString(values.zero),
+    python_first: pythonString(values.first),
+    python_last: pythonString(values.last),
+    python_threshold: Number.isInteger(values.fϰ) ? values.fϰ.toFixed(1) : String(values.fϰ),
+    python_noise: values.noise,
+    python_preset: presetOf(values.preset)?.python ?? "default",
     "preset-label": presetOf(values.preset)?.label ?? "Custom range",
     "preset-description":
       presetOf(values.preset)?.description ??
@@ -211,6 +218,9 @@ function noiseDigits(noise: NoiseLevel): number {
 
 /** The inside of a Rust char literal: `'` and `\` are escaped. */
 const rustChar = (character: string) => character.replace(/['\\]/g, "\\$&");
+
+/** The inside of a Python string literal in double quotes: `"` and `\` are escaped. */
+const pythonString = (character: string) => character.replace(/["\\]/g, "\\$&");
 
 /**
  * Calculates the resilience values of a setup.

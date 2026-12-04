@@ -32,6 +32,13 @@ export default class StringComparison extends Component {
     let z = "z";
     // Prints true, as 0x61 < 0x7A
     println!("{}", a < z);
+  `, python: String.raw`
+    # "a" is the unicode character "a", its number is 0x61
+    a = "a"
+    # "z" is the unicode character "z", its number is 0x7A
+    z = "z"
+    # Prints True, as 0x61 < 0x7A
+    print(a < z)
   ` })}
   <section class="text-block">
     <p>

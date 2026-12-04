@@ -46,12 +46,12 @@ export default class Setup extends Component {
     <p>
       Most applications don't need to choose any character: the library comes with <b>ready to use systems</b>, one call and no
       parameters. Each one still takes its lengths if your lists need more room,
-      ${lang("<code>Staquia.urlSafe({ ln: 6 })</code>", { rust: "<code>Options { ln: 6, ..Options::url_safe() }</code>" })}.
+      ${lang("<code>Staquia.urlSafe({ ln: 6 })</code>", { rust: "<code>Options { ln: 6, ..Options::url_safe() }</code>", python: "<code>Staquia.url_safe(ln=6)</code>" })}.
     </p>
     <p>
       Every preset has <b>low noise</b>: one random digit at the end of every new position, so two people moving an item into the
       same place at the same time don't get the same position (see ${new Link("concurrent-edits")}). The table shows the start
-      positions without it, ${lang(`<code>{ noise: "off" }</code>`, { rust: "<code>noise: Noise::Off</code>" })}.
+      positions without it, ${lang(`<code>{ noise: "off" }</code>`, { rust: "<code>noise: Noise::Off</code>", python: `<code>noise="off"</code>` })}.
     </p>
     <div class="table__container">
       <table class="table">
@@ -59,25 +59,25 @@ export default class Setup extends Component {
           <tr><th>Preset</th><th>Base</th><th>Start without noise</th><th>Bits per byte</th><th>Pick it when</th></tr>
         </thead>
         <tbody>
-          <tr><td>${lang("<code>Staquia.ascii()</code>", { rust: "<code>Staquia::ascii()</code>" })}</td><td>90</td><td><code>PPPPP!</code></td><td>6.5</td><td>You want <b>plain ASCII</b>: the most compact per byte, and no <code>'</code>, <code>\\</code> or <code>\`</code> to escape in JSON, SQL or logs.</td></tr>
-          <tr><td>${lang("<code>Staquia.urlSafe()</code>", { rust: "<code>Staquia::url_safe()</code>" })}</td><td>64</td><td><code>VVVVV-</code></td><td>6.0</td><td>Positions go in <b>URLs</b>, file names or HTML ids, without any encoding.</td></tr>
-          <tr><td>${lang("<code>Staquia.base36()</code>", { rust: "<code>Staquia::base36()</code>" })}</td><td>36</td><td><code>iiiii0</code></td><td>5.2</td><td>The column is <b>case insensitive</b> (the MySQL default) or keys must be alphanumeric.</td></tr>
-          <tr><td>${lang("<code>Staquia.alphabet()</code>", { rust: "<code>Staquia::alphabet()</code>" })}</td><td>27</td><td><code>mmmmm!</code></td><td>4.8</td><td>You want to <b>read</b> them in logs and docs, every example of this site uses it.</td></tr>
-          <tr><td>${lang("<code>Staquia.default()</code>", { rust: "<code>Staquia::default()</code>" })}</td><td>1027</td><td><code>ʰʰʰʰʰ!</code></td><td>5.0</td><td>The <b>shortest in characters</b>, the best general choice when the column counts characters (<code>varchar(n)</code> in PostgreSQL).</td></tr>
+          <tr><td>${lang("<code>Staquia.ascii()</code>", { rust: "<code>Staquia::ascii()</code>", python: "<code>Staquia.ascii()</code>" })}</td><td>90</td><td><code>PPPPP!</code></td><td>6.5</td><td>You want <b>plain ASCII</b>: the most compact per byte, and no <code>'</code>, <code>\\</code> or <code>\`</code> to escape in JSON, SQL or logs.</td></tr>
+          <tr><td>${lang("<code>Staquia.urlSafe()</code>", { rust: "<code>Staquia::url_safe()</code>", python: "<code>Staquia.url_safe()</code>" })}</td><td>64</td><td><code>VVVVV-</code></td><td>6.0</td><td>Positions go in <b>URLs</b>, file names or HTML ids, without any encoding.</td></tr>
+          <tr><td>${lang("<code>Staquia.base36()</code>", { rust: "<code>Staquia::base36()</code>", python: "<code>Staquia.base36()</code>" })}</td><td>36</td><td><code>iiiii0</code></td><td>5.2</td><td>The column is <b>case insensitive</b> (the MySQL default) or keys must be alphanumeric.</td></tr>
+          <tr><td>${lang("<code>Staquia.alphabet()</code>", { rust: "<code>Staquia::alphabet()</code>", python: "<code>Staquia.alphabet()</code>" })}</td><td>27</td><td><code>mmmmm!</code></td><td>4.8</td><td>You want to <b>read</b> them in logs and docs, every example of this site uses it.</td></tr>
+          <tr><td>${lang("<code>Staquia.default()</code>", { rust: "<code>Staquia::default()</code>", python: "<code>Staquia.default()</code>" })}</td><td>1027</td><td><code>ʰʰʰʰʰ!</code></td><td>5.0</td><td>The <b>shortest in characters</b>, the best general choice when the column counts characters (<code>varchar(n)</code> in PostgreSQL).</td></tr>
         </tbody>
       </table>
     </div>
     <p>
       <b>Characters or bytes?</b> A digit of the default system holds 10 bits but takes 2 bytes in UTF-8; an ASCII digit holds
-      6.5 bits in 1 byte. So the default system makes the shortest strings, and <code>ascii</code> or <code>urlSafe</code> the
+      6.5 bits in 1 byte. So the default system makes the shortest strings, and <code>ascii</code> or ${lang("<code>urlSafe</code>", { rust: "<code>url_safe</code>", python: "<code>url_safe</code>" })} the
       smallest indexes where the database or the protocol counts bytes.
     </p>
     <p>
-      The characters of <code>urlSafe</code> are the URL safe base64 ones, but sorted by their unicode value instead of the
+      The characters of ${lang("<code>urlSafe</code>", { rust: "<code>url_safe</code>", python: "<code>url_safe</code>" })} are the URL safe base64 ones, but sorted by their unicode value instead of the
       base64 order: positions are <b>sort keys</b>, not encoded data, so they keep the order a database compares them in. A range
       from <code>first</code> to <code>last</code> can't skip the unsafe characters between them, so these presets are
       <b>sets of characters</b>, and so can yours:
-      ${lang('<code>Staquia.fromCharacters("0bcd…", ln, lz, fϰ)</code>', { rust: '<code>Staquia::from_characters(&amp;"0bcd…", ln, lz, threshold)</code>' })}
+      ${lang('<code>Staquia.fromCharacters("0bcd…", ln, lz, fϰ)</code>', { rust: '<code>Staquia::from_characters(&amp;"0bcd…", ln, lz, threshold)</code>', python: '<code>Staquia.from_characters("0bcd…", ln, lz, threshold)</code>' })}
       takes the zero followed by every digit, sorted by their code.
     </p>
     <p>
@@ -85,7 +85,7 @@ export default class Setup extends Component {
       own characters. The formulas are explained in the ${new Link("maths")} chapter.
     </p>
     <p>
-      The app starts with the default system and its <b>low noise</b>, like ${lang("<code>Staquia.default()</code>", { rust: "<code>Staquia::default()</code>" })}.
+      The app starts with the default system and its <b>low noise</b>, like ${lang("<code>Staquia.default()</code>", { rust: "<code>Staquia::default()</code>", python: "<code>Staquia.default()</code>" })}.
       Choose <b>off</b>, <b>low</b> or <b>high</b> below to see what the ${new Link("noise")} costs and buys: the random digits
       and the collision odds of two clients moving into the same gap at once. Without noise the moves into the same gap come from
       the formula of ${new Link("maths")}; with noise they are counted by running the library on your system.
@@ -93,7 +93,7 @@ export default class Setup extends Component {
   </section>
   ${new SetupApp()}
   <section class="text-block">
-    <p>This is the ${lang("<code>JavaScript</code>", { rust: "<code>Rust</code>" })} code for your number system:</p>
+    <p>This is the ${lang("<code>JavaScript</code>", { rust: "<code>Rust</code>", python: "<code>Python</code>" })} code for your number system:</p>
   </section>
   ${new SetupDisplayCodeBlock()}
   ${only("rust", `${new Note(`
@@ -122,10 +122,15 @@ export default class Setup extends Component {
     </ul>
     Only a very small base (a few digits) gains much from longer positions, and a bigger base is the better fix there.
     The sliders above go further because the JavaScript library has no fixed array.`)}`)}
+  ${only("python", `${new Note(`
+    <b>In Python, <code>ln + lz</code> can be at most <code>32</code></b>, like in Rust, and <code>Staquia.create</code> raises a
+    <code>CreateError</code> above it, so the same columns fit the positions of every language. The default system uses
+    <code>25</code> (<code>ln = 5</code>, <code>lz = 20</code>), and a longer <span class="z">Z</span> only allows more moves into
+    the <b>same gap</b> before a repair. The sliders above go further because the JavaScript library has no limit.`)}`)}
   ${new Note(`
     Changing the configuration of a system that already has stored positions changes the meaning of their digits. To migrate
     them, read the rows sorted by their old position, clear their positions and load them into a list of the new system with
-    ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>" })}: every row gets a new position keeping the same order.`)}
+    ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>" })}: every row gets a new position keeping the same order.`)}
   <section class="text-block">
     <h3>Thank you and Summary</h3>
     <p>

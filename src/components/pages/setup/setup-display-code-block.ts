@@ -36,6 +36,8 @@ export default class SetupDisplayCodeBlock extends Component {
       // __gap__ moves fit into the same gap
       // noise = __noise__: __random__ (lr = __lr__), lu = __lu__ digits of Z for the exact part
       // Two clients moving into the same gap at once: __odds__`;
+    // The same comments for Python
+    const pythonResilience = resilience.replace(/\/\//g, "#");
     const presetCode = new CodeBlock(
       "setup-display-preset",
       "javascript",
@@ -56,6 +58,11 @@ export default class SetupDisplayCodeBlock extends Component {
           noise: Noise::__rust_noise__,
           ..Options::__rust_preset__()
       })?;
+      `,
+        python: `
+      from staquia import Staquia
+      ${pythonResilience}
+      system = Staquia.__python_preset__(ln=__ln__, lz=__lz__, threshold=__python_threshold__, noise="__python_noise__")
       `,
       },
     );
@@ -94,6 +101,19 @@ export default class SetupDisplayCodeBlock extends Component {
           noise: Noise::__rust_noise__,
           ..Options::default()
       })?;
+      `,
+        python: `
+      from staquia import Staquia
+      ${pythonResilience}
+      system = Staquia.create(
+          "__python_zero__",  # zero
+          "__python_first__",  # first
+          "__python_last__",  # last
+          __ln__,  # ln
+          __lz__,  # lz
+          __python_threshold__,  # threshold
+          noise="__python_noise__",
+      )
       `,
       },
     )}</div>`;

@@ -35,7 +35,7 @@ export default class Noise extends Component {
     </p>
     <p>
       <code>l<sub>r</sub></code> is the noise: <code>0</code> (off), <code>1</code> (low) or <code>2</code> (high). The presets
-      have low noise, ${lang("<code>Staquia.create</code>", { rust: "<code>Staquia::create</code>" })} has none unless it is
+      have low noise, ${lang("<code>Staquia.create</code>", { rust: "<code>Staquia::create</code>", python: "<code>Staquia.create</code>" })} has none unless it is
       asked for (see ${new Link("concurrent-edits")}).
     </p>
   </section>
@@ -67,6 +67,16 @@ export default class Noise extends Component {
     let noise = letters.chars().nth(index).unwrap_or('a');
 
     println!("{n}{noise}"); // "mmmmnq"
+  `, python: `
+    import random
+
+    # N + 1, the same as without noise: "mmmmm" → "mmmmn"
+    n = "mmmmn"
+
+    # The noise: a random letter, never the zero ("!")
+    noise = random.choice("abcdefghijklmnopqrstuvwxyz")
+
+    print(n + noise)  # like "mmmmnq"
   ` })}
   <section class="text-block">
     <h3>Between two positions with noise</h3>
@@ -108,6 +118,17 @@ export default class Noise extends Component {
 
     let between = system.core(&previous, &next)?;
     println!("{between}"); // "mmmmmv" and a random letter, like "mmmmmvn"
+  `, python: `
+    from staquia import Staquia
+
+    # The alphabet with low noise (the presets have it by default)
+    system = Staquia.alphabet()
+    previous = system.forge("mmmmmq").unwrap()
+    following = system.forge("mmmmn!").unwrap()
+
+    between = system.core(previous, following)
+    if between.ok:
+        print(between.value)  # "mmmmmv" and a random letter, like "mmmmmvn"
   ` })}
   <section class="text-block">
     <h3>Why the order never breaks</h3>
@@ -177,11 +198,22 @@ export default class Noise extends Component {
     let mine = system.forge(&format!("mmmmmv{}", 'k'))?;
 
     assert!(previous < mine && mine < next);
+  `, python: `
+    from staquia import Staquia
+
+    system = Staquia.alphabet()
+    previous = system.forge("mmmmmq").unwrap()
+    following = system.forge("mmmmn!").unwrap()
+
+    # U = "mmmmmv" (see above), and your own random letter
+    mine = system.forge("mmmmmv" + "k").unwrap()
+
+    print(previous < mine < following)  # True
   ` })}
   <section class="text-block">
     <h3>Where the random letters come from</h3>
     <p>
-      The library draws them with <b>SplitMix64</b>, a small random generator built into both libraries: there is nothing to
+      The library draws them with <b>SplitMix64</b>, a small random generator built into every version of the library: there is nothing to
       install or configure, and nothing to replace.
     </p>
     <ul>
@@ -191,12 +223,12 @@ export default class Noise extends Component {
         statistical tests and costs a few integer operations per letter.
       </li>
       <li>
-        <b>Seeded once,</b> ${lang("per page, worker or process from <code>crypto.getRandomValues</code>, which also works on plain HTTP (or <code>Math.random</code> where there is no crypto API)", { rust: "per thread from the operating system (the keys of the standard library's <code>RandomState</code>)" })},
+        <b>Seeded once,</b> ${lang("per page, worker or process from <code>crypto.getRandomValues</code>, which also works on plain HTTP (or <code>Math.random</code> where there is no crypto API)", { rust: "per thread from the operating system (the keys of the standard library's <code>RandomState</code>)", python: "per thread from the operating system (<code>secrets</code>), and again in every forked worker (gunicorn, Celery, multiprocessing)" })},
         so every client draws its own letters and you never need to seed it.
       </li>
       <li>
-        <b>The same in both languages.</b> With the same seed, JavaScript and Rust draw the same letters and create the same
-        positions, which is how the tests of both libraries are compared.
+        <b>The same in every language.</b> With the same seed, JavaScript, Rust and Python draw the same letters and create the
+        same positions, which is how the tests of the libraries are compared.
       </li>
     </ul>
     <p>For tests, seed it to get the same positions on every run:</p>
@@ -206,7 +238,7 @@ export default class Noise extends Component {
 
     noiseSeed(0);
     const start = Staquia.alphabet().start();
-    if (start.ok) console.log(start.value.toString()); // "mmmmmw" on every run, in both languages
+    if (start.ok) console.log(start.value.toString()); // "mmmmmw" on every run, in every language
 
     noiseSeed(); // A new seed from the platform
   `, { rust: `
@@ -214,8 +246,16 @@ export default class Noise extends Component {
 
     noise_seed(0); // Seeds the current thread
     let start = Staquia::alphabet().start()?;
-    assert_eq!(start.to_string(), "mmmmmw"); // On every run, in both languages
+    assert_eq!(start.to_string(), "mmmmmw"); // On every run, in every language
     // On WebAssembly in a browser, seed it once with crypto.getRandomValues
+  `, python: `
+    from staquia import Staquia, noise_seed
+
+    noise_seed(0)  # Seeds the current thread
+    start = Staquia.alphabet().start().unwrap()
+    print(start)  # "mmmmmw" on every run, in every language
+
+    noise_seed()  # A new seed from the operating system
   ` })}
   <section class="text-block">
     <p>
@@ -227,7 +267,7 @@ export default class Noise extends Component {
     </p>
   </section>
   ${new Note(`
-    Spacing the positions again (<code>rebalance</code>, ${lang("<code>sort</code>, <code>set</code>", { rust: "<code>sort_by</code>, <code>set</code>, <code>set_untrusted</code>" })}
+    Spacing the positions again (<code>rebalance</code>, ${lang("<code>sort</code>, <code>set</code>", { rust: "<code>sort_by</code>, <code>set</code>, <code>set_untrusted</code>", python: "<code>sort</code>, <code>set</code>" })}
     and <code>repair</code>) never adds noise: the list turns it off with ${lang("<code>deterministic()</code>", { rust: "<code>deterministic()</code>" })}
     and back on with <code>noisy()</code>, so two clients repairing the same list get the same positions.`)}
 </article>`;

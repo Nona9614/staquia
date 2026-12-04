@@ -12,8 +12,8 @@ export default class ListErrors extends Component {
     <h3>List errors</h3>
     <p>
       A <code>LexicalList</code> (see ${new Link("example")}) returns a <code>LexicalError</code>
-      ${lang("with a <code>type</code> field", { rust: "whose variant tells the reason" })}. When any error is returned, neither the list nor
-      your ${lang("objects", { rust: "values" })} are changed.
+      ${lang("with a <code>type</code> field", { rust: "whose variant tells the reason", python: "with a <code>kind</code> field" })}. When any error is returned, neither the list nor
+      your ${lang("objects", { rust: "values", python: "objects" })} are changed.
     </p>
     ${only("javascript", `<div class="table__container">
       <table class="table">
@@ -53,12 +53,31 @@ export default class ListErrors extends Component {
       they return a <code>Rejected</code>: the error and your values given back (<code>into_value()</code>), for example to retry
       after a <code>repair</code> or a <code>rebalance()</code>.
     </p>`)}
+    ${only("python", `<div class="table__container">
+      <table class="table">
+        <thead>
+          <tr><th>Kind</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>"not-found"</code></td><td>The item, or a neighbor passed to <code>move</code>, is not in the list.</td></tr>
+          <tr><td><code>"not-adjacent"</code></td><td>The neighbors passed to <code>move</code> are not next to each other, or one is the item itself.</td></tr>
+          <tr><td><code>"position"</code></td><td>A position could not be generated (threshold, collision risk or overflow; the <code>PositionError</code> is its <code>__cause__</code>), is empty or invalid, or <code>move</code> got no neighbor.</td></tr>
+          <tr><td><code>"invalid-id"</code></td><td>An item whose id is <code>None</code>.</td></tr>
+          <tr><td><code>"duplicate-id"</code></td><td>An item with an id that is already in the list.</td></tr>
+          <tr><td><code>"not-ordered"</code></td><td><code>set</code> received items that are not sorted by position.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <code>kind</code> is a <code>LexicalErrorKind</code>, a string enum: <code>error.kind == "position"</code> and
+      <code>error.kind is LexicalErrorKind.POSITION</code> both work. <code>error.id</code> is the item that caused it.
+    </p>`)}
   </section>
   <section class="text-block">
     <h3>Recovering from a full gap</h3>
     <p>
       When many moves land in the same gap, a move fails with a
-      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>" })} error (the threshold, the collision risk or the
+      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>` })} error (the threshold, the collision risk or the
       overflow was reached). Two operations space the positions again keeping the order, and return the affected items, the only rows to save:
     </p>
     ${only("javascript", `<p>See it happen in StackBlitz: ${example(stackblitz.fullGap, "fill a gap until it's full, then repair it")}.</p>`)}
@@ -100,6 +119,18 @@ export default class ListErrors extends Component {
 
     // Around any item, starting with 32 items on each side instead of 8
     list.repair_with(&id, 32)?;
+  `, python: `
+    match items.move(item_id, after=previous, before=next_id):
+        case Ok(moved):
+            save(moved.value)
+        case Err(error) if error.kind == "position":
+            # Space the positions around the gap again, then retry
+            for item in items.repair(previous if previous is not None else next_id).unwrap():
+                save(item.value)  # Usually 17 rows or fewer
+            save(items.move(item_id, after=previous, before=next_id).unwrap().value)
+
+    # Around any item, starting with 32 items on each side instead of 8
+    items.repair(item_id, 32)
   ` })}
   <section class="text-block">
     <p>

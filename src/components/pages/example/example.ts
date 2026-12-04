@@ -22,7 +22,8 @@ export default class Example extends Component {
     <h3>Creating the list</h3>
     <p>
       First, the ${new Link("number-system")} and the list. ${lang("Any object with an <code>id</code> and a <code>position</code> field works:", { rust:
-      "Any type that implements the <code>Item</code> trait works: its id, its stored position, and how it receives a new one:" })}
+      "Any type that implements the <code>Item</code> trait works: its id, its stored position, and how it receives a new one:",
+      python: "Any object with an <code>id</code> and a <code>position</code> attribute works, like a dataclass or a Django model:" })}
     </p>
   </section>
   ${new CodeBlock("example-create", "typescript", `
@@ -61,12 +62,30 @@ export default class Example extends Component {
 
     // The list owns your values: find(&id) gives them back after each operation
     let mut list: LexicalList<MarketItem> = LexicalList::new(system);
+  `, python: `
+    from dataclasses import dataclass
+
+    from staquia import LexicalList, Staquia
+
+
+    @dataclass
+    class MarketItem:
+        id: int
+        text: str
+        emoji: str
+        position: str = ""
+
+
+    system = Staquia.alphabet()
+
+    # The list keeps your objects: items.get(item_id).value gives them back after each operation
+    items: LexicalList[MarketItem] = LexicalList(system)
   ` })}
   <section class="text-block">
     <h3>Loading the items</h3>
     <p>
       <code>set</code> loads the items stored in your database, <b>already sorted by position</b>. Their order is verified with one
-      comparison per item, and it fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>" })} error if they are not sorted.
+      comparison per item, and it fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>` })} error if they are not sorted.
     </p>
   </section>
   ${new CodeBlock("example-load", "javascript", `
@@ -82,10 +101,15 @@ export default class Example extends Component {
     if let Err(rejected) = list.set(rows) {
         eprintln!("{}", rejected.error);
     }
+  `, python: `
+    # rows: SELECT * FROM market ORDER BY position (any iterable, like a Django QuerySet)
+    loaded = items.set(rows)
+    if not loaded.ok:
+        print(loaded.error.kind)
   ` })}
   <section class="text-block">
     <p>
-      If the items can't be trusted (repeated, empty or invalid positions), ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>" })} sorts and repairs
+      If the items can't be trusted (repeated, empty or invalid positions), ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>" })} sorts and repairs
       them. It returns the items whose position changed, the only ones that need to be saved:
     </p>
   </section>
@@ -99,13 +123,19 @@ export default class Example extends Component {
     for item in list.set_untrusted(rows)? {
         save(item.value()); // Save only the affected items
     }
+  `, python: `
+    repaired = items.set(rows, untrusted=True)
+    if repaired.ok:
+        affected, _ = repaired.value
+        # Save only the affected items
   ` })}
   <section class="text-block">
     <h3>Adding items</h3>
     <p>
-      <code>push</code> stacks an item at the end and <code>unshift</code> at the start, using the segment
+      ${lang("<code>push</code> stacks an item at the end and <code>unshift</code> at the start", { python: "<code>append</code> stacks an item at the end and <code>appendleft</code> at the start" })}, using the segment
       <span class="n">N</span>. ${lang("The <code>position</code> field of your object is updated, so the object itself can be saved:", { rust:
-      "Your value receives its position through <code>set_position</code>, so the value itself can be saved:" })}
+      "Your value receives its position through <code>set_position</code>, so the value itself can be saved:",
+      python: "The <code>position</code> attribute of your object is updated, so the object itself can be saved:" })}
     </p>
   </section>
   ${new CodeBlock("example-add", "javascript", `
@@ -119,13 +149,20 @@ export default class Example extends Component {
     let bread = MarketItem { id: 14, text: "Bread".into(), emoji: "🍞".into(), position: String::new() };
     let added = list.push(bread)?;
     save(added.value()); // Its position is now set
+  `, python: `
+    bread = MarketItem(14, "Bread", "🍞")
+    added = items.append(bread)
+    if added.ok:
+        save(bread)  # bread.position is now set
   ` })}
   <section class="text-block">
     <h3>Moving items</h3>
     <p>
       When a drag and drop ends, your drag and drop library tells you where the item was dropped. Pass the ids of its new
-      neighbors to ${lang("<code>move</code>", { rust: "<code>move_to</code>" })}: ${lang("<code>undefined</code>", { rust: "<code>None</code>" })} as the previous one moves it to the start, and as the next one to the
-      end. Only the moved item gets a new position.
+      neighbors to ${lang("<code>move</code>", { rust: "<code>move_to</code>", python: "<code>move</code>" })}${lang(`: <code>undefined</code> as the previous one moves it to the start, and as the next one to the
+      end.`, { rust: `: <code>None</code> as the previous one moves it to the start, and as the next one to the
+      end.`, python: ` as <code>after</code> (the item before it) and <code>before</code> (the item after it): leave out
+      <code>after</code> to move it to the start, and <code>before</code> to move it to the end.` })} Only the moved item gets a new position.
     </p>
   </section>
   ${new CodeBlock("example-move", "javascript", `
@@ -144,16 +181,21 @@ export default class Example extends Component {
         save(moved.value()); // The only item that changed
         Ok(())
     }
+  `, python: `
+    def on_drop(item_id: int, previous: int | None, next_id: int | None) -> None:
+        moved = items.move(item_id, after=previous, before=next_id)
+        if moved.ok:
+            save(moved.value.value)  # The only item that changed
   ` })}
   <section class="text-block">
     <p>
-      ${lang("<code>move</code>", { rust: "<code>move_to</code>" })} checks that both neighbors are next to each other, so a stale or wrong drop fails with a
-      ${lang(`<code>"not-adjacent"</code> or <code>"not-found"</code>`, { rust: "<code>LexicalError::NotAdjacent</code> or <code>LexicalError::NotFound</code>" })} error instead of breaking the order.
+      ${lang("<code>move</code>", { rust: "<code>move_to</code>", python: "<code>move</code>" })} checks that both neighbors are next to each other, so a stale or wrong drop fails with a
+      ${lang(`<code>"not-adjacent"</code> or <code>"not-found"</code>`, { rust: "<code>LexicalError::NotAdjacent</code> or <code>LexicalError::NotFound</code>", python: `<code>"not-adjacent"</code> or <code>"not-found"</code>` })} error instead of breaking the order.
     </p>
     <h3>Spacing the positions again</h3>
     <p>
       After many moves into the same gap the ${new Link("maths", "threshold")} is reached, and the move fails with a
-      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>" })} error. <code>repair</code> spaces the positions around that gap again keeping the order, and returns the
+      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>` })} error. <code>repair</code> spaces the positions around that gap again keeping the order, and returns the
       affected items:
     </p>
   </section>
@@ -190,6 +232,19 @@ export default class Example extends Component {
         }
         Ok(())
     }
+  `, python: `
+    from staquia import Err, Ok
+
+
+    def on_drop(item_id: int, previous: int | None, next_id: int | None) -> None:
+        match items.move(item_id, after=previous, before=next_id):
+            case Ok(moved):
+                save(moved.value)  # The only item that changed
+            case Err(error) if error.kind == "position":
+                # Keep the order and space the positions around the gap again
+                for item in items.repair(previous if previous is not None else next_id).unwrap():
+                    save(item.value)
+                save(items.move(item_id, after=previous, before=next_id).unwrap().value)
   ` })}
   <section class="text-block">
     <p>

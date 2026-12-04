@@ -33,6 +33,17 @@ export default class ErrorHandling extends Component {
         Ok(T),
         Err(E),
     }
+  `, python: `
+    # Every operation that can fail returns an Ok with its value, or an Err with its error
+    @dataclass(frozen=True)
+    class Ok(Generic[T]):
+        value: T
+
+    @dataclass(frozen=True)
+    class Err(Generic[E]):
+        error: E
+
+    Result = Ok[T] | Err[E]
   ` })}
   ${new CodeBlock("result-check", "javascript", `
     const result = system.next(system.forge("zzzzz"));
@@ -46,6 +57,14 @@ export default class ErrorHandling extends Component {
         Ok(position) => println!("{position}"), // The position
         Err(error) => println!("{error}"), // Why it failed
     }
+  `, python: `
+    from staquia import Err, Ok
+
+    match system.next(system.forge("zzzzz").unwrap()):
+        case Ok(position):
+            print(position)  # The position
+        case Err(error):
+            print(error)  # Why it failed
   ` })}
   <section class="text-block">
     ${lang(`<p>
@@ -54,6 +73,9 @@ export default class ErrorHandling extends Component {
     </p>`, { rust: `<p>
       The <code>?</code> operator chains the calls without unwrapping each one. Once a call fails, its error is returned and no
       new positions are created:
+    </p>`, python: `<p>
+      <code>unwrap()</code> returns the value or raises the error, as every error is also an exception. Chain the calls with it
+      when a failure should stop the code: no new positions are created after the first one fails.
     </p>` }, "div")}
   </section>
   ${new CodeBlock("result-chain", "javascript", `
@@ -62,6 +84,9 @@ export default class ErrorHandling extends Component {
   `, { rust: `
     let position = system.next(&system.next(&system.start()?)?)?;
     println!("{position}"); // "mmmmo" and a random letter, with Staquia::alphabet()
+  `, python: `
+    position = system.next(system.next(system.start().unwrap()).unwrap()).unwrap()
+    print(position)  # "mmmmo" and a random letter, with Staquia.alphabet()
   ` })}
   <section class="text-block">
     <h3>Errors</h3>
@@ -163,6 +188,62 @@ export default class ErrorHandling extends Component {
       <code>staquia::Error</code> combines all of them with <code>From</code> implementations, so <code>?</code> works with every
       operation in the same function. Match the ones you handle:
     </p>`)}
+    ${only("python", `<p>Each kind of failure has its own exception class, returned inside the <code>Err</code>:</p>
+    <div class="table__container">
+      <table class="table">
+        <thead>
+          <tr><th>Error</th><th>Returned by</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="warn">ThresholdReachedError</code></td>
+            <td>Position functions</td>
+            <td>The position is valid but long, <code>error.position</code> contains it. Space the positions again soon.</td>
+          </tr>
+          <tr>
+            <td><code class="warn">CollisionRiskError</code></td>
+            <td>Position functions</td>
+            <td>
+              The position is valid but the random digits of the ${new Link("noise")} didn't fit whole: <code>error.position</code>
+              contains it and <code>error.random</code> how many fit. It is more likely to collide, space the positions again soon.
+            </td>
+          </tr>
+          <tr>
+            <td><code class="ichor">SystemOverflowError</code></td>
+            <td>Position functions</td>
+            <td>
+              There is no valid position, <code>error.position</code> contains the one that failed (<code>error.length</code> digits
+              long, above <code>error.limit</code>), or <span class="n">N</span> is already its last or first value
+              (<code>error.direction</code>).
+            </td>
+          </tr>
+          <tr>
+            <td><code class="ichor">SystemMismatchError</code></td>
+            <td><code>next</code>, <code>previous</code>, <code>core</code></td>
+            <td>The position was created by a system with a different configuration.</td>
+          </tr>
+          <tr>
+            <td><code class="ichor">InvalidCharacterError</code></td>
+            <td><code>forge</code></td>
+            <td>The string has a character that is not a digit of the system, <code>error.index</code> tells which one.</td>
+          </tr>
+          <tr>
+            <td><code class="ichor">CreateError</code></td>
+            <td><code>Staquia.create</code></td>
+            <td>Raised (a <code>ValueError</code>) when the configuration of the system is not valid. The presets never raise it.</td>
+          </tr>
+          <tr>
+            <td><code class="ichor">LexicalError</code></td>
+            <td><code>LexicalList</code></td>
+            <td>An operation over a list failed, <code>error.kind</code> tells the reason.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      They all extend <code>StaquiaError</code> (the position errors also <code>PositionError</code>), so <code>unwrap()</code> raises
+      them and <code>except</code> catches them. Match the ones you handle:
+    </p>`)}
   </section>
   ${new CodeBlock("error-instanceof", "javascript", `
     import Staquia, { CollisionRiskError, OverflowError, ThresholdReachedError } from "staquia";
@@ -201,6 +282,20 @@ export default class ErrorHandling extends Component {
         }
         Err(error) => return Err(error.into()),
     }
+  `, python: `
+    from staquia import CollisionRiskError, Err, Ok, Staquia, SystemOverflowError, ThresholdReachedError
+
+    system = Staquia.alphabet()
+
+    match system.core(previous, following):
+        case Ok(position):
+            save(str(position))
+        case Err(ThresholdReachedError(position) | CollisionRiskError(position)):
+            # Still a valid position (with fewer random digits for a collision risk): use it and space the positions again soon
+            save(str(position))
+        case Err(SystemOverflowError()):
+            # There is no room left, space the positions again before inserting
+            ...
   ` })}
   <section class="text-block">
     <p>To check a position you already have, the system exposes the same conditions as the errors:</p>
@@ -213,6 +308,10 @@ export default class ErrorHandling extends Component {
     system.is_threshold_reached(&position); // Its length reached lϰ
     system.is_collision_risk(&position); // Its length is bigger than ln + lu: the random digits don't fit after it
     system.has_overflow(&position); // Its length is bigger than ln + lz
+  `, python: `
+    system.is_threshold_reached(position)  # Its length reached lϰ
+    system.is_collision_risk(position)  # Its length is bigger than ln + lu: the random digits don't fit after it
+    system.has_overflow(position)  # Its length is bigger than ln + lz
   ` })}
   ${new ListErrors()}
   ${only("javascript", `${new Note(`

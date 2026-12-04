@@ -42,6 +42,9 @@ export default class GetStarted extends Component {
   `, { rust: { language: "bash", code: `
     # Add the crate to Cargo.toml
     cargo add staquia@${languages.rust.version}
+  ` }, python: { language: "bash", code: `
+    # Install it with pip (or uv add, poetry add...)
+    pip install staquia==${languages.python.version}
   ` } })}
   ${only("javascript", `
   <section class="text-block">
@@ -57,6 +60,13 @@ export default class GetStarted extends Component {
     <p>
       The crate has <b>zero dependencies</b> and no <code>unsafe</code> code. It creates <b>the same positions</b> as the
       JavaScript library, so a Rust server and a JavaScript app can share the same rows.
+    </p>
+  </section>`)}
+  ${only("python", `
+  <section class="text-block">
+    <p>
+      The package is <b>pure Python</b> with <b>zero dependencies</b>, fully typed, for Python 3.10 or later. It creates
+      <b>the same positions</b> as the JavaScript library, so a Django or FastAPI server and a JavaScript app can share the same rows.
     </p>
   </section>`)}
   <section class="text-block">
@@ -118,6 +128,31 @@ export default class GetStarted extends Component {
         println!("{}", moved.value().position);
         Ok(())
     }
+  `, python: `
+    from dataclasses import dataclass
+
+    from staquia import LexicalList, Staquia
+
+    # Any object with an "id" and a "position" attribute: a dataclass, a Django or SQLAlchemy model...
+    @dataclass
+    class Product:
+        id: int
+        text: str
+        position: str = ""
+
+    # Plain ASCII positions, ready for production (other presets in the Setup chapter)
+    system = Staquia.ascii()
+    items = LexicalList(system)
+
+    items.append(Product(1, "Milk"))
+    items.append(Product(2, "Meat"))
+    items.append(Product(3, "Bread"))
+
+    # Move the bread between the milk and the meat
+    moved = items.move(3, after=1, before=2)
+    if moved.ok:
+        # Only the bread's position changed, save only that item
+        print(moved.value.value.position)
   ` })}
   ${only("javascript", `
   <section class="text-block">

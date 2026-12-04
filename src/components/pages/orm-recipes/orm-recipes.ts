@@ -5,6 +5,7 @@ import Note from "../../shared/note.ts";
 import { lang, only } from "../../shared/lang.ts";
 import JavaScriptRecipes from "./javascript-recipes.ts";
 import RustRecipes from "./rust-recipes.ts";
+import PythonRecipes from "./python-recipes.ts";
 
 /** The table of how each ORM reports a unique violation (one table per language: rows can't be wrapped). */
 const violations = (rows: readonly (readonly [string, string])[]) => `
@@ -38,7 +39,7 @@ export default class OrmRecipes extends Component {
       </li>
       <li><b>Reading:</b> the rows of a list <code>ORDER BY position</code>, loaded with <code>set</code>.</li>
       <li>
-        <b>Writing:</b> one row after a move, and the rows of a ${lang("<code>repair</code>", { rust: "<code>repair</code>" })} in one
+        <b>Writing:</b> one row after a move, and the rows of a ${lang("<code>repair</code>", { rust: "<code>repair</code>", python: "<code>repair</code>" })} in one
         transaction.
       </li>
     </ol>
@@ -60,6 +61,7 @@ export default class OrmRecipes extends Component {
   `)}
   ${only("javascript", `${new JavaScriptRecipes()}`)}
   ${only("rust", `${new RustRecipes()}`)}
+  ${only("python", `${new PythonRecipes()}`)}
   <section class="text-block">
     <h3>When two writes collide</h3>
     <p>
@@ -77,6 +79,10 @@ export default class OrmRecipes extends Component {
       ["SQLx", "<code>sqlx::Error::Database(error)</code> with <code>error.is_unique_violation()</code>"],
       ["Diesel", "<code>Error::DatabaseError(DatabaseErrorKind::UniqueViolation, _)</code>"],
       ["SeaORM", "<code>error.sql_err()</code> is <code>Some(SqlErr::UniqueConstraintViolation(_))</code>"],
+    ]))}
+    ${only("python", violations([
+      ["Django", "<code>django.db.IntegrityError</code>, raised when the transaction ends (the constraint is deferred)"],
+      ["SQLAlchemy", '<code>sqlalchemy.exc.IntegrityError</code> on <code>commit()</code>, with <code>error.orig.sqlstate == "23505"</code> (psycopg 3)'],
     ]))}
   </section>
   ${new CodeBlock("orm-retry", "javascript", `
@@ -104,9 +110,20 @@ export default class OrmRecipes extends Component {
             Err(error) => return Err(error.into()),
         }
     }
+  `, python: `
+    # The same for every ORM: save, and on a unique violation reload the list and move again once
+    for attempt in range(2):
+        moved = items.move(task_id, after=previous, before=next_id).unwrap()
+        try:
+            save_move(moved.value)
+            break
+        except IntegrityError:
+            if attempt:
+                raise
+            items.set(read_list(list_id)).unwrap()  # Someone else took that position: load their write
   ` })}
   ${new Note(`
-    Keep the ${lang("<code>LexicalList</code>", { rust: "<code>LexicalList</code>" })} for the request (or the user session) and the rows in
+    Keep the ${lang("<code>LexicalList</code>", { rust: "<code>LexicalList</code>", python: "<code>LexicalList</code>" })} for the request (or the user session) and the rows in
     the database: the list only tells you which rows to write. After a failed transaction, reload the list before trying again, so it
     matches what the database has.`)}
 </article>`;
