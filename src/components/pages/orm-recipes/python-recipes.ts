@@ -1,5 +1,6 @@
 import Component from "../../component.ts";
 import CodeBlock from "../../shared/code-block.ts";
+import Link from "../../shared/link.ts";
 
 /** The recipes of the Python ORMs: Django and SQLAlchemy. */
 export default class PythonRecipes extends Component {
@@ -107,6 +108,20 @@ export default class PythonRecipes extends Component {
                     session.commit()
             case Err(error):
                 logger.warning("The task %s can't be moved: %s", task_id, error)
+  `)}
+  <section class="text-block">
+    <p>
+      With SQLite in the tests and PostgreSQL in production, give each database its own column type and constraint: SQLite has no
+      <code>"POSIX"</code> collation (its default is already binary) and rejects <code>DEFERRABLE</code>. Save its repairs in two
+      steps, as ${new Link("database")} shows.
+    </p>
+  </section>
+  ${new CodeBlock("orm-sqlalchemy-sqlite", "python", `
+    __table_args__ = (
+        UniqueConstraint("list_id", "position", name="tasks_position", deferrable=True, initially="DEFERRED").ddl_if(dialect="postgresql"),
+        UniqueConstraint("list_id", "position", name="tasks_position").ddl_if(dialect="sqlite"),
+    )
+    position: Mapped[str] = mapped_column(String(25).with_variant(String(25, collation="POSIX"), "postgresql"))
   `)}`;
   }
 }

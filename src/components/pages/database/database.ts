@@ -57,6 +57,42 @@ export default class Database extends Component {
     <p>
       The unique constraint also creates the index used by <code>ORDER BY</code>. It is <code>DEFERRABLE</code> because a repair or a
       rebalance updates many rows in one transaction, and a new position may be equal to an old one that is updated a moment later.
+      Only PostgreSQL can wait until the end of the transaction. The other databases need a different <code>CREATE TABLE</code>, and
+      their repairs are saved in two steps (see <i>Repairing and rebalancing</i> below):
+    </p>
+  </section>
+  ${new CodeBlock("database-table-others", "sql", `
+    -- SQLite: BINARY is already the default collation; a UNIQUE constraint is checked row by row
+    CREATE TABLE tasks (
+      id       integer PRIMARY KEY,
+      list_id  integer NOT NULL,
+      title    text NOT NULL,
+      position text NOT NULL,
+      UNIQUE (list_id, position)
+    );
+
+    -- MySQL: a unique key is checked row by row
+    CREATE TABLE tasks (
+      id       int AUTO_INCREMENT PRIMARY KEY,
+      list_id  int NOT NULL,
+      title    text NOT NULL,
+      position varchar(25) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+      UNIQUE KEY tasks_position (list_id, position)
+    );
+
+    -- SQL Server: a unique constraint is checked after each statement
+    CREATE TABLE tasks (
+      id       int IDENTITY PRIMARY KEY,
+      list_id  int NOT NULL,
+      title    nvarchar(max) NOT NULL,
+      position varchar(25) COLLATE Latin1_General_100_BIN2_UTF8 NOT NULL,
+      CONSTRAINT tasks_position UNIQUE (list_id, position)
+    );
+  `)}
+  <section class="text-block">
+    <p>
+      SQLite and a test database are a common pair: <code>COLLATE "POSIX"</code> and <code>DEFERRABLE</code> are errors in SQLite, so
+      keep one migration per database (or let your ORM pick the column type per database).
     </p>
     <div class="table__container">
       <table class="table">
@@ -182,6 +218,27 @@ export default class Database extends Component {
   </section>
   ${samples.databaseRebalance()}
   <section class="text-block">
+    <p>
+      Without a <code>DEFERRABLE</code> constraint (SQLite, MySQL, SQL Server, or a PostgreSQL unique index made by an ORM), saving those
+      rows one by one can fail: a new position may still belong to a row that is saved a moment later. In tests with no noise it
+      happened in about 1 of 10 repairs, and no order of the rows avoids it. Save them in two steps, in the same transaction: first
+      give every affected row a temporary value that no position can take, then write the new positions.
+    </p>
+  </section>
+  ${new CodeBlock("database-two-steps-sql", "sql", `
+    -- 1. Out of the way: a space is not a digit of any preset, and the id keeps each value unique
+    UPDATE tasks SET position = CONCAT(' ', id) WHERE id IN (4, 7, 9);
+
+    -- 2. The new positions, one row at a time as usual
+    UPDATE tasks SET position = 'mmmn!' WHERE id = 4;
+    UPDATE tasks SET position = 'mmmo!' WHERE id = 7;
+    UPDATE tasks SET position = 'mmmp!' WHERE id = 9;
+  `)}
+  <section class="text-block">
+    <p>
+      SQL Server checks after each statement, so one <code>UPDATE ... FROM (VALUES ...)</code> with every affected row also works there.
+      A single move is one row, so it never needs this.
+    </p>
     <h3>Restoring deleted items</h3>
     <p>
       With a <i>soft delete</i> (a <code>deleted_at</code> column) the item keeps its position, so restoring it puts it back exactly

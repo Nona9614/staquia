@@ -8,8 +8,8 @@ export default class CSharpRecipes extends Component {
   <section class="text-block">
     <h3><a href="https://learn.microsoft.com/ef/core/">EF Core</a></h3>
     <p>
-      The model sets the length and the binary collation of the column and the unique index. EF Core can't declare a
-      <i>deferrable</i> constraint, so the migration creates it with SQL. The list takes the entities through the functions that read
+      The model sets the length and the binary collation of the column for each provider, and the unique index where it can't be
+      deferred. EF Core can't declare a <i>deferrable</i> constraint, so the PostgreSQL migration creates it with SQL. The list takes the entities through the functions that read
       them, so they don't need to implement <code>IPositioned</code>, and the change tracker saves only the rows the list changed.
     </p>
   </section>
@@ -22,14 +22,26 @@ export default class CSharpRecipes extends Component {
         public string Position { get; set; } = "";
     }
 
-    // In OnModelCreating
+    // In OnModelCreating: the binary collation of each provider (SQLite's default is already binary)
     modelBuilder.Entity<Task>(task =>
     {
-        // The binary collation: "C" on PostgreSQL (Npgsql), "Latin1_General_100_BIN2" on SQL Server
-        task.Property(t => t.Position).HasMaxLength(25).UseCollation("C");
+        var position = task.Property(t => t.Position).HasMaxLength(25);
+        switch (Database.ProviderName)
+        {
+            case "Npgsql.EntityFrameworkCore.PostgreSQL":
+                position.UseCollation("C");
+                break;
+            case "Microsoft.EntityFrameworkCore.SqlServer":
+                position.UseCollation("Latin1_General_100_BIN2_UTF8");
+                task.HasIndex(t => new { t.ListId, t.Position }).IsUnique();
+                break;
+            default: // SQLite: no deferrable constraints, save repairs in two steps
+                task.HasIndex(t => new { t.ListId, t.Position }).IsUnique();
+                break;
+        }
     });
 
-    // In the migration: one position per list, checked at the end of the transaction (PostgreSQL)
+    // In the PostgreSQL migration: one position per list, checked at the end of the transaction
     migrationBuilder.Sql(
         "ALTER TABLE tasks ADD CONSTRAINT tasks_position UNIQUE (list_id, position) DEFERRABLE INITIALLY DEFERRED");
   `)}

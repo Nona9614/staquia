@@ -1,5 +1,6 @@
 import Component from "../../component.ts";
 import CodeBlock from "../../shared/code-block.ts";
+import Link from "../../shared/link.ts";
 
 /** The recipes of the Swift data access libraries: Fluent (Vapor) and SQLKit over PostgresNIO. */
 export default class SwiftRecipes extends Component {
@@ -50,9 +51,9 @@ export default class SwiftRecipes extends Component {
   `)}
   <section class="text-block">
     <p>
-      SQL Server and MySQL have no deferrable constraints: they check a unique index after every statement, so the rows of a
-      <code>repair</code> must be written with one statement, for example a single <code>UPDATE ... FROM (VALUES ...)</code>
-      with every affected id and position.
+      SQL Server and MySQL have no deferrable constraints, so save the rows of a <code>repair</code> in two steps, as
+      ${new Link("database")} shows (on SQL Server a single <code>UPDATE ... FROM (VALUES ...)</code> with every affected row also
+      works; MySQL checks every row on its own).
     </p>
     <h3><a href="https://github.com/vapor/sql-kit">SQLKit</a> and PostgresNIO</h3>
     <p>With plain SQL, the list tells you which rows to write:</p>
