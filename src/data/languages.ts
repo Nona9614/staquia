@@ -34,14 +34,14 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
   },
   python: {
     // `python/src/staquia/__init__.py`; pdoc, published by the staquia-python repository
-    version: "0.1.1",
+    version: "0.1.2",
     api: "https://nona9614.github.io/staquia-python/staquia.html",
     package: "https://pypi.org/project/staquia/",
     repository: "https://github.com/Nona9614/staquia-python",
   },
   csharp: {
     // `csharp/src/Staquia/Staquia.csproj`; DocFX, published by the staquia-csharp repository
-    version: "0.2.0",
+    version: "0.3.0",
     api: "https://nona9614.github.io/staquia-csharp/api/Nona.Staquia.html",
     package: "https://www.nuget.org/packages/Staquia",
     repository: "https://github.com/Nona9614/staquia-csharp",
