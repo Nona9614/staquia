@@ -252,7 +252,8 @@ export default class Database extends Component {
     <h3>Concurrent users</h3>
     <p>
       Two users dropping two different items into the <b>same gap</b> at the same time can calculate the same position. The unique
-      constraint makes the second write fail, so that client reloads the list and repeats the move with the new neighbors.
+      constraint makes the second write fail, so that client rolls back, reloads the list and repeats the move with the new neighbors.
+      Noise (random digits at the end of every new position) makes the same position rare; with it off, every such race is a retry.
     </p>
     <p>
       Without the constraint (or when merging old offline data), the duplicates reach the list. A normal <code>set</code> refuses them
