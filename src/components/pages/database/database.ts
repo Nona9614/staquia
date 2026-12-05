@@ -231,6 +231,8 @@ export default class Database extends Component {
   ${new CodeBlock("database-two-steps-sql", "sql", `
     -- 1. Out of the way: a space is not a digit of any preset, and the id keeps each value unique
     UPDATE tasks SET position = CONCAT(' ', id) WHERE id IN (4, 7, 9);
+    -- SQLite: CONCAT only exists since 3.44, || works in every version (not in MySQL, where || is OR)
+    UPDATE tasks SET position = ' ' || id WHERE id IN (4, 7, 9);
 
     -- 2. The new positions, one row at a time as usual
     UPDATE tasks SET position = 'mmmn!' WHERE id = 4;
