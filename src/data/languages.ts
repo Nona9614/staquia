@@ -7,8 +7,8 @@ export interface LanguageLinks {
   version: string;
   /** The API reference. */
   api: string;
-  /** The package page in the registry of the language. */
-  package: string;
+  /** The package page in the registry of the language; none while the library is not released. */
+  package?: string;
   /** The source code, when it has its own repository (otherwise the JavaScript one is shown). */
   repository?: string;
 }
@@ -52,5 +52,17 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
     api: "https://nona9614.github.io/staquia-java/",
     package: "https://central.sonatype.com/artifact/io.github.nona9614/staquia",
     repository: "https://github.com/Nona9614/staquia-java",
+  },
+  swift: {
+    // `swift/CHANGELOG.md`; not released yet: no tag, so no Swift Package Index page (the README is the reference)
+    version: "0.1.0",
+    api: "https://github.com/Nona9614/staquia-swift#readme",
+    repository: "https://github.com/Nona9614/staquia-swift",
+  },
+  go: {
+    // `go/CHANGELOG.md`; not released yet: no tag, so pkg.go.dev shows the main branch only
+    version: "0.1.0",
+    api: "https://github.com/Nona9614/staquia-go#readme",
+    repository: "https://github.com/Nona9614/staquia-go",
   },
 };

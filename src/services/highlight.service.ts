@@ -1,11 +1,13 @@
 import { csharp } from "./highlight.csharp.ts";
+import { go } from "./highlight.go.ts";
 import { java } from "./highlight.java.ts";
 import { python } from "./highlight.python.ts";
 import { rust } from "./highlight.rust.ts";
+import { swift } from "./highlight.swift.ts";
 import { escapeHtml, span } from "./highlight.tokens.ts";
 
 /** The languages the code samples are written in. */
-export type Language = "javascript" | "typescript" | "rust" | "python" | "csharp" | "java" | "html" | "xml" | "bash" | "sql" | "prisma";
+export type Language = "javascript" | "typescript" | "rust" | "python" | "csharp" | "java" | "swift" | "go" | "html" | "xml" | "bash" | "sql" | "prisma";
 
 /** Keywords that change the flow of the code (purple in VS Code). */
 const control = new Set(["import", "from", "export", "default", "return", "if", "else", "switch", "case", "break", "for", "of", "in", "while", "await", "async", "throw", "try", "catch"]);
@@ -176,6 +178,10 @@ export function highlight(code: string, language: Language): string {
       return csharp(code);
     case "java":
       return java(code);
+    case "swift":
+      return swift(code);
+    case "go":
+      return go(code);
     case "bash":
       return bash(code);
     case "html":

@@ -1,9 +1,9 @@
 import Component from "../../component.ts";
-import CodeBlock from "../../shared/code-block.ts";
 import Link from "../../shared/link.ts";
 import Note from "../../shared/note.ts";
 import Boxes, { type BoxItem } from "../../shared/boxes.ts";
 import { lang } from "../../shared/lang.ts";
+import * as samples from "./noise.samples.ts";
 
 /** A position as one box per character: the `random` last characters are highlighted as noise. */
 const position = (text: string, random = 0, modifier: "reinserted" | "invalid" = "reinserted"): BoxItem[] =>
@@ -35,7 +35,7 @@ export default class Noise extends Component {
     </p>
     <p>
       <code>l<sub>r</sub></code> is the noise: <code>0</code> (off), <code>1</code> (low) or <code>2</code> (high). The presets
-      have low noise, ${lang("<code>Staquia.create</code>", { rust: "<code>Staquia::create</code>", python: "<code>Staquia.create</code>", csharp: "<code>Staquia.Create</code>", java: "<code>Staquia.create</code>" })} has none unless it is
+      have low noise, ${lang("<code>Staquia.create</code>", { rust: "<code>Staquia::create</code>", python: "<code>Staquia.create</code>", csharp: "<code>Staquia.Create</code>", java: "<code>Staquia.create</code>", swift: "<code>Staquia(zero:first:last:…)</code>", go: "<code>staquia.Create</code> with <code>NoiseOff</code>" })} has none unless it is
       asked for (see ${new Link("concurrent-edits")}).
     </p>
   </section>
@@ -48,50 +48,7 @@ export default class Noise extends Component {
     ${new Boxes("sequence", position("mmmmnq", 1))}
     <p>Done by hand, a stacked position is <span class="n">N</span> followed by the random letters:</p>
   </section>
-  ${new CodeBlock("noise-stack", "javascript", `
-    // N + 1, the same as without noise: "mmmmm" → "mmmmn"
-    const n = "mmmmn";
-
-    // The noise: a random letter, never the zero ("!")
-    const letters = "abcdefghijklmnopqrstuvwxyz";
-    const noise = letters[Math.floor(Math.random() * letters.length)];
-
-    console.log(n + noise); // like "mmmmnq"
-  `, { rust: `
-    // N + 1, the same as without noise: "mmmmm" → "mmmmn"
-    let n = "mmmmn";
-
-    // The noise: a random letter, never the zero ('!')
-    let letters = "abcdefghijklmnopqrstuvwxyz";
-    let index = 16; // a random number from 0 to 25, from the generator of your choice
-    let noise = letters.chars().nth(index).unwrap_or('a');
-
-    println!("{n}{noise}"); // "mmmmnq"
-  `, python: `
-    import random
-
-    # N + 1, the same as without noise: "mmmmm" → "mmmmn"
-    n = "mmmmn"
-
-    # The noise: a random letter, never the zero ("!")
-    noise = random.choice("abcdefghijklmnopqrstuvwxyz")
-
-    print(n + noise)  # like "mmmmnq"
-  `, csharp: `
-    // N + 1, the same as without noise: "mmmmm" → "mmmmn"
-    var n = "mmmmn";
-    // The noise: a random letter, never the zero ('!')
-    var letters = "abcdefghijklmnopqrstuvwxyz";
-    var noise = letters[Random.Shared.Next(letters.Length)];
-    Console.WriteLine(n + noise); // like "mmmmnq"
-  `, java: `
-    // N + 1, the same as without noise: "mmmmm" → "mmmmn"
-    var n = "mmmmn";
-    // The noise: a random letter, never the zero ('!')
-    var letters = "abcdefghijklmnopqrstuvwxyz";
-    var noise = letters.charAt(java.util.concurrent.ThreadLocalRandom.current().nextInt(letters.length()));
-    System.out.println(n + noise); // like "mmmmnq"
-  ` })}
+  ${samples.noiseStack()}
   <section class="text-block">
     <h3>Between two positions with noise</h3>
     <p>
@@ -112,64 +69,7 @@ export default class Noise extends Component {
     </p>
     ${new Boxes("sequence", position("mmmmmvn", 1))}
   </section>
-  ${new CodeBlock("noise-between", "javascript", `
-    import Staquia from "staquia";
-
-    // The alphabet with low noise (the presets have it by default)
-    const system = Staquia.alphabet();
-    const previous = system.forge("mmmmmq");
-    const next = system.forge("mmmmn!");
-
-    const between = system.core(previous, next);
-    if (between.ok) console.log(between.value.toString()); // "mmmmmv" and a random letter, like "mmmmmvn"
-  `, { rust: `
-    use staquia::{Noise, Options, Staquia};
-
-    // The alphabet with low noise
-    let system = Staquia::create_with_options(Options { noise: Noise::Low, ..Options::alphabet() })?;
-    let previous = system.forge("mmmmmq")?;
-    let next = system.forge("mmmmn!")?;
-
-    let between = system.core(&previous, &next)?;
-    println!("{between}"); // "mmmmmv" and a random letter, like "mmmmmvn"
-  `, python: `
-    from staquia import Ok, Staquia
-
-    # The alphabet with low noise (the presets have it by default)
-    system = Staquia.alphabet()
-
-    match system.forge("mmmmmq"), system.forge("mmmmn!"):
-        case Ok(previous), Ok(following):
-            between = system.core(previous, following)
-            if between.ok:
-                print(between.value)  # "mmmmmv" and a random letter, like "mmmmmvn"
-        case _:
-            print("Not positions of the system")
-  `, csharp: `
-    using Nona.Staquia;
-
-    // The alphabet with low noise (the presets have it by default)
-    var system = Staquia.Alphabet();
-    if (system.Forge("mmmmmq").TryGetValue(out var previous, out var error)
-        && system.Forge("mmmmn!").TryGetValue(out var next, out error)
-        && system.Core(previous, next).TryGetValue(out var between, out error))
-        Console.WriteLine(between); // "mmmmmv" and a random letter, like "mmmmmvn"
-    else
-        Console.WriteLine(error.Message);
-  `, java: `
-    import nona.staquia.*;
-
-    // The alphabet with low noise (the presets have it by default)
-    var system = Staquia.alphabet();
-    var previous = system.forge("mmmmmq");
-    var next = system.forge("mmmmn!");
-    if (previous.isOk() && next.isOk()) {
-        var between = system.core(previous.value(), next.value());
-        if (between.isOk()) System.out.println(between.value()); // "mmmmmv" and a random letter, like "mmmmmvn"
-    } else {
-        System.out.println("Not positions of the system");
-    }
-  ` })}
+  ${samples.noiseBetween()}
   <section class="text-block">
     <h3>Why the order never breaks</h3>
     <p>
@@ -214,60 +114,7 @@ export default class Noise extends Component {
       and check that it lands between both neighbors:
     </p>
   </section>
-  ${new CodeBlock("noise-own", "javascript", `
-    import Staquia from "staquia";
-
-    const system = Staquia.alphabet();
-    const previous = system.forge("mmmmmq");
-    const next = system.forge("mmmmn!");
-
-    // U = "mmmmmv" (see above), and your own random letter
-    const mine = system.forge("mmmmmv" + "k");
-
-    if (previous.ok && mine.ok && next.ok) {
-      console.log(previous.value.less(mine.value) && mine.value.less(next.value)); // true
-    }
-  `, { rust: `
-    use staquia::Staquia;
-
-    let system = Staquia::alphabet();
-    let previous = system.forge("mmmmmq")?;
-    let next = system.forge("mmmmn!")?;
-
-    // U = "mmmmmv" (see above), and your own random letter
-    let mine = system.forge(&format!("mmmmmv{}", 'k'))?;
-
-    assert!(previous < mine && mine < next);
-  `, python: `
-    from staquia import Ok, Staquia
-
-    system = Staquia.alphabet()
-
-    # U = "mmmmmv" (see above), and your own random letter
-    match system.forge("mmmmmq"), system.forge("mmmmmv" + "k"), system.forge("mmmmn!"):
-        case Ok(previous), Ok(mine), Ok(following):
-            print(previous < mine < following)  # True
-        case _:
-            print("Not positions of the system")
-  `, csharp: `
-    using Nona.Staquia;
-
-    var system = Staquia.Alphabet();
-    // U = "mmmmmv" (see above), and your own random letter
-    if (system.Forge("mmmmmq").TryGetValue(out var previous, out _)
-        && system.Forge("mmmmmv" + 'k').TryGetValue(out var mine, out _)
-        && system.Forge("mmmmn!").TryGetValue(out var next, out _))
-        Console.WriteLine(previous < mine && mine < next); // True
-  `, java: `
-    import nona.staquia.*;
-
-    var system = Staquia.alphabet();
-    // U = "mmmmmv" (see above), and your own random letter
-    var previous = system.forge("mmmmmq").expect("a valid position");
-    var mine = system.forge("mmmmmv" + 'k').expect("a valid position");
-    var next = system.forge("mmmmn!").expect("a valid position");
-    System.out.println(previous.isBefore(mine) && mine.isBefore(next)); // true
-  ` })}
+  ${samples.noiseOwn()}
   <section class="text-block">
     <h3>Where the random letters come from</h3>
     <p>
@@ -281,59 +128,17 @@ export default class Noise extends Component {
         statistical tests and costs a few integer operations per letter.
       </li>
       <li>
-        <b>Seeded once,</b> ${lang("per page, worker or process from <code>crypto.getRandomValues</code>, which also works on plain HTTP (or <code>Math.random</code> where there is no crypto API)", { rust: "per thread from the operating system (the keys of the standard library's <code>RandomState</code>)", python: "per thread from the operating system (<code>secrets</code>), and again in every forked worker (gunicorn, Celery, multiprocessing)", csharp: "per thread from the operating system (<code>RandomNumberGenerator</code>)", java: "per thread from the operating system (<code>SecureRandom</code>)" })},
+        <b>Seeded once,</b> ${lang("per page, worker or process from <code>crypto.getRandomValues</code>, which also works on plain HTTP (or <code>Math.random</code> where there is no crypto API)", { rust: "per thread from the operating system (the keys of the standard library's <code>RandomState</code>)", python: "per thread from the operating system (<code>secrets</code>), and again in every forked worker (gunicorn, Celery, multiprocessing)", csharp: "per thread from the operating system (<code>RandomNumberGenerator</code>)", java: "per thread from the operating system (<code>SecureRandom</code>)", swift: "per process from the system's random source (<code>SystemRandomNumberGenerator</code>)", go: "per process from the operating system (<code>crypto/rand</code>), safe to share between goroutines" })},
         so every client draws its own letters and you never need to seed it.
       </li>
       <li>
-        <b>The same in every language.</b> With the same seed, JavaScript, Rust, Python, C# and Java draw the same letters and create the
+        <b>The same in every language.</b> With the same seed, JavaScript, Rust, Python, C#, Java, Swift and Go draw the same letters and create the
         same positions, which is how the tests of the libraries are compared.
       </li>
     </ul>
     <p>For tests, seed it to get the same positions on every run:</p>
   </section>
-  ${new CodeBlock("noise-seed", "javascript", `
-    import Staquia, { noiseSeed } from "staquia";
-
-    noiseSeed(0);
-    const start = Staquia.alphabet().start();
-    if (start.ok) console.log(start.value.toString()); // "mmmmmw" on every run, in every language
-
-    noiseSeed(); // A new seed from the platform
-  `, { rust: `
-    use staquia::{Staquia, noise_seed};
-
-    noise_seed(0); // Seeds the current thread
-    let start = Staquia::alphabet().start()?;
-    assert_eq!(start.to_string(), "mmmmmw"); // On every run, in every language
-    // On WebAssembly in a browser, seed it once with crypto.getRandomValues
-  `, python: `
-    from staquia import Staquia, noise_seed
-
-    noise_seed(0)  # Seeds the current thread
-    start = Staquia.alphabet().start()
-    if start.ok:
-        print(start.value)  # "mmmmmw" on every run, in every language
-
-    noise_seed()  # A new seed from the operating system
-  `, csharp: `
-    using Nona.Staquia;
-
-    Staquia.NoiseSeed(0); // Seeds the current thread
-    var start = Staquia.Alphabet().Start();
-    if (start.TryGetValue(out var position, out _))
-        Console.WriteLine(position); // "mmmmmw" on every run, in every language
-
-    Staquia.NoiseSeed(); // A new seed from the operating system
-  `, java: `
-    import nona.staquia.*;
-
-    Staquia.noiseSeed(0); // Seeds the current thread
-    var start = Staquia.alphabet().start();
-    if (start.isOk())
-        System.out.println(start.value()); // "mmmmmw" on every run, in every language
-
-    Staquia.noiseSeed(); // A new seed from the operating system
-  ` })}
+  ${samples.noiseSeed()}
   <section class="text-block">
     <p>
       Never give every client the same seed (a constant or the clock): they would all draw the same letters and collide again.
@@ -344,8 +149,8 @@ export default class Noise extends Component {
     </p>
   </section>
   ${new Note(`
-    Spacing the positions again (<code>rebalance</code>, ${lang("<code>sort</code>, <code>set</code>", { rust: "<code>sort_by</code>, <code>set</code>, <code>set_untrusted</code>", python: "<code>sort</code>, <code>set</code>", csharp: "<code>Sort</code>, <code>Load</code>", java: "<code>sort</code>, <code>load</code>" })}
-    and <code>repair</code>) never adds noise: ${lang("the list turns it off with <code>deterministic()</code> and back on with <code>noisy()</code>", { csharp: "the list always spaces them like the system <code>Deterministic()</code> returns", java: "the list always spaces them like the system <code>deterministic()</code> returns" })},
+    Spacing the positions again (<code>rebalance</code>, ${lang("<code>sort</code>, <code>set</code>", { rust: "<code>sort_by</code>, <code>set</code>, <code>set_untrusted</code>", python: "<code>sort</code>, <code>set</code>", csharp: "<code>Sort</code>, <code>Load</code>", java: "<code>sort</code>, <code>load</code>", swift: "<code>sort</code>, <code>set</code>, <code>setUntrusted</code>", go: "<code>Sort</code>, <code>Set</code>, <code>SetUntrusted</code>" })}
+    and <code>repair</code>) never adds noise: ${lang("the list turns it off with <code>deterministic()</code> and back on with <code>noisy()</code>", { csharp: "the list always spaces them like the system <code>Deterministic()</code> returns", java: "the list always spaces them like the system <code>deterministic()</code> returns", swift: "the list always spaces them like its system after <code>deterministic()</code>", go: "the list always spaces them like the system <code>Deterministic()</code> returns" })},
     so two clients repairing the same list get the same positions.`)}
 </article>`;
   }

@@ -12,8 +12,8 @@ export default class ListErrors extends Component {
     <h3>List errors</h3>
     <p>
       A <code>LexicalList</code> (see ${new Link("example")}) returns a <code>LexicalError</code>
-      ${lang("with a <code>type</code> field", { rust: "whose variant tells the reason", python: "with a <code>kind</code> field", csharp: "with a <code>Kind</code> property", java: "with a <code>kind()</code>" })}. When any error is returned, neither the list nor
-      your ${lang("objects", { rust: "values", python: "objects", csharp: "objects", java: "objects" })} are changed.
+      ${lang("with a <code>type</code> field", { rust: "whose variant tells the reason", python: "with a <code>kind</code> field", csharp: "with a <code>Kind</code> property", java: "with a <code>kind()</code>", swift: "whose case tells the reason", go: "with a <code>Kind</code> field" })}. When any error is returned, neither the list nor
+      your ${lang("objects", { rust: "values", python: "objects", csharp: "objects", java: "objects", swift: "values", go: "values" })} are changed.
     </p>
     ${only("javascript", `<div class="table__container">
       <table class="table">
@@ -110,12 +110,51 @@ export default class ListErrors extends Component {
       <code>kind()</code> is a <code>LexicalError.Kind</code>, <code>id()</code> is the item that caused it, and <code>cause()</code>
       the position error behind a <code>POSITION</code> error.
     </p>`)}
+    ${only("swift", `<div class="table__container">
+      <table class="table">
+        <thead>
+          <tr><th>Case</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>.notFound</code></td><td>The item, or a neighbor passed to <code>move</code>, is not in the list.</td></tr>
+          <tr><td><code>.notAdjacent</code></td><td>The neighbors passed to <code>move</code> are not next to each other.</td></tr>
+          <tr><td><code>.selfNeighbor</code></td><td>A neighbor passed to <code>move</code> is the item itself.</td></tr>
+          <tr><td><code>.missingNeighbors</code></td><td><code>move</code> got no neighbor.</td></tr>
+          <tr><td><code>.position</code></td><td>A position could not be generated (threshold, collision risk or overflow): it wraps the position error.</td></tr>
+          <tr><td><code>.invalidPosition</code></td><td><code>set</code> received an empty or invalid position.</td></tr>
+          <tr><td><code>.duplicateID</code></td><td>An item with an id that is already in the list.</td></tr>
+          <tr><td><code>.notOrdered</code></td><td><code>set</code> received items that are not sorted by position.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Each case carries the ids involved, and <code>.position</code> the <code>PositionError</code> behind it.</p>`)}
+    ${only("go", `<div class="table__container">
+      <table class="table">
+        <thead>
+          <tr><th>Kind</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>NotFound</code></td><td>The item, or a neighbor passed to <code>Move</code>, is not in the list.</td></tr>
+          <tr><td><code>NotAdjacent</code></td><td>The neighbors passed to <code>Move</code> are not next to each other.</td></tr>
+          <tr><td><code>SelfNeighbor</code></td><td>A neighbor passed to <code>Move</code> is the item itself.</td></tr>
+          <tr><td><code>MissingNeighbors</code></td><td><code>Move</code> got no neighbor.</td></tr>
+          <tr><td><code>LexicalPosition</code></td><td>A position could not be generated (threshold, collision risk or overflow): it wraps the position error.</td></tr>
+          <tr><td><code>InvalidPosition</code></td><td><code>Set</code> received an empty or invalid position.</td></tr>
+          <tr><td><code>DuplicateID</code></td><td>An item with an id that is already in the list.</td></tr>
+          <tr><td><code>NotOrdered</code></td><td><code>Set</code> received items that are not sorted by position.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <code>ID</code> is the item that caused it and <code>Cause</code> the <code>*PositionError</code> it wraps, so
+      <code>errors.Is(err, staquia.ErrThresholdReached)</code> works on a list error too.
+    </p>`)}
   </section>
   <section class="text-block">
     <h3>Recovering from a full gap</h3>
     <p>
       When many moves land in the same gap, a move fails with a
-      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>`, csharp: "<code>LexicalErrorKind.Position</code>", java: "<code>LexicalError.Kind.POSITION</code>" })} error (the threshold, the collision risk or the
+      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>`, csharp: "<code>LexicalErrorKind.Position</code>", java: "<code>LexicalError.Kind.POSITION</code>", swift: "<code>LexicalError.position</code>", go: "<code>LexicalPosition</code>" })} error (the threshold, the collision risk or the
       overflow was reached). Two operations space the positions again keeping the order, and return the affected items, the only rows to save:
     </p>
     ${only("javascript", `<p>See it happen in StackBlitz: ${example(stackblitz.fullGap, "fill a gap until it's full, then repair it")}.</p>`)}
@@ -202,6 +241,36 @@ export default class ListErrors extends Component {
 
     // Around any item, starting with 32 items on each side instead of 8
     var wider = list.repair(id, 32);
+  `, swift: `
+    do throws(LexicalError<Int>) {
+        save(try list.move(id, after: previous, before: next).value)
+    } catch .position(_) {
+        // Space the positions around the gap again, then retry
+        saveAll(try list.repair(previous ?? next!)) // Usually 17 rows or fewer
+        save(try list.move(id, after: previous, before: next).value)
+    } catch {
+        print(error) // For example an id that is not in the list
+    }
+
+    // Around any item, starting with 32 items on each side instead of 8
+    let wider = try list.repair(id, reach: 32)
+  `, go: `
+    moved, err := list.Move(id, previous, next)
+    var full *staquia.PositionError
+    if errors.As(err, &full) {
+    	// Space the positions around the gap again, then retry
+    	if repaired, err := list.Repair(previous); err == nil {
+    		saveAll(repaired) // Usually 17 rows or fewer
+    	}
+    	moved, err = list.Move(id, previous, next)
+    }
+    if err != nil {
+    	return err // For example an id that is not in the list
+    }
+    save(moved.Value)
+
+    // Around any item, starting with 32 items on each side instead of 8
+    wider, err := list.RepairReach(id, 32)
   ` })}
   <section class="text-block">
     <p>

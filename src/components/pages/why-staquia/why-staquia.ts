@@ -101,10 +101,12 @@ export default class WhyStaquia extends Component {
       before it happens. A <span class="warn">threshold</span> warns you before the limit, so you can space the positions again
       while there is still room. Nothing is ever lost silently. See ${new Link("maths")}, where you can also watch it happen.
     </p>
-    <h4>4. Errors are values</h4>
+    <h4>4. Errors ${lang("are values", { swift: "are typed" })}</h4>
     <p>
-      Nothing is thrown. Every operation returns a <code>Result</code> that you check in the same place, and a failed list operation
-      leaves the list and your objects exactly as they were. See ${new Link("error-handling")}.
+      ${lang("Nothing is thrown. Every operation returns a <code>Result</code> that you check in the same place", { swift: `Every
+      operation <code>throws</code> a typed error, an enum you match case by case with <code>catch .case</code>`, go: `Nothing panics.
+      Every operation returns an <code>error</code> that you check in the same place, matched with <code>errors.Is</code>` })}, and a
+      failed list operation leaves the list and your objects exactly as they were. See ${new Link("error-handling")}.
     </p>
   </section>
   ${new CodeBlock("why-result", "javascript", `
@@ -131,6 +133,20 @@ export default class WhyStaquia extends Component {
     var moved = list.move(id, previous, next);
     if (moved.isOk()) save(moved.value()); // One row
     else if (moved.error().kind() == LexicalError.Kind.POSITION) repair(previous); // Rare, a few rows around the gap
+  `, swift: `
+    do throws(LexicalError<Int>) {
+        save(try list.move(id, after: previous, before: next)) // One row
+    } catch .position(_) {
+        try repair(previous) // Rare, a few rows around the gap
+    }
+  `, go: `
+    var full *staquia.PositionError
+    moved, err := list.Move(id, previous, next)
+    if err == nil {
+    	save(moved) // One row
+    } else if errors.As(err, &full) {
+    	repair(previous) // Rare, a few rows around the gap
+    }
   ` })}
   <section class="text-block">
     <h4>5. Your own alphabet</h4>
@@ -153,7 +169,10 @@ export default class WhyStaquia extends Component {
       <code>net10.0</code>. Positions and systems are immutable: they keep no reference to the list, compare and hash like their
       strings, and are safe to share between threads.`, java: `Zero dependencies, for Java 17 or later, as the
       <code>nona.staquia</code> module. Positions and systems are immutable: they keep no reference to the list, compare and
-      hash like their strings, and are safe to share between threads.` })}
+      hash like their strings, and are safe to share between threads.`, swift: `Zero dependencies, for Swift 6 on Linux and every
+      Apple platform. Positions, systems and lists are <code>Sendable</code> values: they keep no reference to each other, and
+      positions compare and hash like their strings.`, go: `Zero dependencies, only the standard library. Positions and systems
+      are immutable values: they keep no reference to the list, and are safe to share between goroutines.` })}
     </p>
     <h3>When Staquia is not the right tool</h3>
     <ul>

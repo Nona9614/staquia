@@ -169,9 +169,9 @@ export const CodeLanguage = {
   /** A code block, one variant per language. */
   block: className("code-block"),
   /** The languages, the first one is the default and the fallback. */
-  values: ["javascript", "rust", "python", "csharp", "java"],
+  values: ["javascript", "rust", "python", "csharp", "java", "swift", "go"],
   /** The names of the languages: full (text, options) and short (the closed select in the narrow header). */
-  labels: { javascript: ["JavaScript", "JS"], rust: ["Rust", "Rust"], python: ["Python", "Python"], csharp: ["C#", "C#"], java: ["Java", "Java"] },
+  labels: { javascript: ["JavaScript", "JS"], rust: ["Rust", "Rust"], python: ["Python", "Python"], csharp: ["C#", "C#"], java: ["Java", "Java"], swift: ["Swift", "Swift"], go: ["Go", "Go"] },
   /** The `localStorage` key of the choice (per viewer, wrapped in try/catch: storage can be blocked). */
   storage: "staquia-code-language",
 } as const;

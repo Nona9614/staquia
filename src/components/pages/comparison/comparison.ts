@@ -46,7 +46,7 @@ export default class Comparison extends Component {
       <tbody>
         <tr><td><code>default</code></td><td>6</td><td>6</td><td>0</td><td>176</td></tr>
         <tr><td><code>ascii</code></td><td>6</td><td>7</td><td>0</td><td>112</td></tr>
-        <tr><td><code>${lang("urlSafe", { rust: "url_safe", python: "url_safe", csharp: "UrlSafe" })}</code></td><td>6</td><td>7</td><td>0</td><td>96</td></tr>
+        <tr><td><code>${lang("urlSafe", { rust: "url_safe", python: "url_safe", csharp: "UrlSafe", go: "URLSafe" })}</code></td><td>6</td><td>7</td><td>0</td><td>96</td></tr>
         <tr><td><code>base36</code></td><td>6</td><td>7</td><td>0</td><td>96</td></tr>
         <tr><td><code>alphabet</code></td><td>6</td><td>8</td><td>0</td><td>80</td></tr>
       </tbody>
@@ -71,7 +71,7 @@ export default class Comparison extends Component {
     </ul>
     ${new Note(`
       <b>Coming from another approach?</b> Load your rows sorted by their old key and pass them to
-      ${lang("<code>list.set(rows, { untrusted: true })</code>", { rust: "<code>list.set_untrusted(rows)</code>", python: "<code>items.set(rows, untrusted=True)</code>", csharp: "<code>list.Load(rows, untrusted: true)</code>", java: "<code>list.load(rows, true)</code>" })} with an empty
+      ${lang("<code>list.set(rows, { untrusted: true })</code>", { rust: "<code>list.set_untrusted(rows)</code>", python: "<code>items.set(rows, untrusted=True)</code>", csharp: "<code>list.Load(rows, untrusted: true)</code>", java: "<code>list.load(rows, true)</code>", swift: "<code>list.setUntrusted(rows)</code>", go: "<code>list.SetUntrusted(rows)</code>" })} with an empty
       position: every row gets a Staquia position in the same order, and you save them once. The ${new Link("database")} chapter shows
       the migration.
     `)}

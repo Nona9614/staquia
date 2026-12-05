@@ -3,6 +3,7 @@ import CodeBlock from "../../shared/code-block.ts";
 import Link from "../../shared/link.ts";
 import Note from "../../shared/note.ts";
 import { lang } from "../../shared/lang.ts";
+import * as samples from "./database.samples.ts";
 
 export default class Database extends Component {
   render(): string {
@@ -76,8 +77,8 @@ export default class Database extends Component {
       "Rust compares strings by those same bytes, and the systems only use digits of the",
       python: "Python compares strings by those same unicode values, and the systems only use digits of the",
       csharp: "C# compares strings with <code>StringComparer.Ordinal</code> by their UTF-16 values, which keep the same order for the digits of the",
-      java: "Java's <code>String.compareTo</code> compares their UTF-16 values, which keep the same order for the digits of the" })}
-      Basic Multilingual Plane (up to <code>U+FFFF</code>)${lang("", { rust: ", where JavaScript agrees too", python: ", where JavaScript agrees too", csharp: ", where JavaScript agrees too (never the default culture comparison of <code>string.Compare</code> or <code>OrderBy</code>)", java: ", where JavaScript agrees too (never a <code>Collator</code>, which sorts by language rules)" })}. That's why the library and the database always agree. Each of those
+      java: "Java's <code>String.compareTo</code> compares their UTF-16 values, which keep the same order for the digits of the", swift: "Swift compares the <code>unicodeScalars</code> of a string by those same values (never with <code>String</code>'s <code>&lt;</code>, which follows the canonical equivalence), and the systems only use digits of the", go: "Go compares strings by those same bytes, and the systems only use digits of the" })}
+      Basic Multilingual Plane (up to <code>U+FFFF</code>)${lang("", { rust: ", where JavaScript agrees too", python: ", where JavaScript agrees too", csharp: ", where JavaScript agrees too (never the default culture comparison of <code>string.Compare</code> or <code>OrderBy</code>)", java: ", where JavaScript agrees too (never a <code>Collator</code>, which sorts by language rules)", swift: ", where JavaScript agrees too", go: ", where JavaScript agrees too" })}. That's why the library and the database always agree. Each of those
       characters takes at most <code>3</code> bytes, so a position of a preset takes at most <code>75</code> bytes.
     </p>
     <h3>With an ORM</h3>
@@ -94,107 +95,15 @@ export default class Database extends Component {
       Save them in one transaction, then drop the old column.
     </p>
   </section>
-  ${new CodeBlock("database-migrate", "javascript", `
-    // rows: SELECT * FROM tasks WHERE list_id = $1 ORDER BY old_order
-    const list = new LexicalList(Staquia.ascii());
-    const result = list.set(
-      rows.map((row) => ({ ...row, position: "" })),
-      { untrusted: true },
-    );
-    if (result.ok) {
-      const [affected] = result.value; // Every row, in the old order
-      await db.transaction(async (tx) => {
-        for (const item of affected) {
-          await tx.query("UPDATE tasks SET position = $1 WHERE id = $2", [item.position.toString(), item.id]);
-        }
-      });
-    }
-  `, { rust: `
-    // rows: SELECT * FROM tasks WHERE list_id = $1 ORDER BY old_order
-    let mut list = LexicalList::new(Staquia::ascii());
-    let rows = rows.into_iter().map(|row| Task { position: String::new(), ..row }).collect();
-    let mut tx = db.transaction()?;
-    for item in list.set_untrusted(rows)? {
-        // Every row, in the old order
-        tx.execute("UPDATE tasks SET position = $1 WHERE id = $2", (item.position().to_string(), item.id()))?;
-    }
-    tx.commit()?;
-  `, python: `
-    # rows: SELECT * FROM tasks WHERE list_id = %s ORDER BY old_order
-    items = LexicalList(Staquia.ascii())
-    for row in rows:
-        row.position = ""
-    match items.set(rows, untrusted=True):
-        case Ok((affected, _)):
-            with connection.transaction():
-                for item in affected:  # Every row, in the old order
-                    connection.execute("UPDATE tasks SET position = %s WHERE id = %s", (str(item.position), item.id))
-        case Err(error):
-            print(f"Nothing changed: {error}")  # For example a repeated id
-  `, csharp: `
-    // rows: SELECT * FROM tasks WHERE list_id = @listId ORDER BY old_order
-    var list = new LexicalList<int, TaskRow>(Staquia.Ascii());
-    foreach (var row in rows) row.Position = "";
-    if (list.Load(rows, untrusted: true).TryGetValue(out var affected, out var error))
-    {
-        await using var transaction = await db.BeginTransactionAsync();
-        foreach (var item in affected) // Every row, in the old order
-            await db.ExecuteAsync("UPDATE tasks SET position = @position WHERE id = @id", new { position = item.Position.ToString(), id = item.Id }, transaction);
-        await transaction.CommitAsync();
-    }
-    else
-    {
-        Console.WriteLine($"Nothing changed: {error.Message}"); // For example a repeated id
-    }
-  `, java: `
-    // rows: SELECT * FROM tasks WHERE list_id = ? ORDER BY old_order (Spring's JdbcTemplate, or a JPA query)
-    LexicalList<Long, TaskRow> list = LexicalList.of(Staquia.ascii());
-    rows.forEach(row -> row.setPosition(""));
-    var migrated = list.load(rows, true);
-    if (migrated.isOk()) {
-        transaction.executeWithoutResult(status -> {
-            for (var item : migrated.value()) // Every row, in the old order
-                jdbc.update("UPDATE tasks SET position = ? WHERE id = ?", item.position().toString(), item.id());
-        });
-    } else {
-        System.out.println("Nothing changed: " + migrated.error().message()); // For example a repeated id
-    }
-  ` })}
+  ${samples.databaseMigrate()}
   <section class="text-block">
     <h3>Reading</h3>
   </section>
-  ${new CodeBlock("database-read", "javascript", `
-    // SELECT * FROM tasks WHERE list_id = $1 ORDER BY position
-    const rows = await db.query(sql, [listId]);
-
-    const list = new LexicalList(system);
-    const loaded = list.set(rows); // Verifies the order with one comparison per row
-  `, { rust: `
-    // SELECT * FROM tasks WHERE list_id = $1 ORDER BY position
-    let rows: Vec<Task> = db.query(SQL, (list_id,))?;
-    let mut list = LexicalList::new(system);
-    list.set(rows)?; // Verifies the order with one comparison per row
-  `, python: `
-    # SELECT * FROM tasks WHERE list_id = %s ORDER BY position
-    rows = connection.execute(SQL, (list_id,)).fetchall()
-
-    items = LexicalList(system)
-    loaded = items.set(rows)  # Verifies the order with one comparison per row
-  `, csharp: `
-    // SELECT * FROM tasks WHERE list_id = @listId ORDER BY position (Dapper, or an EF Core query)
-    var rows = await db.QueryAsync<TaskRow>(Sql, new { listId });
-    var list = new LexicalList<int, TaskRow>(system);
-    var loaded = list.Load(rows); // Verifies the order with one comparison per row
-  `, java: `
-    // SELECT * FROM tasks WHERE list_id = ? ORDER BY position (JdbcTemplate, or Spring Data: findByListIdOrderByPosition)
-    var rows = jdbc.query(SQL, taskMapper, listId);
-    LexicalList<Long, TaskRow> list = LexicalList.of(system);
-    var loaded = list.load(rows); // Verifies the order with one comparison per row
-  ` })}
+  ${samples.databaseRead()}
   <section class="text-block">
     <p>
-      If the collation is not binary, <code>set</code> fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>`, csharp: "<code>LexicalErrorKind.NotOrdered</code>", java: "<code>LexicalError.Kind.NOT_ORDERED</code>" })} error instead of building a wrong list.
-      Fix the collation: ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>", java: "<code>load(rows, true)</code>" })} would hide the problem and rewrite positions on every load.
+      If the collation is not binary, <code>set</code> fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>`, csharp: "<code>LexicalErrorKind.NotOrdered</code>", java: "<code>LexicalError.Kind.NOT_ORDERED</code>", swift: "<code>LexicalError.notOrdered</code>", go: "<code>NotOrdered</code>" })} error instead of building a wrong list.
+      Fix the collation: ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>", java: "<code>load(rows, true)</code>", swift: "<code>setUntrusted</code>", go: "<code>SetUntrusted</code>" })} would hide the problem and rewrite positions on every load.
     </p>
     <h3>Writing</h3>
     <p>Every operation of the list tells you which rows to save. In the usual case it is exactly one:</p>
@@ -233,60 +142,41 @@ export default class Database extends Component {
 
     -- Delete an item: nothing else changes
     DELETE FROM tasks WHERE id = ?;
+  ` }, swift: { language: "sql", code: `
+    -- Add an item (list.append or list.prepend gave it a position)
+    INSERT INTO tasks (list_id, title, position) VALUES (?, ?, ?);
+
+    -- Move an item (list.move changed only its position)
+    UPDATE tasks SET position = ? WHERE id = ?;
+
+    -- Delete an item: nothing else changes
+    DELETE FROM tasks WHERE id = ?;
+  ` }, go: { language: "sql", code: `
+    -- Add an item (list.Append or list.Prepend gave it a position)
+    INSERT INTO tasks (list_id, title, position) VALUES ($1, $2, $3);
+
+    -- Move an item (list.Move changed only its position)
+    UPDATE tasks SET position = $1 WHERE id = $2;
+
+    -- Delete an item: nothing else changes
+    DELETE FROM tasks WHERE id = $1;
   ` } })}
   <section class="text-block">
     <h3>Repairing and rebalancing</h3>
     <p>
-      When many moves land in the same gap, a move fails with a ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>`, csharp: "<code>LexicalErrorKind.Position</code>", java: "<code>LexicalError.Kind.POSITION</code>" })} error (see ${new Link("maths")}). Space the
+      When many moves land in the same gap, a move fails with a ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>`, csharp: "<code>LexicalErrorKind.Position</code>", java: "<code>LexicalError.Kind.POSITION</code>", swift: "<code>LexicalError.position</code>", go: "<code>LexicalPosition</code>" })} error (see ${new Link("maths")}). Space the
       positions around that gap again with <code>repair</code> (or every position with <code>rebalance</code>) and save the
       affected rows in <b>one transaction</b>. It is all or nothing: if the
       system has no room for every item it returns the error and changes nothing, so there is never a half-written order to save:
     </p>
   </section>
-  ${new CodeBlock("database-rebalance", "javascript", `
-    const repaired = list.repair(previousId ?? nextId);
-    if (repaired.ok) {
-      await db.transaction(async (tx) => {
-        for (const item of repaired.value) {
-          await tx.query("UPDATE tasks SET position = $1 WHERE id = $2", [item.position.toString(), item.id]);
-        }
-      });
-    }
-  `, { rust: `
-    let mut tx = db.transaction()?;
-    for item in list.repair(&previous.or(next).unwrap_or(id))? {
-        tx.execute("UPDATE tasks SET position = $1 WHERE id = $2", (item.position().to_string(), item.id()))?;
-    }
-    tx.commit()?;
-  `, python: `
-    repaired = items.repair(previous if previous is not None else next_id)
-    if repaired.ok:
-        with connection.transaction():
-            for item in repaired.value:
-                connection.execute("UPDATE tasks SET position = %s WHERE id = %s", (str(item.position), item.id))
-  `, csharp: `
-    if (list.Repair(previous ?? next!.Value).TryGetValue(out var repaired, out var error))
-    {
-        await using var transaction = await db.BeginTransactionAsync();
-        foreach (var item in repaired)
-            await db.ExecuteAsync("UPDATE tasks SET position = @position WHERE id = @id", new { position = item.Position.ToString(), id = item.Id }, transaction);
-        await transaction.CommitAsync();
-    }
-  `, java: `
-    var repaired = list.repair(previous != null ? previous : next);
-    if (repaired.isOk()) {
-        transaction.executeWithoutResult(status -> {
-            for (var item : repaired.value())
-                jdbc.update("UPDATE tasks SET position = ? WHERE id = ?", item.position().toString(), item.id());
-        });
-    }
-  ` })}
+  ${samples.databaseRebalance()}
   <section class="text-block">
     <h3>Restoring deleted items</h3>
     <p>
       With a <i>soft delete</i> (a <code>deleted_at</code> column) the item keeps its position, so restoring it puts it back exactly
       where it was, with a single write. If another item took the same position meanwhile, the unique constraint rejects the restore:
-      load the rows together with the restored one using ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>", java: "<code>load(rows, true)</code>" })} (see below). The restored item gets a new
+      load the rows together with the restored one using ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>", java: "<code>load(rows, true)</code>", swift: "<code>setUntrusted</code>", go: "<code>SetUntrusted</code>" })} (see below). The restored item gets a new
       position right after the other one, and it is the only row to save.
     </p>
     <h3>Concurrent users</h3>
@@ -296,55 +186,27 @@ export default class Database extends Component {
     </p>
     <p>
       Without the constraint (or when merging old offline data), the duplicates reach the list. A normal <code>set</code> refuses them
-      with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>`, csharp: "<code>LexicalErrorKind.NotOrdered</code>", java: "<code>LexicalError.Kind.NOT_ORDERED</code>" })} error, and ${lang("<code>set(rows, { untrusted: true })</code>", { rust: "<code>set_untrusted(rows)</code>", python: "<code>set(rows, untrusted=True)</code>", csharp: "<code>Load(rows, untrusted: true)</code>", java: "<code>load(rows, true)</code>" })} repairs them: the first row keeps its
+      with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>`, csharp: "<code>LexicalErrorKind.NotOrdered</code>", java: "<code>LexicalError.Kind.NOT_ORDERED</code>", swift: "<code>LexicalError.notOrdered</code>", go: "<code>NotOrdered</code>" })} error, and ${lang("<code>set(rows, { untrusted: true })</code>", { rust: "<code>set_untrusted(rows)</code>", python: "<code>set(rows, untrusted=True)</code>", csharp: "<code>Load(rows, untrusted: true)</code>", java: "<code>load(rows, true)</code>", swift: "<code>setUntrusted</code>", go: "<code>SetUntrusted</code>" })} repairs them: the first row keeps its
       position and the others get new positions right after it. Only the repaired rows are returned to be saved.
     </p>
     <h3>Validating on the server</h3>
     <p>
       Positions coming from the browser are user input. Before storing one, rebuild it on the server with <code>forge</code>: a
-      character that is not a digit of the system fails with ${lang("an <code>InvalidCharacterError</code>", { rust: "<code>PositionError::InvalidCharacter</code>", python: "an <code>InvalidCharacterError</code>", csharp: "an <code>InvalidCharacterError</code>", java: "an <code>InvalidCharacterError</code>" })}, and a position that is too long
-      fails with ${lang("an <code>OverflowError</code>", { rust: "<code>PositionError::Overflow</code>", python: "a <code>SystemOverflowError</code>", csharp: "a <code>SystemOverflowError</code>", java: "a <code>SystemOverflowError</code>" })}. Always use parameterized queries.
+      character that is not a digit of the system fails with ${lang("an <code>InvalidCharacterError</code>", { rust: "<code>PositionError::InvalidCharacter</code>", python: "an <code>InvalidCharacterError</code>", csharp: "an <code>InvalidCharacterError</code>", java: "an <code>InvalidCharacterError</code>", swift: "<code>PositionError.invalidCharacter</code>", go: "<code>ErrInvalidCharacter</code>" })}, and a position that is too long
+      fails with ${lang("an <code>OverflowError</code>", { rust: "<code>PositionError::Overflow</code>", python: "a <code>SystemOverflowError</code>", csharp: "a <code>SystemOverflowError</code>", java: "a <code>SystemOverflowError</code>", swift: "<code>PositionError.overflow</code>", go: "<code>ErrOverflow</code>" })}. Always use parameterized queries.
     </p>
   </section>
-  ${new CodeBlock("database-validate", "javascript", `
-    const forged = system.forge(request.body.position);
-    if (!forged.ok && !(forged.error instanceof ThresholdReachedError)) {
-      return reply.status(400).send("Invalid position");
-    }
-  `, { rust: `
-    match system.forge(&body.position) {
-        // A position over the threshold is still valid
-        Ok(_) | Err(PositionError::ThresholdReached { .. }) => {}
-        Err(_) => return Err(StatusCode::BAD_REQUEST),
-    }
-  `, python: `
-    from fastapi import HTTPException
-    from staquia import Err, Ok, ThresholdReachedError
-
-    match system.forge(body.position):
-        # A position over the threshold is still valid
-        case Ok(_) | Err(ThresholdReachedError()):
-            pass
-        case Err(_):
-            raise HTTPException(status_code=400, detail="Invalid position")
-  `, csharp: `
-    // ASP.NET Core: a position over the threshold is still valid
-    var forged = system.Forge(body.Position);
-    if (!forged.IsOk && forged.Error is not ThresholdReachedError)
-        return Results.BadRequest("Invalid position");
-  `, java: `
-    // Spring MVC: a position over the threshold is still valid
-    var forged = system.forge(body.position());
-    if (forged.isErr() && !(forged.error() instanceof ThresholdReachedError))
-        return ResponseEntity.badRequest().body("Invalid position");
-  ` })}
+  ${samples.databaseValidate()}
   ${new Note(`
     The same applies to any storage that sorts strings: a key-value store with ordered keys, ${lang(`an index in the browser
     (<code>IndexedDB</code>), or a plain <code>array.sort()</code> by the <code>position</code> field.`, { rust: `a
     <code>BTreeMap</code> keyed by position, or a plain <code>sort_by</code> on the <code>position</code> field.`, python: `a
     <code>dict</code> sorted by its keys, or a plain <code>sorted(rows, key=lambda row: row.position)</code>.`, csharp: `a
     <code>SortedDictionary</code> with <code>StringComparer.Ordinal</code>, or <code>rows.OrderBy(row =&gt; row.Position, StringComparer.Ordinal)</code>.`, java: `a
-    <code>TreeMap</code> keyed by position, or <code>rows.sort(Comparator.comparing(TaskRow::getPosition))</code>.` })} See ${new Link("example")} for the
+    <code>TreeMap</code> keyed by position, or <code>rows.sort(Comparator.comparing(TaskRow::getPosition))</code>.`, swift: `a
+    plain <code>sorted</code> by the <code>unicodeScalars</code> of the <code>position</code> field (never <code>String</code>'s
+    <code>&lt;</code>).`, go: `a
+    plain <code>slices.SortFunc</code> with <code>strings.Compare</code> on the <code>Position</code> field.` })} See ${new Link("example")} for the
     application side.`)}
 </article>`;
   }

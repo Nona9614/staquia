@@ -8,6 +8,8 @@ import RustRecipes from "./rust-recipes.ts";
 import PythonRecipes from "./python-recipes.ts";
 import CSharpRecipes from "./csharp-recipes.ts";
 import JavaRecipes from "./java-recipes.ts";
+import SwiftRecipes from "./swift-recipes.ts";
+import GoRecipes from "./go-recipes.ts";
 
 /** The table of how each ORM reports a unique violation (one table per language: rows can't be wrapped). */
 const violations = (rows: readonly (readonly [string, string])[]) => `
@@ -41,7 +43,7 @@ export default class OrmRecipes extends Component {
       </li>
       <li><b>Reading:</b> the rows of a list <code>ORDER BY position</code>, loaded with <code>set</code>.</li>
       <li>
-        <b>Writing:</b> one row after a move, and the rows of a ${lang("<code>repair</code>", { rust: "<code>repair</code>", python: "<code>repair</code>", csharp: "<code>Repair</code>", java: "<code>repair</code>" })} in one
+        <b>Writing:</b> one row after a move, and the rows of a ${lang("<code>repair</code>", { rust: "<code>repair</code>", python: "<code>repair</code>", csharp: "<code>Repair</code>", java: "<code>repair</code>", swift: "<code>repair</code>", go: "<code>Repair</code>" })} in one
         transaction.
       </li>
     </ol>
@@ -66,6 +68,8 @@ export default class OrmRecipes extends Component {
   ${only("python", `${new PythonRecipes()}`)}
   ${only("csharp", `${new CSharpRecipes()}`)}
   ${only("java", `${new JavaRecipes()}`)}
+  ${only("swift", `${new SwiftRecipes()}`)}
+  ${only("go", `${new GoRecipes()}`)}
   <section class="text-block">
     <h3>When two writes collide</h3>
     <p>
@@ -95,6 +99,14 @@ export default class OrmRecipes extends Component {
     ${only("java", violations([
       ["JPA (Hibernate)", '<code>DataIntegrityViolationException</code> on commit with Spring (a <code>ConstraintViolationException</code> inside), or the <code>PersistenceException</code> of the commit without it'],
       ["JdbcTemplate", '<code>DuplicateKeyException</code>, translated by Spring from the SQL state <code>23505</code>'],
+    ]))}
+    ${only("swift", violations([
+      ["Fluent", '<code>error as? any DatabaseError</code> with <code>isConstraintFailure</code>, thrown when the transaction commits'],
+      ["SQLKit and PostgresNIO", '<code>PSQLError</code> with <code>serverInfo?[.sqlState] == "23505"</code>'],
+    ]))}
+    ${only("go", violations([
+      ["GORM", '<code>errors.Is(err, gorm.ErrDuplicatedKey)</code>, with <code>TranslateError: true</code> in its config'],
+      ["database/sql, sqlx and pgx", '<code>*pgconn.PgError</code> (pgx) or <code>*pq.Error</code> (lib/pq) with <code>Code == "23505"</code>, through <code>errors.As</code>'],
     ]))}
   </section>
   ${new CodeBlock("orm-retry", "javascript", `
@@ -181,9 +193,45 @@ export default class OrmRecipes extends Component {
         }
         return Optional.empty();
     }
+  `, swift: `
+    // The same for every ORM: save, and on a unique violation reload the list and move again once
+    func moveAndSave(_ id: Int, after previous: Int?, before next: Int?) async throws {
+        for attempt in 0..<2 {
+            let moved = try list.move(id, after: previous, before: next) // A full gap throws: repair it, see the recipes
+            do {
+                return try await saveMove(moved.value)
+            } catch let error as any DatabaseError where error.isConstraintFailure && attempt == 0 {
+                // Someone else took that position: load their write
+                try list.set(await readList(listID))
+            }
+        }
+    }
+  `, go: `
+    // The same for every ORM: save, and on a unique violation reload the list and move again once
+    func moveAndSave(id, previous, next int64) error {
+    	for attempt := 0; attempt < 2; attempt++ {
+    		moved, err := list.Move(id, previous, next)
+    		if err != nil {
+    			return err // A full gap: repair it, see the recipes
+    		}
+    		err = saveMove(moved.Value)
+    		if err == nil || !isUniqueViolation(err) || attempt > 0 {
+    			return err
+    		}
+    		// Someone else took that position: load their write
+    		rows, err := readList(listID)
+    		if err != nil {
+    			return err
+    		}
+    		if _, err := list.Set(rows); err != nil {
+    			return err
+    		}
+    	}
+    	return nil
+    }
   ` })}
   ${new Note(`
-    Keep the ${lang("<code>LexicalList</code>", { rust: "<code>LexicalList</code>", python: "<code>LexicalList</code>", csharp: "<code>LexicalList</code>", java: "<code>LexicalList</code>" })} for the request (or the user session) and the rows in
+    Keep the ${lang("<code>LexicalList</code>", { rust: "<code>LexicalList</code>", python: "<code>LexicalList</code>", csharp: "<code>LexicalList</code>", java: "<code>LexicalList</code>", swift: "<code>LexicalList</code>", go: "<code>LexicalList</code>" })} for the request (or the user session) and the rows in
     the database: the list only tells you which rows to write. After a failed transaction, reload the list before trying again, so it
     matches what the database has.`)}
 </article>`;

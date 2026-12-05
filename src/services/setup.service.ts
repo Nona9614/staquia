@@ -1,6 +1,7 @@
 import Staquia, { LexicalList, noiseSeed, type CreateError, type NoiseLevel, type Result } from "staquia";
-import { presets, type PresetName, type SetupValues } from "../data/setup.ts";
+import { presets, type SetupValues } from "../data/setup.ts";
 import { collisionOdds } from "./race.service.ts";
+import { languageBindings, presetOf } from "./setup.languages.ts";
 
 /** The values derived from a setup that tell how resilient the system is. */
 export interface Resilience {
@@ -110,7 +111,7 @@ export function applyPreset(values: Readonly<SetupValues>, name: string): SetupC
 }
 
 /** The preset of the values, if any. */
-const presetOf = (name: PresetName | "") => presets.find((preset) => preset.name === name);
+
 
 /** The names of the Setup App inputs, the same as the `SetupValues` keys. */
 export type SetupField = keyof SetupValues;
@@ -159,58 +160,17 @@ export function bindings(values: Readonly<SetupValues>, measure = true): Record<
     random: lr === 0 ? "no random digits" : lr === 1 ? "1 random digit" : `${lr} random digits`,
     // Two clients moving into the same gap at the same moment
     odds: lr === 0 ? "always the same position" : `1 in ${Math.round(collisionOdds(values.base, lr)).toLocaleString("en-US")}`,
-    rust_noise: rustNoise(values.noise),
     "gap-min": gap?.min ?? "",
     "gap-max": gap?.max ?? "",
     // "55 to 66", or one number when both are equal (a base that is a power of 2)
     // "about" when the moves are measured with noise, "measuring…" until they are
     gap: !gap ? "measuring…" : (lr === 0 ? "" : "about ") + (gap.min === gap.max ? String(gap.min) : `${gap.min} to ${gap.max}`),
-    // The Rust sample: char literals and an f64 literal
-    rust_zero: rustChar(values.zero),
-    rust_first: rustChar(values.first),
-    rust_last: rustChar(values.last),
-    rust_threshold: Number.isInteger(values.fϰ) ? values.fϰ.toFixed(1) : String(values.fϰ),
-    // The preset: its methods for the code, and what it is for
-    js_preset: presetOf(values.preset)?.js ?? "default",
-    rust_preset: presetOf(values.preset)?.rust ?? "default",
-    // The Python sample: string literals, a float and the noise as a string
-    python_zero: pythonString(values.zero),
-    python_first: pythonString(values.first),
-    python_last: pythonString(values.last),
-    python_threshold: Number.isInteger(values.fϰ) ? values.fϰ.toFixed(1) : String(values.fϰ),
-    python_noise: values.noise,
-    python_preset: presetOf(values.preset)?.python ?? "default",
-    // The C# sample: char literals, a double literal and the Noise enum
-    csharp_zero: rustChar(values.zero),
-    csharp_first: rustChar(values.first),
-    csharp_last: rustChar(values.last),
-    csharp_threshold: String(values.fϰ),
-    csharp_noise: rustNoise(values.noise),
-    csharp_preset: presetOf(values.preset)?.csharp ?? "Default",
-    // The Java sample: char literals, a double literal and the Noise and Preset enums
-    java_zero: rustChar(values.zero),
-    java_first: rustChar(values.first),
-    java_last: rustChar(values.last),
-    java_threshold: String(values.fϰ),
-    java_noise: rustNoise(values.noise).toUpperCase(),
-    java_preset: presetOf(values.preset)?.java ?? "DEFAULT",
+    ...languageBindings(values),
     "preset-label": presetOf(values.preset)?.label ?? "Custom range",
     "preset-description":
       presetOf(values.preset)?.description ??
       `Every character from '${values.first}' to '${values.last}', and '${values.zero}' as the zero.`,
   };
-}
-
-/** The Rust `Noise` variant of a noise level. */
-function rustNoise(noise: NoiseLevel): string {
-  switch (noise) {
-    case "high":
-      return "High";
-    case "low":
-      return "Low";
-    default:
-      return "Off";
-  }
 }
 
 /** The random digits of a noise level. */
@@ -224,12 +184,6 @@ function noiseDigits(noise: NoiseLevel): number {
       return 0;
   }
 }
-
-/** The inside of a Rust char literal: `'` and `\` are escaped. */
-const rustChar = (character: string) => character.replace(/['\\]/g, "\\$&");
-
-/** The inside of a Python string literal in double quotes: `"` and `\` are escaped. */
-const pythonString = (character: string) => character.replace(/["\\]/g, "\\$&");
 
 /**
  * Calculates the resilience values of a setup.

@@ -7,7 +7,9 @@ import StaquiaList from "../../shared/staquia-list.ts";
 import { version } from "../../../data/app.ts";
 import { languages } from "../../../data/languages.ts";
 import { lang, only } from "../../shared/lang.ts";
+import { CodeLanguage } from "../../../contract.ts";
 import { example, stackblitz } from "../../../data/stackblitz.ts";
+import * as samples from "./get-started.samples.ts";
 
 export default class GetStarted extends Component {
   render(): string {
@@ -35,27 +37,24 @@ export default class GetStarted extends Component {
   </section>
   <section class="text-block">
     <h3>Install</h3>
+    <p>The same library in ${CodeLanguage.values.length} languages, creating <b>the same positions</b> for the same operations:</p>
+    <div class="table__container">
+      <table class="table">
+        <thead>
+          <tr><th>Language</th><th>Version</th><th>Package</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          ${CodeLanguage.values.map((language) => {
+            const links = languages[language];
+            const repository = links.repository ?? languages.javascript.repository!;
+            const registry = links.package ? `<a href="${links.package}">${new URL(links.package).hostname.replace(/^www\./, "")}</a>` : "<i>not released</i>";
+            return `<tr><td>${CodeLanguage.labels[language][0]}</td><td><code>${links.version}</code></td><td>${registry}</td><td><a href="${repository}">${new URL(repository).pathname.slice(1)}</a></td></tr>`;
+          }).join("\n          ")}
+        </tbody>
+      </table>
+    </div>
   </section>
-  ${new CodeBlock("install-npm", "bash", `
-    # Install it with npm (or pnpm, yarn...)
-    npm install staquia@${version}
-  `, { rust: { language: "bash", code: `
-    # Add the crate to Cargo.toml
-    cargo add staquia@${languages.rust.version}
-  ` }, python: { language: "bash", code: `
-    # Install it with pip (or uv add, poetry add...)
-    pip install staquia==${languages.python.version}
-  ` }, csharp: { language: "bash", code: `
-    # Add the package to your project (or Install-Package in Visual Studio)
-    dotnet add package Staquia --version ${languages.csharp.version}
-  ` }, java: { language: "xml", code: `
-    <!-- pom.xml (Gradle: implementation("io.github.nona9614:staquia:${languages.java.version}")) -->
-    <dependency>
-      <groupId>io.github.nona9614</groupId>
-      <artifactId>staquia</artifactId>
-      <version>${languages.java.version}</version>
-    </dependency>
-  ` } })}
+  ${samples.installNpm()}
   ${only("javascript", `
   <section class="text-block">
     <p>The library has <b>zero dependencies</b> and is shipped as an <b>ES module</b>. In the browser you can also import it directly from a CDN:</p>
@@ -88,6 +87,22 @@ export default class GetStarted extends Component {
       so a Spring server and a JavaScript app can share the same rows.
     </p>
   </section>`)}
+  ${only("swift", `
+  <section class="text-block">
+    <p>
+      The package has <b>zero dependencies</b>, for <b>Swift 6</b> (strict concurrency) on Linux and every Apple platform, with
+      typed throws. It creates <b>the same positions</b> as the JavaScript library, so an iOS app and a JavaScript server can
+      share the same rows. <b>Not released yet</b>: the API can still change before its first version.
+    </p>
+  </section>`)}
+  ${only("go", `
+  <section class="text-block">
+    <p>
+      The module has <b>zero dependencies</b>, only the standard library, for <b>Go 1.23</b> or later. It creates
+      <b>the same positions</b> as the JavaScript library, so a Go server and a JavaScript app can share the same rows.
+      <b>Not released yet</b>: the API can still change before its first version.
+    </p>
+  </section>`)}
   ${only("python", `
   <section class="text-block">
     <p>
@@ -100,154 +115,11 @@ export default class GetStarted extends Component {
     <p>
       Give each item a <span class="teal">position</span> and let a <code>LexicalList</code> keep them in sync${lang("", { rust: ` (your type
       implements the <code>Item</code> trait)`, csharp: ` (your class implements <code>IPositioned</code>)`, java: ` (your class
-      implements <code>Positioned</code>)` })}:
+      implements <code>Positioned</code>)`, swift: ` (your type conforms to <code>Positioned</code>)`, go: ` (it reads your
+      struct through two functions)` })}:
     </p>
   </section>
-  ${new CodeBlock("quick-start", "javascript", `
-    import Staquia, { LexicalList } from "staquia";
-
-    // Plain ASCII positions, ready for production (other presets in the Setup chapter)
-    const system = Staquia.ascii();
-    const list = new LexicalList(system);
-
-    // Any object with an "id" and a "position" field
-    const milk = { id: 1, text: "Milk", position: "" };
-    const meat = { id: 2, text: "Meat", position: "" };
-    const bread = { id: 3, text: "Bread", position: "" };
-
-    // Every operation returns a Result: expect() what can only fail by a bug...
-    list.push(milk).expect("a new id");
-    list.push(meat).expect("a new id");
-    list.push(bread).expect("a new id");
-
-    // ...and handle what can fail, like a gap with no room left
-    const moved = list.move(3, 1, 2);
-    if (moved.ok) {
-      // Only bread.position changed, save only that item
-    } else {
-      console.error(moved.error.message);
-    }
-  `, { rust: `
-    use staquia::{Item, LexicalList, Position, Staquia};
-
-    // Any type with an id and a position field
-    struct Product {
-        id: u32,
-        text: String,
-        position: String,
-    }
-
-    impl Item for Product {
-        type Id = u32;
-        fn id(&self) -> &u32 { &self.id }
-        fn position(&self) -> &str { &self.position }
-        fn set_position(&mut self, position: &Position) { self.position = position.to_string(); }
-    }
-
-    fn main() -> Result<(), staquia::Error<u32>> {
-        // Plain ASCII positions, ready for production (other presets in the Setup chapter)
-        let system = Staquia::ascii();
-        let mut list = LexicalList::new(system);
-
-        list.push(Product { id: 1, text: "Milk".into(), position: String::new() })?;
-        list.push(Product { id: 2, text: "Meat".into(), position: String::new() })?;
-        list.push(Product { id: 3, text: "Bread".into(), position: String::new() })?;
-
-        // Move the bread between the milk and the meat
-        let moved = list.move_to(&3, Some(&1), Some(&2))?;
-        // Only the bread's position changed, save only that item
-        println!("{}", moved.value().position);
-        Ok(())
-    }
-  `, python: `
-    from dataclasses import dataclass
-
-    from staquia import Err, LexicalList, Ok, Staquia
-
-    # Any object with an "id" and a "position" attribute: a dataclass, a Django or SQLAlchemy model...
-    @dataclass
-    class Product:
-        id: int
-        text: str
-        position: str = ""
-
-    # Plain ASCII positions, ready for production (other presets in the Setup chapter)
-    system = Staquia.ascii()
-    items = LexicalList(system)
-
-    # Every operation returns a Result: an Ok with the value, or an Err with what failed
-    for product in (Product(1, "Milk"), Product(2, "Meat"), Product(3, "Bread")):
-        added = items.append(product)
-        if not added.ok:
-            print(added.error)  # For example a repeated id
-
-    # Move the bread between the milk and the meat
-    match items.move(3, after=1, before=2):
-        case Ok(moved):
-            # Only the bread's position changed, save only that item
-            print(moved.value.position)
-        case Err(error):
-            print(error)  # For example a gap with no room left
-  `, csharp: `
-    using Nona.Staquia;
-
-    // Plain ASCII positions, ready for production (other presets in the Setup chapter)
-    var system = Staquia.Ascii();
-    var items = new LexicalList<int, Product>(system);
-
-    // Every operation returns a Result: TryGetValue gives the value, or what failed
-    foreach (var (id, text) in new[] { (1, "Milk"), (2, "Meat"), (3, "Bread") })
-    {
-        if (!items.AddLast(new Product { Id = id, Text = text }).TryGetValue(out _, out var error))
-            Console.WriteLine(error.Message); // For example a repeated id
-    }
-
-    // Move the bread between the milk and the meat
-    if (items.Move(3, after: 1, before: 2).TryGetValue(out var moved, out var moveError))
-        Console.WriteLine(moved.Value.Position); // Only the bread's position changed, save only that item
-    else
-        Console.WriteLine(moveError.Message); // For example a gap with no room left
-
-    // Any class with an Id and a Position: implement IPositioned, or pass the functions that read them
-    public sealed class Product : IPositioned<int>
-    {
-        public int Id { get; init; }
-        public string Text { get; init; } = "";
-        public string Position { get; set; } = "";
-    }
-  `, java: `
-    import java.util.List;
-    import nona.staquia.*;
-
-    // Any class with an id and a position: implement Positioned (a JPA entity fits as it is), or pass functions
-    public class Product implements Positioned<Integer> {
-        private final int id;
-        private final String text;
-        private String position = "";
-
-        public Product(int id, String text) { this.id = id; this.text = text; }
-
-        public Integer getId() { return id; }
-        public String getText() { return text; }
-        public String getPosition() { return position; }
-        public void setPosition(String position) { this.position = position; }
-    }
-
-    // Plain ASCII positions, ready for production (other presets in the Setup chapter)
-    var system = Staquia.ascii();
-    LexicalList<Integer, Product> items = LexicalList.of(system);
-
-    // Every operation returns a Result: an Ok with the value, or an Err with what failed
-    for (var product : List.of(new Product(1, "Milk"), new Product(2, "Meat"), new Product(3, "Bread"))) {
-        var added = items.addLast(product);
-        if (added.isErr()) System.out.println(added.error().message()); // For example a repeated id
-    }
-
-    // Move the bread between the milk and the meat
-    var moved = items.move(3, 1, 2);
-    if (moved.isOk()) System.out.println(moved.value().position()); // Only the bread's position changed, save only that item
-    else System.out.println(moved.error().message()); // For example a gap with no room left
-  ` })}
+  ${samples.quickStart()}
   ${only("javascript", `
   <section class="text-block">
     <p>

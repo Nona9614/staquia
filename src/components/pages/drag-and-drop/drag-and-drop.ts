@@ -23,8 +23,8 @@ export default class DragAndDrop extends Component {
     <p>
       <a href="https://sortablejs.github.io/Sortable/">SortableJS</a> moves the element in the page and calls <code>onEnd</code>.
       The neighbors of the moved element are its new previous and next items: pass their ids to
-      ${lang("<code>list.move</code>", { rust: "<code>list.move_to</code>", python: "<code>items.move</code>", csharp: "<code>list.Move</code>", java: "<code>list.move</code>" })}${lang("", { rust: " in your server", python: " in your server", csharp: " in your server", java: " in your server" })}.
-      ${lang("Each item carries its id in a <code>data-id</code> attribute:", { rust: "", python: "", csharp: "", java: "" })}
+      ${lang("<code>list.move</code>", { rust: "<code>list.move_to</code>", python: "<code>items.move</code>", csharp: "<code>list.Move</code>", java: "<code>list.move</code>", swift: "<code>list.move</code>", go: "<code>list.Move</code>" })}${lang("", { rust: " in your server", python: " in your server", csharp: " in your server", java: " in your server", swift: " in your server", go: " in your server" })}.
+      ${lang("Each item carries its id in a <code>data-id</code> attribute:", { rust: "", python: "", csharp: "", java: "", swift: "", go: "" })}
     </p>
     ${only("javascript", `<p>The whole example runs in StackBlitz: ${example(stackblitz.dragAndDrop, "open the drag and drop example")}.</p>`)}
   </section>
@@ -166,6 +166,63 @@ export default class DragAndDrop extends Component {
             ? ResponseEntity.ok(save(moved.value().value()))
             : ResponseEntity.status(409).body(moved.error().message()); // The page puts the item back
     }
+  `, swift: `
+    // The page sends { id, previous, next } after a drop (with SortableJS like in the JavaScript sample),
+    // and the server keeps the list and saves the position (a Vapor route)
+    struct Drop: Content {
+        let previous: Int?
+        let next: Int?
+    }
+
+    app.post("tasks", ":id", "move") { request async throws -> HTTPStatus in
+        let id = try request.parameters.require("id", as: Int.self)
+        let drop = try request.content.decode(Drop.self)
+        do throws(LexicalError<Int>) {
+            let moved = try list.move(id, after: drop.previous, before: drop.next)
+            save(moved.value) // One row: UPDATE tasks SET position = $1 WHERE id = $2
+        } catch .position(_) {
+            // The gap is full (rare): space the positions around it again, save them, and retry
+            saveAll(try list.repair(drop.previous ?? drop.next!).map(\\.value))
+            save(try list.move(id, after: drop.previous, before: drop.next).value)
+        } catch {
+            throw Abort(.conflict, reason: error.description) // The page puts the item back
+        }
+        return .ok
+    }
+  `, go: `
+    // The page sends { id, previous, next } after a drop (with SortableJS like in the JavaScript sample),
+    // and the server keeps the list and saves the position (a net/http handler)
+    type Drop struct {
+    	Previous *int \`json:"previous"\`
+    	Next     *int \`json:"next"\`
+    }
+
+    http.HandleFunc("POST /tasks/{id}/move", func(w http.ResponseWriter, r *http.Request) {
+    	id, _ := strconv.Atoi(r.PathValue("id"))
+    	var drop Drop
+    	if err := json.NewDecoder(r.Body).Decode(&drop); err != nil {
+    		http.Error(w, err.Error(), http.StatusBadRequest)
+    		return
+    	}
+    	moved, err := move(id, drop) // Move, MoveAfter or MoveBefore, by the neighbors
+    	var full *staquia.PositionError
+    	if errors.As(err, &full) {
+    		// The gap is full (rare): space the positions around it again, save them, and retry
+    		anchor := drop.Next
+    		if drop.Previous != nil {
+    			anchor = drop.Previous
+    		}
+    		if repaired, err := list.Repair(*anchor); err == nil {
+    			saveAll(repaired)
+    		}
+    		moved, err = move(id, drop)
+    	}
+    	if err != nil {
+    		http.Error(w, err.Error(), http.StatusConflict) // The page puts the item back
+    		return
+    	}
+    	save(moved.Value) // One row: UPDATE tasks SET position = $1 WHERE id = $2
+    })
   ` })}
   <section class="text-block">
     <h3>Other libraries</h3>

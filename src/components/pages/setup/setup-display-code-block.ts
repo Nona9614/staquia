@@ -74,6 +74,26 @@ export default class SetupDisplayCodeBlock extends Component {
       ${resilience}
       var system = Preset.__java_preset__.create(__ln__, __lz__, __java_threshold__, Noise.__java_noise__);
       `,
+        swift: `
+      import Staquia
+      ${resilience}
+      var options = Staquia.Options.__swift_preset__
+      options.ln = __ln__
+      options.lz = __lz__
+      options.threshold = __swift_threshold__
+      options.noise = .__swift_noise__
+      let system = try Staquia(options)
+      `,
+        go: `
+      import "github.com/Nona9614/staquia-go"
+      ${resilience}
+      options := staquia.Preset__go_preset__.Options()
+      options.Ln = __ln__
+      options.Lz = __lz__
+      options.Threshold = __go_threshold__
+      options.Noise = staquia.Noise__go_noise__
+      system, err := staquia.New(options)
+      `,
       },
     );
     // A preset shows its method, a custom range `Staquia.create` with every character
@@ -148,6 +168,30 @@ export default class SetupDisplayCodeBlock extends Component {
           __lz__, // lz
           __java_threshold__, // threshold
           Noise.__java_noise__);
+      `,
+        swift: `
+      import Staquia
+      ${resilience}
+      let system = try Staquia(
+          zero: "__swift_zero__",
+          first: "__swift_first__",
+          last: "__swift_last__",
+          ln: __ln__,
+          lz: __lz__,
+          threshold: __swift_threshold__,
+          noise: .__swift_noise__)
+      `,
+        go: `
+      import "github.com/Nona9614/staquia-go"
+      ${resilience}
+      system, err := staquia.Create(
+      	'__go_zero__', // zero
+      	'__go_first__', // first
+      	'__go_last__', // last
+      	__ln__, // ln
+      	__lz__, // lz
+      	__go_threshold__, // threshold
+      	staquia.Noise__go_noise__)
       `,
       },
     )}</div>`;

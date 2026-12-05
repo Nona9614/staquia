@@ -55,6 +55,21 @@ export default class StringComparison extends Component {
     // Prints true, as 0x61 < 0x7A. compareTo compares the numbers; a Collator follows the
     // rules of a language instead, so always sort positions with compareTo
     System.out.println(a.compareTo(z) < 0);
+  `, swift: String.raw`
+    // "a" is the unicode character "a", its number is 0x61
+    let a = "a"
+    // "z" is the unicode character "z", its number is 0x7A
+    let z = "z"
+    // Prints true, as 0x61 < 0x7A. The scalars compare the numbers; String's < follows the Unicode
+    // canonical equivalence instead, so always sort positions by their unicodeScalars (or utf8)
+    print(a.unicodeScalars.lexicographicallyPrecedes(z.unicodeScalars))
+  `, go: String.raw`
+    // "a" is the unicode character "a", its number is 0x61
+    a := "a"
+    // "z" is the unicode character "z", its number is 0x7A
+    z := "z"
+    // Prints true, as 0x61 < 0x7A: Go compares the UTF-8 bytes, which keep the order of the numbers
+    fmt.Println(a < z)
   ` })}
   <section class="text-block">
     <p>

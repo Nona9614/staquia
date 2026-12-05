@@ -38,6 +38,8 @@
   line-height: var(--line-height-text);
   font-size: var(--font-size-text);
   font-family: "Courier New", Courier, monospace;
+  /* Go indents with tabs: 4 columns, like go.dev */
+  tab-size: 4;
   width: 100%;
   padding: 0.25rem 1rem 0.25rem 2rem;
   color: var(--color-code-text);
