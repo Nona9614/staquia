@@ -48,7 +48,7 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
   },
   java: {
     // `java/pom.xml`; javadoc, published by the staquia-java repository
-    version: "0.1.0",
+    version: "0.2.0",
     api: "https://nona9614.github.io/staquia-java/",
     package: "https://central.sonatype.com/artifact/io.github.nona9614/staquia",
     repository: "https://github.com/Nona9614/staquia-java",
