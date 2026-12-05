@@ -48,6 +48,13 @@ export default class GetStarted extends Component {
   ` }, csharp: { language: "bash", code: `
     # Add the package to your project (or Install-Package in Visual Studio)
     dotnet add package Staquia --version ${languages.csharp.version}
+  ` }, java: { language: "xml", code: `
+    <!-- pom.xml (Gradle: implementation("io.github.nona9614:staquia:${languages.java.version}")) -->
+    <dependency>
+      <groupId>io.github.nona9614</groupId>
+      <artifactId>staquia</artifactId>
+      <version>${languages.java.version}</version>
+    </dependency>
   ` } })}
   ${only("javascript", `
   <section class="text-block">
@@ -73,6 +80,14 @@ export default class GetStarted extends Component {
       library, so an ASP.NET server and a JavaScript app can share the same rows.
     </p>
   </section>`)}
+  ${only("java", `
+  <section class="text-block">
+    <p>
+      The library has <b>zero dependencies</b>, for <b>Java 17</b> or later (Spring Boot 3, Jakarta EE 10, Android), as the
+      <code>nona.staquia</code> module with javadoc and sources. It creates <b>the same positions</b> as the JavaScript library,
+      so a Spring server and a JavaScript app can share the same rows.
+    </p>
+  </section>`)}
   ${only("python", `
   <section class="text-block">
     <p>
@@ -84,7 +99,8 @@ export default class GetStarted extends Component {
     <h3>Quick start</h3>
     <p>
       Give each item a <span class="teal">position</span> and let a <code>LexicalList</code> keep them in sync${lang("", { rust: ` (your type
-      implements the <code>Item</code> trait)`, csharp: ` (your class implements <code>IPositioned</code>)` })}:
+      implements the <code>Item</code> trait)`, csharp: ` (your class implements <code>IPositioned</code>)`, java: ` (your class
+      implements <code>Positioned</code>)` })}:
     </p>
   </section>
   ${new CodeBlock("quick-start", "javascript", `
@@ -199,6 +215,38 @@ export default class GetStarted extends Component {
         public string Text { get; init; } = "";
         public string Position { get; set; } = "";
     }
+  `, java: `
+    import java.util.List;
+    import nona.staquia.*;
+
+    // Any class with an id and a position: implement Positioned (a JPA entity fits as it is), or pass functions
+    public class Product implements Positioned<Integer> {
+        private final int id;
+        private final String text;
+        private String position = "";
+
+        public Product(int id, String text) { this.id = id; this.text = text; }
+
+        public Integer getId() { return id; }
+        public String getText() { return text; }
+        public String getPosition() { return position; }
+        public void setPosition(String position) { this.position = position; }
+    }
+
+    // Plain ASCII positions, ready for production (other presets in the Setup chapter)
+    var system = Staquia.ascii();
+    LexicalList<Integer, Product> items = LexicalList.of(system);
+
+    // Every operation returns a Result: an Ok with the value, or an Err with what failed
+    for (var product : List.of(new Product(1, "Milk"), new Product(2, "Meat"), new Product(3, "Bread"))) {
+        var added = items.addLast(product);
+        if (added.isErr()) System.out.println(added.error().message()); // For example a repeated id
+    }
+
+    // Move the bread between the milk and the meat
+    var moved = items.move(3, 1, 2);
+    if (moved.isOk()) System.out.println(moved.value().position()); // Only the bread's position changed, save only that item
+    else System.out.println(moved.error().message()); // For example a gap with no room left
   ` })}
   ${only("javascript", `
   <section class="text-block">

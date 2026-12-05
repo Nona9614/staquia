@@ -12,8 +12,8 @@ export default class ListErrors extends Component {
     <h3>List errors</h3>
     <p>
       A <code>LexicalList</code> (see ${new Link("example")}) returns a <code>LexicalError</code>
-      ${lang("with a <code>type</code> field", { rust: "whose variant tells the reason", python: "with a <code>kind</code> field", csharp: "with a <code>Kind</code> property" })}. When any error is returned, neither the list nor
-      your ${lang("objects", { rust: "values", python: "objects", csharp: "objects" })} are changed.
+      ${lang("with a <code>type</code> field", { rust: "whose variant tells the reason", python: "with a <code>kind</code> field", csharp: "with a <code>Kind</code> property", java: "with a <code>kind()</code>" })}. When any error is returned, neither the list nor
+      your ${lang("objects", { rust: "values", python: "objects", csharp: "objects", java: "objects" })} are changed.
     </p>
     ${only("javascript", `<div class="table__container">
       <table class="table">
@@ -91,12 +91,31 @@ export default class ListErrors extends Component {
       <code>Kind</code> is a <code>LexicalErrorKind</code>, <code>Id</code> is the item that caused it, and <code>Cause</code> the
       position error behind a <code>Position</code> error.
     </p>`)}
+    ${only("java", `<div class="table__container">
+      <table class="table">
+        <thead>
+          <tr><th>Kind</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>NOT_FOUND</code></td><td>The item, or a neighbor passed to <code>move</code>, is not in the list.</td></tr>
+          <tr><td><code>NOT_ADJACENT</code></td><td>The neighbors passed to <code>move</code> are not next to each other, or one is the item itself.</td></tr>
+          <tr><td><code>POSITION</code></td><td>A position could not be generated (threshold, collision risk or overflow; the <code>PositionError</code> is its <code>cause()</code>), is empty or invalid, or <code>move</code> got no neighbor.</td></tr>
+          <tr><td><code>INVALID_ID</code></td><td>An item whose id is <code>null</code>.</td></tr>
+          <tr><td><code>DUPLICATE_ID</code></td><td>An item with an id that is already in the list.</td></tr>
+          <tr><td><code>NOT_ORDERED</code></td><td><code>load</code> received items that are not sorted by position.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <code>kind()</code> is a <code>LexicalError.Kind</code>, <code>id()</code> is the item that caused it, and <code>cause()</code>
+      the position error behind a <code>POSITION</code> error.
+    </p>`)}
   </section>
   <section class="text-block">
     <h3>Recovering from a full gap</h3>
     <p>
       When many moves land in the same gap, a move fails with a
-      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>`, csharp: "<code>LexicalErrorKind.Position</code>" })} error (the threshold, the collision risk or the
+      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>`, csharp: "<code>LexicalErrorKind.Position</code>", java: "<code>LexicalError.Kind.POSITION</code>" })} error (the threshold, the collision risk or the
       overflow was reached). Two operations space the positions again keeping the order, and return the affected items, the only rows to save:
     </p>
     ${only("javascript", `<p>See it happen in StackBlitz: ${example(stackblitz.fullGap, "fill a gap until it's full, then repair it")}.</p>`)}
@@ -170,6 +189,19 @@ export default class ListErrors extends Component {
 
     // Around any item, starting with 32 items on each side instead of 8
     var wider = list.Repair(id, reach: 32);
+  `, java: `
+    var moved = list.move(id, previous, next);
+    if (moved.isErr() && moved.error().kind() == LexicalError.Kind.POSITION) {
+        // Space the positions around the gap again, then retry
+        var repaired = list.repair(previous != null ? previous : next);
+        if (repaired.isOk()) saveAll(repaired.value()); // Usually 17 rows or fewer
+        moved = list.move(id, previous, next);
+    }
+    if (moved.isOk()) save(moved.value().value());
+    else System.out.println(moved.error().message()); // For example an id that is not in the list
+
+    // Around any item, starting with 32 items on each side instead of 8
+    var wider = list.repair(id, 32);
   ` })}
   <section class="text-block">
     <p>

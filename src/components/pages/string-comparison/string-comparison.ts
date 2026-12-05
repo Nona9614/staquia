@@ -47,6 +47,14 @@ export default class StringComparison extends Component {
     // Prints True, as 0x61 < 0x7A. Ordinal compares the numbers; the default string comparison
     // (string.Compare, OrderBy) follows the culture instead, so always sort positions with StringComparer.Ordinal
     Console.WriteLine(string.CompareOrdinal(a, z) < 0);
+  `, java: String.raw`
+    // "a" is the unicode character "a", its number is 0x61
+    var a = "a";
+    // "z" is the unicode character "z", its number is 0x7A
+    var z = "z";
+    // Prints true, as 0x61 < 0x7A. compareTo compares the numbers; a Collator follows the
+    // rules of a language instead, so always sort positions with compareTo
+    System.out.println(a.compareTo(z) < 0);
   ` })}
   <section class="text-block">
     <p>

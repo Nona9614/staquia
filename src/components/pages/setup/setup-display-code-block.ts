@@ -69,6 +69,11 @@ export default class SetupDisplayCodeBlock extends Component {
       ${resilience}
       var system = Staquia.__csharp_preset__(ln: __ln__, lz: __lz__, threshold: __csharp_threshold__, noise: Noise.__csharp_noise__);
       `,
+        java: `
+      import nona.staquia.*;
+      ${resilience}
+      var system = Preset.__java_preset__.create(__ln__, __lz__, __java_threshold__, Noise.__java_noise__);
+      `,
       },
     );
     // A preset shows its method, a custom range `Staquia.create` with every character
@@ -131,6 +136,18 @@ export default class SetupDisplayCodeBlock extends Component {
           __lz__, // lz
           __csharp_threshold__, // threshold
           Noise.__csharp_noise__);
+      `,
+        java: `
+      import nona.staquia.*;
+      ${resilience}
+      var system = Staquia.create(
+          '__java_zero__', // zero
+          '__java_first__', // first
+          '__java_last__', // last
+          __ln__, // ln
+          __lz__, // lz
+          __java_threshold__, // threshold
+          Noise.__java_noise__);
       `,
       },
     )}</div>`;

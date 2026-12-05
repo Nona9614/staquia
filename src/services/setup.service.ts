@@ -187,6 +187,13 @@ export function bindings(values: Readonly<SetupValues>, measure = true): Record<
     csharp_threshold: String(values.fϰ),
     csharp_noise: rustNoise(values.noise),
     csharp_preset: presetOf(values.preset)?.csharp ?? "Default",
+    // The Java sample: char literals, a double literal and the Noise and Preset enums
+    java_zero: rustChar(values.zero),
+    java_first: rustChar(values.first),
+    java_last: rustChar(values.last),
+    java_threshold: String(values.fϰ),
+    java_noise: rustNoise(values.noise).toUpperCase(),
+    java_preset: presetOf(values.preset)?.java ?? "DEFAULT",
     "preset-label": presetOf(values.preset)?.label ?? "Custom range",
     "preset-description":
       presetOf(values.preset)?.description ??

@@ -127,6 +127,10 @@ export default class WhyStaquia extends Component {
     var moved = list.Move(id, after: previous, before: next);
     if (moved.IsOk) Save(moved.Value); // One row
     else if (moved.Error.Kind == LexicalErrorKind.Position) Repair(previous); // Rare, a few rows around the gap
+  `, java: `
+    var moved = list.move(id, previous, next);
+    if (moved.isOk()) save(moved.value()); // One row
+    else if (moved.error().kind() == LexicalError.Kind.POSITION) repair(previous); // Rare, a few rows around the gap
   ` })}
   <section class="text-block">
     <h4>5. Your own alphabet</h4>
@@ -147,7 +151,9 @@ export default class WhyStaquia extends Component {
       keep no reference to the system or the list, and creating one never allocates.`, python: `Zero dependencies, pure Python and fully typed. Positions are immutable values: they keep no reference to the
       system or the list, and they compare, hash and pickle like their strings.`, csharp: `Zero dependencies, for <code>netstandard2.0</code> and
       <code>net10.0</code>. Positions and systems are immutable: they keep no reference to the list, compare and hash like their
-      strings, and are safe to share between threads.` })}
+      strings, and are safe to share between threads.`, java: `Zero dependencies, for Java 17 or later, as the
+      <code>nona.staquia</code> module. Positions and systems are immutable: they keep no reference to the list, compare and
+      hash like their strings, and are safe to share between threads.` })}
     </p>
     <h3>When Staquia is not the right tool</h3>
     <ul>

@@ -119,6 +119,7 @@
 .code-block__rust,
 .code-block__python,
 .code-block__csharp,
+.code-block__java,
 .code-block__html,
 .code-block__prisma {
   .control {
@@ -155,7 +156,8 @@
   color: var(--color-code-function);
 }
 
-.code-block__html {
+.code-block__html,
+.code-block__xml {
   .symbol {
     color: var(--color-code-punctuation);
   }

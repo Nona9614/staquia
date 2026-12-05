@@ -75,8 +75,9 @@ export default class Database extends Component {
       UTF-8 bytes keep the order of the unicode values, ${lang("and JavaScript compares the same values as long as the digits are in the", { rust:
       "Rust compares strings by those same bytes, and the systems only use digits of the",
       python: "Python compares strings by those same unicode values, and the systems only use digits of the",
-      csharp: "C# compares strings with <code>StringComparer.Ordinal</code> by their UTF-16 values, which keep the same order for the digits of the" })}
-      Basic Multilingual Plane (up to <code>U+FFFF</code>)${lang("", { rust: ", where JavaScript agrees too", python: ", where JavaScript agrees too", csharp: ", where JavaScript agrees too (never the default culture comparison of <code>string.Compare</code> or <code>OrderBy</code>)" })}. That's why the library and the database always agree. Each of those
+      csharp: "C# compares strings with <code>StringComparer.Ordinal</code> by their UTF-16 values, which keep the same order for the digits of the",
+      java: "Java's <code>String.compareTo</code> compares their UTF-16 values, which keep the same order for the digits of the" })}
+      Basic Multilingual Plane (up to <code>U+FFFF</code>)${lang("", { rust: ", where JavaScript agrees too", python: ", where JavaScript agrees too", csharp: ", where JavaScript agrees too (never the default culture comparison of <code>string.Compare</code> or <code>OrderBy</code>)", java: ", where JavaScript agrees too (never a <code>Collator</code>, which sorts by language rules)" })}. That's why the library and the database always agree. Each of those
       characters takes at most <code>3</code> bytes, so a position of a preset takes at most <code>75</code> bytes.
     </p>
     <h3>With an ORM</h3>
@@ -145,6 +146,19 @@ export default class Database extends Component {
     {
         Console.WriteLine($"Nothing changed: {error.Message}"); // For example a repeated id
     }
+  `, java: `
+    // rows: SELECT * FROM tasks WHERE list_id = ? ORDER BY old_order (Spring's JdbcTemplate, or a JPA query)
+    LexicalList<Long, TaskRow> list = LexicalList.of(Staquia.ascii());
+    rows.forEach(row -> row.setPosition(""));
+    var migrated = list.load(rows, true);
+    if (migrated.isOk()) {
+        transaction.executeWithoutResult(status -> {
+            for (var item : migrated.value()) // Every row, in the old order
+                jdbc.update("UPDATE tasks SET position = ? WHERE id = ?", item.position().toString(), item.id());
+        });
+    } else {
+        System.out.println("Nothing changed: " + migrated.error().message()); // For example a repeated id
+    }
   ` })}
   <section class="text-block">
     <h3>Reading</h3>
@@ -171,11 +185,16 @@ export default class Database extends Component {
     var rows = await db.QueryAsync<TaskRow>(Sql, new { listId });
     var list = new LexicalList<int, TaskRow>(system);
     var loaded = list.Load(rows); // Verifies the order with one comparison per row
+  `, java: `
+    // SELECT * FROM tasks WHERE list_id = ? ORDER BY position (JdbcTemplate, or Spring Data: findByListIdOrderByPosition)
+    var rows = jdbc.query(SQL, taskMapper, listId);
+    LexicalList<Long, TaskRow> list = LexicalList.of(system);
+    var loaded = list.load(rows); // Verifies the order with one comparison per row
   ` })}
   <section class="text-block">
     <p>
-      If the collation is not binary, <code>set</code> fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>`, csharp: "<code>LexicalErrorKind.NotOrdered</code>" })} error instead of building a wrong list.
-      Fix the collation: ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>" })} would hide the problem and rewrite positions on every load.
+      If the collation is not binary, <code>set</code> fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>`, csharp: "<code>LexicalErrorKind.NotOrdered</code>", java: "<code>LexicalError.Kind.NOT_ORDERED</code>" })} error instead of building a wrong list.
+      Fix the collation: ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>", java: "<code>load(rows, true)</code>" })} would hide the problem and rewrite positions on every load.
     </p>
     <h3>Writing</h3>
     <p>Every operation of the list tells you which rows to save. In the usual case it is exactly one:</p>
@@ -205,11 +224,20 @@ export default class Database extends Component {
     UPDATE tasks SET position = @position WHERE id = @id;
     -- Delete an item: nothing else changes
     DELETE FROM tasks WHERE id = @id;
+  ` }, java: { language: "sql", code: `
+    -- Add an item (list.addLast or list.addFirst gave it a position)
+    INSERT INTO tasks (list_id, title, position) VALUES (?, ?, ?);
+
+    -- Move an item (list.move changed only its position)
+    UPDATE tasks SET position = ? WHERE id = ?;
+
+    -- Delete an item: nothing else changes
+    DELETE FROM tasks WHERE id = ?;
   ` } })}
   <section class="text-block">
     <h3>Repairing and rebalancing</h3>
     <p>
-      When many moves land in the same gap, a move fails with a ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>`, csharp: "<code>LexicalErrorKind.Position</code>" })} error (see ${new Link("maths")}). Space the
+      When many moves land in the same gap, a move fails with a ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>`, csharp: "<code>LexicalErrorKind.Position</code>", java: "<code>LexicalError.Kind.POSITION</code>" })} error (see ${new Link("maths")}). Space the
       positions around that gap again with <code>repair</code> (or every position with <code>rebalance</code>) and save the
       affected rows in <b>one transaction</b>. It is all or nothing: if the
       system has no room for every item it returns the error and changes nothing, so there is never a half-written order to save:
@@ -244,13 +272,21 @@ export default class Database extends Component {
             await db.ExecuteAsync("UPDATE tasks SET position = @position WHERE id = @id", new { position = item.Position.ToString(), id = item.Id }, transaction);
         await transaction.CommitAsync();
     }
+  `, java: `
+    var repaired = list.repair(previous != null ? previous : next);
+    if (repaired.isOk()) {
+        transaction.executeWithoutResult(status -> {
+            for (var item : repaired.value())
+                jdbc.update("UPDATE tasks SET position = ? WHERE id = ?", item.position().toString(), item.id());
+        });
+    }
   ` })}
   <section class="text-block">
     <h3>Restoring deleted items</h3>
     <p>
       With a <i>soft delete</i> (a <code>deleted_at</code> column) the item keeps its position, so restoring it puts it back exactly
       where it was, with a single write. If another item took the same position meanwhile, the unique constraint rejects the restore:
-      load the rows together with the restored one using ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>" })} (see below). The restored item gets a new
+      load the rows together with the restored one using ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>", java: "<code>load(rows, true)</code>" })} (see below). The restored item gets a new
       position right after the other one, and it is the only row to save.
     </p>
     <h3>Concurrent users</h3>
@@ -260,14 +296,14 @@ export default class Database extends Component {
     </p>
     <p>
       Without the constraint (or when merging old offline data), the duplicates reach the list. A normal <code>set</code> refuses them
-      with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>`, csharp: "<code>LexicalErrorKind.NotOrdered</code>" })} error, and ${lang("<code>set(rows, { untrusted: true })</code>", { rust: "<code>set_untrusted(rows)</code>", python: "<code>set(rows, untrusted=True)</code>", csharp: "<code>Load(rows, untrusted: true)</code>" })} repairs them: the first row keeps its
+      with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>`, csharp: "<code>LexicalErrorKind.NotOrdered</code>", java: "<code>LexicalError.Kind.NOT_ORDERED</code>" })} error, and ${lang("<code>set(rows, { untrusted: true })</code>", { rust: "<code>set_untrusted(rows)</code>", python: "<code>set(rows, untrusted=True)</code>", csharp: "<code>Load(rows, untrusted: true)</code>", java: "<code>load(rows, true)</code>" })} repairs them: the first row keeps its
       position and the others get new positions right after it. Only the repaired rows are returned to be saved.
     </p>
     <h3>Validating on the server</h3>
     <p>
       Positions coming from the browser are user input. Before storing one, rebuild it on the server with <code>forge</code>: a
-      character that is not a digit of the system fails with ${lang("an <code>InvalidCharacterError</code>", { rust: "<code>PositionError::InvalidCharacter</code>", python: "an <code>InvalidCharacterError</code>", csharp: "an <code>InvalidCharacterError</code>" })}, and a position that is too long
-      fails with ${lang("an <code>OverflowError</code>", { rust: "<code>PositionError::Overflow</code>", python: "a <code>SystemOverflowError</code>", csharp: "a <code>SystemOverflowError</code>" })}. Always use parameterized queries.
+      character that is not a digit of the system fails with ${lang("an <code>InvalidCharacterError</code>", { rust: "<code>PositionError::InvalidCharacter</code>", python: "an <code>InvalidCharacterError</code>", csharp: "an <code>InvalidCharacterError</code>", java: "an <code>InvalidCharacterError</code>" })}, and a position that is too long
+      fails with ${lang("an <code>OverflowError</code>", { rust: "<code>PositionError::Overflow</code>", python: "a <code>SystemOverflowError</code>", csharp: "a <code>SystemOverflowError</code>", java: "a <code>SystemOverflowError</code>" })}. Always use parameterized queries.
     </p>
   </section>
   ${new CodeBlock("database-validate", "javascript", `
@@ -296,13 +332,19 @@ export default class Database extends Component {
     var forged = system.Forge(body.Position);
     if (!forged.IsOk && forged.Error is not ThresholdReachedError)
         return Results.BadRequest("Invalid position");
+  `, java: `
+    // Spring MVC: a position over the threshold is still valid
+    var forged = system.forge(body.position());
+    if (forged.isErr() && !(forged.error() instanceof ThresholdReachedError))
+        return ResponseEntity.badRequest().body("Invalid position");
   ` })}
   ${new Note(`
     The same applies to any storage that sorts strings: a key-value store with ordered keys, ${lang(`an index in the browser
     (<code>IndexedDB</code>), or a plain <code>array.sort()</code> by the <code>position</code> field.`, { rust: `a
     <code>BTreeMap</code> keyed by position, or a plain <code>sort_by</code> on the <code>position</code> field.`, python: `a
     <code>dict</code> sorted by its keys, or a plain <code>sorted(rows, key=lambda row: row.position)</code>.`, csharp: `a
-    <code>SortedDictionary</code> with <code>StringComparer.Ordinal</code>, or <code>rows.OrderBy(row =&gt; row.Position, StringComparer.Ordinal)</code>.` })} See ${new Link("example")} for the
+    <code>SortedDictionary</code> with <code>StringComparer.Ordinal</code>, or <code>rows.OrderBy(row =&gt; row.Position, StringComparer.Ordinal)</code>.`, java: `a
+    <code>TreeMap</code> keyed by position, or <code>rows.sort(Comparator.comparing(TaskRow::getPosition))</code>.` })} See ${new Link("example")} for the
     application side.`)}
 </article>`;
   }

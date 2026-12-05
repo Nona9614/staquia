@@ -60,6 +60,15 @@ export default class Segments extends Component {
         Console.WriteLine(start); // "mmmmm!" → N = "mmmmm", Z = "!"
     else
         Console.WriteLine(error.Message);
+  `, java: `
+    import nona.staquia.*;
+
+    // The alphabet: zero '!', digits 'a' to 'z', ln = 5, lz = 20
+    var system = Staquia.create('!', 'a', 'z', 5, 20, 0.15);
+
+    // The first position: N is the middle digit repeated, Z is a zero
+    var start = system.start().expect("a new system has room to start");
+    System.out.println(start); // "mmmmm!" → N = "mmmmm", Z = "!"
   ` })}
   <section class="text-block">
     <h3>Segment <span class="n">N</span></h3>
@@ -117,6 +126,15 @@ export default class Segments extends Component {
     // Subtract 1 and turn it back into a character
     var c = (char)(d - 1);
     Console.WriteLine(c); // "c", the previous character before "d"
+  `, java: `
+    // The unicode number of "d"
+    char d = 'd';
+    // Add 1 and turn it back into a character
+    var e = (char) (d + 1);
+    System.out.println(e); // "e", the next character after "d"
+    // Subtract 1 and turn it back into a character
+    var c = (char) (d - 1);
+    System.out.println(c); // "c", the previous character before "d"
   ` })}
   <section class="text-block">
     <p>Staquia does the same over the whole segment, carrying to the next digit when needed:</p>
@@ -151,12 +169,18 @@ export default class Segments extends Component {
         system.Next(low); // "!!!!b!"
     else
         Console.WriteLine(error.Message);
+  `, java: `
+    system.next(start); // "mmmmn!"
+    system.previous(start); // "mmmml!"
+    // The start is the middle of N, so there is room to stack on both sides
+    var low = system.forge("!!!!a");
+    if (low.isOk()) system.next(low.value()); // "!!!!b!"
   ` })}
   <section class="text-block">
     <p>
       Since <span class="n">N</span> has a fixed length, it has a last value (<span class="teal">zzzzz</span>) and a first one
       (<span class="teal">!!!!!</span>). Stacking past them fails with an
-      ${lang(`<code class="ichor">OverflowError</code>`, { rust: `<code class="ichor">PositionError::EdgeReached</code>`, python: `<code class="ichor">SystemOverflowError</code>`, csharp: `<code class="ichor">SystemOverflowError</code>` })}, see
+      ${lang(`<code class="ichor">OverflowError</code>`, { rust: `<code class="ichor">PositionError::EdgeReached</code>`, python: `<code class="ichor">SystemOverflowError</code>`, csharp: `<code class="ichor">SystemOverflowError</code>`, java: `<code class="ichor">SystemOverflowError</code>` })}, see
       ${new Link("error-handling")}.
     </p>
     <p>
@@ -204,6 +228,12 @@ export default class Segments extends Component {
     // Sum both values, divide them by 2 and round upwards
     var average = (a + z + 1) / 2;
     Console.WriteLine((char)average); // "n", the middle of "a" and "z"
+  `, java: `
+    char a = 'a';
+    char z = 'z';
+    // Sum both values, divide them by 2 and round upwards
+    var average = (a + z + 1) / 2;
+    System.out.println((char) average); // "n", the middle of "a" and "z"
   ` })}
   <section class="text-block">
     <p>
@@ -247,6 +277,15 @@ export default class Segments extends Component {
         system.Core(start, following); // "mmmmmn"
     else
         Console.WriteLine(error.Message);
+  `, java: `
+    // There is room in N between "a!!!!!" and "b!!!!!"
+    var a = system.forge("a");
+    var b = system.forge("b");
+    if (a.isOk() && b.isOk()) system.core(a.value(), b.value()); // "ammmn!"
+
+    // "mmmmm!" and "mmmmn!" are adjacent, Z takes the middle
+    var following = system.next(start);
+    if (following.isOk()) system.core(start, following.value()); // "mmmmmn"
   ` })}
   <section class="text-block">
     <h3>Summary</h3>

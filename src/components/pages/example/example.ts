@@ -24,7 +24,8 @@ export default class Example extends Component {
       First, the ${new Link("number-system")} and the list. ${lang("Any object with an <code>id</code> and a <code>position</code> field works:", { rust:
       "Any type that implements the <code>Item</code> trait works: its id, its stored position, and how it receives a new one:",
       python: "Any object with an <code>id</code> and a <code>position</code> attribute works, like a dataclass or a Django model:",
-      csharp: "Any class that implements <code>IPositioned</code> works (or pass the functions that read its id and position, for an EF Core entity):" })}
+      csharp: "Any class that implements <code>IPositioned</code> works (or pass the functions that read its id and position, for an EF Core entity):",
+      java: "Any class that implements <code>Positioned</code> works, like a JPA entity (or pass the functions that read its id and position, for a record):" })}
     </p>
   </section>
   ${new CodeBlock("example-create", "typescript", `
@@ -96,12 +97,32 @@ export default class Example extends Component {
         public string Emoji { get; init; } = "";
         public string Position { get; set; } = "";
     }
+  `, java: `
+    import nona.staquia.*;
+
+    public class MarketItem implements Positioned<Integer> {
+        private final int id;
+        private final String text;
+        private final String emoji;
+        private String position = "";
+
+        public MarketItem(int id, String text, String emoji) { this.id = id; this.text = text; this.emoji = emoji; }
+
+        public Integer getId() { return id; }
+        public String getPosition() { return position; }
+        public void setPosition(String position) { this.position = position; }
+    }
+
+    var system = Staquia.alphabet();
+
+    // The list keeps your objects: list.find(id) gives them back after each operation
+    LexicalList<Integer, MarketItem> list = LexicalList.of(system);
   ` })}
   <section class="text-block">
     <h3>Loading the items</h3>
     <p>
       <code>set</code> loads the items stored in your database, <b>already sorted by position</b>. Their order is verified with one
-      comparison per item, and it fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>`, csharp: "<code>LexicalErrorKind.NotOrdered</code>" })} error if they are not sorted.
+      comparison per item, and it fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>`, csharp: "<code>LexicalErrorKind.NotOrdered</code>", java: "<code>LexicalError.Kind.NOT_ORDERED</code>" })} error if they are not sorted.
     </p>
   </section>
   ${new CodeBlock("example-load", "javascript", `
@@ -127,10 +148,15 @@ export default class Example extends Component {
     var loaded = list.Load(rows);
     if (!loaded.IsOk)
         Console.WriteLine(loaded.Error.Kind);
+  `, java: `
+    // rows: SELECT * FROM market ORDER BY position (any Iterable, like a Spring Data query)
+    var loaded = list.load(rows);
+    if (loaded.isErr())
+        System.out.println(loaded.error().kind());
   ` })}
   <section class="text-block">
     <p>
-      If the items can't be trusted (repeated, empty or invalid positions), ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>" })} sorts and repairs
+      If the items can't be trusted (repeated, empty or invalid positions), ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>", java: "<code>load(rows, true)</code>" })} sorts and repairs
       them. It returns the items whose position changed, the only ones that need to be saved:
     </p>
   </section>
@@ -154,15 +180,22 @@ export default class Example extends Component {
         SaveAll(affected.Select(item => item.Value)); // Save only the affected items
     else
         Console.WriteLine(error.Message);
+  `, java: `
+    var repaired = list.load(rows, true);
+    if (repaired.isOk())
+        repaired.value().forEach(item -> save(item.value())); // Save only the affected items
+    else
+        System.out.println(repaired.error().message());
   ` })}
   <section class="text-block">
     <h3>Adding items</h3>
     <p>
-      ${lang("<code>push</code> stacks an item at the end and <code>unshift</code> at the start", { python: "<code>append</code> stacks an item at the end and <code>appendleft</code> at the start", csharp: "<code>AddLast</code> stacks an item at the end and <code>AddFirst</code> at the start" })}, using the segment
+      ${lang("<code>push</code> stacks an item at the end and <code>unshift</code> at the start", { python: "<code>append</code> stacks an item at the end and <code>appendleft</code> at the start", csharp: "<code>AddLast</code> stacks an item at the end and <code>AddFirst</code> at the start", java: "<code>addLast</code> stacks an item at the end and <code>addFirst</code> at the start" })}, using the segment
       <span class="n">N</span>. ${lang("The <code>position</code> field of your object is updated, so the object itself can be saved:", { rust:
       "Your value receives its position through <code>set_position</code>, so the value itself can be saved:",
       python: "The <code>position</code> attribute of your object is updated, so the object itself can be saved:",
-      csharp: "The <code>Position</code> property of your object is updated, so the object itself can be saved:" })}
+      csharp: "The <code>Position</code> property of your object is updated, so the object itself can be saved:",
+      java: "<code>setPosition</code> of your object is called, so the object itself can be saved:" })}
     </p>
   </section>
   ${new CodeBlock("example-add", "javascript", `
@@ -185,16 +218,21 @@ export default class Example extends Component {
     var bread = new MarketItem { Id = 14, Text = "Bread", Emoji = "🍞" };
     if (list.AddLast(bread).IsOk)
         Save(bread); // bread.Position is now set
+  `, java: `
+    var bread = new MarketItem(14, "Bread", "🍞");
+    if (list.addLast(bread).isOk())
+        save(bread); // bread.getPosition() is now set
   ` })}
   <section class="text-block">
     <h3>Moving items</h3>
     <p>
       When a drag and drop ends, your drag and drop library tells you where the item was dropped. Pass the ids of its new
-      neighbors to ${lang("<code>move</code>", { rust: "<code>move_to</code>", python: "<code>move</code>", csharp: "<code>Move</code>" })}${lang(`: <code>undefined</code> as the previous one moves it to the start, and as the next one to the
+      neighbors to ${lang("<code>move</code>", { rust: "<code>move_to</code>", python: "<code>move</code>", csharp: "<code>Move</code>", java: "<code>move</code>" })}${lang(`: <code>undefined</code> as the previous one moves it to the start, and as the next one to the
       end.`, { rust: `: <code>None</code> as the previous one moves it to the start, and as the next one to the
       end.`, python: ` as <code>after</code> (the item before it) and <code>before</code> (the item after it): leave out
       <code>after</code> to move it to the start, and <code>before</code> to move it to the end.`, csharp: `: <code>Move(id, after, before)</code> between two
-      items, <code>MoveBefore(id, first)</code> to the start and <code>MoveAfter(id, last)</code> to the end.` })} Only the moved item gets a new position.
+      items, <code>MoveBefore(id, first)</code> to the start and <code>MoveAfter(id, last)</code> to the end.`, java: `: <code>null</code> as the item before it moves it to the start, and as the item after it to the
+      end.` })} Only the moved item gets a new position.
     </p>
   </section>
   ${new CodeBlock("example-move", "javascript", `
@@ -233,16 +271,22 @@ export default class Example extends Component {
         else
             Console.WriteLine(error.Message);
     }
+  `, java: `
+    void onDrop(int id, Integer previous, Integer next) {
+        var moved = list.move(id, previous, next);
+        if (moved.isOk()) save(moved.value().value()); // The only item that changed
+        else System.out.println(moved.error().message());
+    }
   ` })}
   <section class="text-block">
     <p>
-      ${lang("<code>move</code>", { rust: "<code>move_to</code>", python: "<code>move</code>", csharp: "<code>Move</code>" })} checks that both neighbors are next to each other, so a stale or wrong drop fails with a
-      ${lang(`<code>"not-adjacent"</code> or <code>"not-found"</code>`, { rust: "<code>LexicalError::NotAdjacent</code> or <code>LexicalError::NotFound</code>", python: `<code>"not-adjacent"</code> or <code>"not-found"</code>`, csharp: "<code>NotAdjacent</code> or <code>NotFound</code>" })} error instead of breaking the order.
+      ${lang("<code>move</code>", { rust: "<code>move_to</code>", python: "<code>move</code>", csharp: "<code>Move</code>", java: "<code>move</code>" })} checks that both neighbors are next to each other, so a stale or wrong drop fails with a
+      ${lang(`<code>"not-adjacent"</code> or <code>"not-found"</code>`, { rust: "<code>LexicalError::NotAdjacent</code> or <code>LexicalError::NotFound</code>", python: `<code>"not-adjacent"</code> or <code>"not-found"</code>`, csharp: "<code>NotAdjacent</code> or <code>NotFound</code>", java: "<code>NOT_ADJACENT</code> or <code>NOT_FOUND</code>" })} error instead of breaking the order.
     </p>
     <h3>Spacing the positions again</h3>
     <p>
       After many moves into the same gap the ${new Link("maths", "threshold")} is reached, and the move fails with a
-      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>`, csharp: "<code>LexicalErrorKind.Position</code>" })} error. <code>repair</code> spaces the positions around that gap again keeping the order, and returns the
+      ${lang(`<code>"position"</code>`, { rust: "<code>LexicalError::Position</code>", python: `<code>"position"</code>`, csharp: "<code>LexicalErrorKind.Position</code>", java: "<code>LexicalError.Kind.POSITION</code>" })} error. <code>repair</code> spaces the positions around that gap again keeping the order, and returns the
       affected items:
     </p>
   </section>
@@ -313,6 +357,18 @@ export default class Example extends Component {
             Save(item.Value); // The only item that changed
         else
             Show(error.Message); // For example an item another user deleted
+    }
+  `, java: `
+    void onDrop(int id, Integer previous, Integer next) {
+        var moved = list.move(id, previous, next);
+        if (moved.isErr() && moved.error().kind() == LexicalError.Kind.POSITION) {
+            // Keep the order and space the positions around the gap again
+            var repaired = list.repair(previous != null ? previous : next);
+            if (repaired.isOk()) repaired.value().forEach(item -> save(item.value()));
+            moved = list.move(id, previous, next);
+        }
+        if (moved.isOk()) save(moved.value().value()); // The only item that changed
+        else show(moved.error().message()); // For example an item another user deleted
     }
   ` })}
   <section class="text-block">

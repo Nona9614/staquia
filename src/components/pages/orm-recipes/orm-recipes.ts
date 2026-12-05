@@ -7,6 +7,7 @@ import JavaScriptRecipes from "./javascript-recipes.ts";
 import RustRecipes from "./rust-recipes.ts";
 import PythonRecipes from "./python-recipes.ts";
 import CSharpRecipes from "./csharp-recipes.ts";
+import JavaRecipes from "./java-recipes.ts";
 
 /** The table of how each ORM reports a unique violation (one table per language: rows can't be wrapped). */
 const violations = (rows: readonly (readonly [string, string])[]) => `
@@ -40,7 +41,7 @@ export default class OrmRecipes extends Component {
       </li>
       <li><b>Reading:</b> the rows of a list <code>ORDER BY position</code>, loaded with <code>set</code>.</li>
       <li>
-        <b>Writing:</b> one row after a move, and the rows of a ${lang("<code>repair</code>", { rust: "<code>repair</code>", python: "<code>repair</code>", csharp: "<code>Repair</code>" })} in one
+        <b>Writing:</b> one row after a move, and the rows of a ${lang("<code>repair</code>", { rust: "<code>repair</code>", python: "<code>repair</code>", csharp: "<code>Repair</code>", java: "<code>repair</code>" })} in one
         transaction.
       </li>
     </ol>
@@ -64,6 +65,7 @@ export default class OrmRecipes extends Component {
   ${only("rust", `${new RustRecipes()}`)}
   ${only("python", `${new PythonRecipes()}`)}
   ${only("csharp", `${new CSharpRecipes()}`)}
+  ${only("java", `${new JavaRecipes()}`)}
   <section class="text-block">
     <h3>When two writes collide</h3>
     <p>
@@ -89,6 +91,10 @@ export default class OrmRecipes extends Component {
     ${only("csharp", violations([
       ["EF Core", '<code>DbUpdateException</code>, whose <code>InnerException</code> is a <code>PostgresException</code> with <code>SqlState == "23505"</code> (Npgsql) or a <code>SqlException</code> with <code>Number</code> 2601 or 2627 (SQL Server)'],
       ["Dapper", 'the exception of the driver itself, the same codes'],
+    ]))}
+    ${only("java", violations([
+      ["JPA (Hibernate)", '<code>DataIntegrityViolationException</code> on commit with Spring (a <code>ConstraintViolationException</code> inside), or the <code>PersistenceException</code> of the commit without it'],
+      ["JdbcTemplate", '<code>DuplicateKeyException</code>, translated by Spring from the SQL state <code>23505</code>'],
     ]))}
   </section>
   ${new CodeBlock("orm-retry", "javascript", `
@@ -157,9 +163,27 @@ export default class OrmRecipes extends Component {
         }
         return null;
     }
+  `, java: `
+    // The same for every ORM: save, and on a unique violation reload the list and move again once
+    Optional<LexicalError> moveAndSave(long id, Long previous, Long next) {
+        for (var attempt = 0; attempt < 2; attempt++) {
+            var moved = list.move(id, previous, next);
+            if (moved.isErr()) return Optional.of(moved.error()); // A full gap: repair it, see the recipes
+            try {
+                saveMove(moved.value().value());
+                return Optional.empty();
+            } catch (DataIntegrityViolationException exception) {
+                if (attempt > 0) throw exception;
+                // Someone else took that position: load their write
+                var reloaded = list.load(readList(listId));
+                if (reloaded.isErr()) return Optional.of(reloaded.error());
+            }
+        }
+        return Optional.empty();
+    }
   ` })}
   ${new Note(`
-    Keep the ${lang("<code>LexicalList</code>", { rust: "<code>LexicalList</code>", python: "<code>LexicalList</code>", csharp: "<code>LexicalList</code>" })} for the request (or the user session) and the rows in
+    Keep the ${lang("<code>LexicalList</code>", { rust: "<code>LexicalList</code>", python: "<code>LexicalList</code>", csharp: "<code>LexicalList</code>", java: "<code>LexicalList</code>" })} for the request (or the user session) and the rows in
     the database: the list only tells you which rows to write. After a failed transaction, reload the list before trying again, so it
     matches what the database has.`)}
 </article>`;

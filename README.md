@@ -2,7 +2,7 @@
 
 # Staquia documentation site
 
-The intro and guide site of Staquia, for its [JavaScript](https://github.com/Nona9614/staquia-js), [Rust](https://github.com/Nona9614/staquia-rust), [Python](https://github.com/Nona9614/staquia-python) and [C#](https://github.com/Nona9614/staquia-csharp) libraries, published from this repository at <https://nona9614.github.io/staquia/>. The API references live with their libraries: [TypeDoc](https://nona9614.github.io/staquia-js/api/), [docs.rs](https://docs.rs/staquia), [pdoc](https://nona9614.github.io/staquia-python/) and [DocFX](https://nona9614.github.io/staquia-csharp/).
+The intro and guide site of Staquia, for its [JavaScript](https://github.com/Nona9614/staquia-js), [Rust](https://github.com/Nona9614/staquia-rust), [Python](https://github.com/Nona9614/staquia-python), [C#](https://github.com/Nona9614/staquia-csharp) and [Java](https://github.com/Nona9614/staquia-java) libraries, published from this repository at <https://nona9614.github.io/staquia/>. The API references live with their libraries: [TypeDoc](https://nona9614.github.io/staquia-js/api/), [docs.rs](https://docs.rs/staquia), [pdoc](https://nona9614.github.io/staquia-python/), [DocFX](https://nona9614.github.io/staquia-csharp/) and [javadoc](https://nona9614.github.io/staquia-java/).
 
 It is plain TypeScript with no framework. Every page is rendered to HTML **at build time**, and the final site is a single `index.html` with the CSS and JS inlined, plus the font.
 

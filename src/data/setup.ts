@@ -9,11 +9,12 @@ export interface Preset {
   /** The button text. */
   label: string;
   /** The JavaScript method (`Staquia.<js>()`), the Rust one (`Staquia::<rust>()`, `Options::<rust>()`) and the Python one
-   * (`Staquia.<python>()`), and the C# one (`Staquia.<csharp>()`). */
+   * (`Staquia.<python>()`), the C# one (`Staquia.<csharp>()`) and the Java constant (`Preset.<java>`). */
   js: string;
   rust: string;
   python: string;
   csharp: string;
+  java: string;
   /** Its characters: the zero, the first and the last digit, and the base. */
   zero: string;
   first: string;
@@ -27,11 +28,11 @@ export interface Preset {
 
 /** The presets in the order of the buttons: the plain ASCII one first, the familiar on-ramp. */
 export const presets: readonly Readonly<Preset>[] = Object.freeze([
-  { name: "default", label: "Default", js: "default", rust: "default", python: "default", csharp: "Default", zero: "!", first: "°", last: "ұ", base: 1027, description: "The shortest positions in characters, the best general choice for databases." },
-  { name: "ascii", label: "ASCII", js: "ascii", rust: "ascii", python: "ascii", csharp: "Ascii", zero: "!", first: "#", last: "~", base: 90, set: "!#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~", description: "Plain ASCII without ' \\ and `: the most compact per byte, nothing to escape in JSON, SQL or logs." },
-  { name: "urlSafe", label: "URL Safe", js: "urlSafe", rust: "url_safe", python: "url_safe", csharp: "UrlSafe", zero: "-", first: "0", last: "z", base: 64, set: "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz", description: "The URL safe base64 characters in code order: positions go in URLs, file names and HTML ids as they are." },
-  { name: "base36", label: "Base 36", js: "base36", rust: "base36", python: "base36", csharp: "Base36", zero: "0", first: "1", last: "z", base: 36, set: "0123456789abcdefghijklmnopqrstuvwxyz", description: "Digits and lowercase letters only: safe with case insensitive collations (MySQL) and alphanumeric keys." },
-  { name: "alphabet", label: "Alphabet", js: "alphabet", rust: "alphabet", python: "alphabet", csharp: "Alphabet", zero: "!", first: "a", last: "z", base: 27, description: "Readable positions like mmmmm!, the system of every example of this documentation." },
+  { name: "default", label: "Default", js: "default", rust: "default", python: "default", csharp: "Default", java: "DEFAULT", zero: "!", first: "°", last: "ұ", base: 1027, description: "The shortest positions in characters, the best general choice for databases." },
+  { name: "ascii", label: "ASCII", js: "ascii", rust: "ascii", python: "ascii", csharp: "Ascii", java: "ASCII", zero: "!", first: "#", last: "~", base: 90, set: "!#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~", description: "Plain ASCII without ' \\ and `: the most compact per byte, nothing to escape in JSON, SQL or logs." },
+  { name: "urlSafe", label: "URL Safe", js: "urlSafe", rust: "url_safe", python: "url_safe", csharp: "UrlSafe", java: "URL_SAFE", zero: "-", first: "0", last: "z", base: 64, set: "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz", description: "The URL safe base64 characters in code order: positions go in URLs, file names and HTML ids as they are." },
+  { name: "base36", label: "Base 36", js: "base36", rust: "base36", python: "base36", csharp: "Base36", java: "BASE36", zero: "0", first: "1", last: "z", base: 36, set: "0123456789abcdefghijklmnopqrstuvwxyz", description: "Digits and lowercase letters only: safe with case insensitive collations (MySQL) and alphanumeric keys." },
+  { name: "alphabet", label: "Alphabet", js: "alphabet", rust: "alphabet", python: "alphabet", csharp: "Alphabet", java: "ALPHABET", zero: "!", first: "a", last: "z", base: 27, description: "Readable positions like mmmmm!, the system of every example of this documentation." },
 ]);
 
 /** The values of the Setup App form. */

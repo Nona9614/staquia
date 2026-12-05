@@ -62,6 +62,11 @@ export default class NumberSystem extends Component {
     // 20 × 27⁴ + 24 × 27³ + 21 × 27² + 18 × 27¹ + 14 × 27⁰ = 11 117 021
     // Eight digits in base 10, only five in base 27
     var number = "txurn";
+  `, java: `
+    // t = 20, x = 24, u = 21, r = 18 and n = 14, so "txurn" is the number
+    // 20 × 27⁴ + 24 × 27³ + 21 × 27² + 18 × 27¹ + 14 × 27⁰ = 11 117 021
+    // Eight digits in base 10, only five in base 27
+    var number = "txurn";
   ` })}
   <section class="text-block">
     <p>

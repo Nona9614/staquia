@@ -35,7 +35,7 @@ export default class Noise extends Component {
     </p>
     <p>
       <code>l<sub>r</sub></code> is the noise: <code>0</code> (off), <code>1</code> (low) or <code>2</code> (high). The presets
-      have low noise, ${lang("<code>Staquia.create</code>", { rust: "<code>Staquia::create</code>", python: "<code>Staquia.create</code>", csharp: "<code>Staquia.Create</code>" })} has none unless it is
+      have low noise, ${lang("<code>Staquia.create</code>", { rust: "<code>Staquia::create</code>", python: "<code>Staquia.create</code>", csharp: "<code>Staquia.Create</code>", java: "<code>Staquia.create</code>" })} has none unless it is
       asked for (see ${new Link("concurrent-edits")}).
     </p>
   </section>
@@ -84,6 +84,13 @@ export default class Noise extends Component {
     var letters = "abcdefghijklmnopqrstuvwxyz";
     var noise = letters[Random.Shared.Next(letters.Length)];
     Console.WriteLine(n + noise); // like "mmmmnq"
+  `, java: `
+    // N + 1, the same as without noise: "mmmmm" → "mmmmn"
+    var n = "mmmmn";
+    // The noise: a random letter, never the zero ('!')
+    var letters = "abcdefghijklmnopqrstuvwxyz";
+    var noise = letters.charAt(java.util.concurrent.ThreadLocalRandom.current().nextInt(letters.length()));
+    System.out.println(n + noise); // like "mmmmnq"
   ` })}
   <section class="text-block">
     <h3>Between two positions with noise</h3>
@@ -149,6 +156,19 @@ export default class Noise extends Component {
         Console.WriteLine(between); // "mmmmmv" and a random letter, like "mmmmmvn"
     else
         Console.WriteLine(error.Message);
+  `, java: `
+    import nona.staquia.*;
+
+    // The alphabet with low noise (the presets have it by default)
+    var system = Staquia.alphabet();
+    var previous = system.forge("mmmmmq");
+    var next = system.forge("mmmmn!");
+    if (previous.isOk() && next.isOk()) {
+        var between = system.core(previous.value(), next.value());
+        if (between.isOk()) System.out.println(between.value()); // "mmmmmv" and a random letter, like "mmmmmvn"
+    } else {
+        System.out.println("Not positions of the system");
+    }
   ` })}
   <section class="text-block">
     <h3>Why the order never breaks</h3>
@@ -238,6 +258,15 @@ export default class Noise extends Component {
         && system.Forge("mmmmmv" + 'k').TryGetValue(out var mine, out _)
         && system.Forge("mmmmn!").TryGetValue(out var next, out _))
         Console.WriteLine(previous < mine && mine < next); // True
+  `, java: `
+    import nona.staquia.*;
+
+    var system = Staquia.alphabet();
+    // U = "mmmmmv" (see above), and your own random letter
+    var previous = system.forge("mmmmmq").expect("a valid position");
+    var mine = system.forge("mmmmmv" + 'k').expect("a valid position");
+    var next = system.forge("mmmmn!").expect("a valid position");
+    System.out.println(previous.isBefore(mine) && mine.isBefore(next)); // true
   ` })}
   <section class="text-block">
     <h3>Where the random letters come from</h3>
@@ -252,11 +281,11 @@ export default class Noise extends Component {
         statistical tests and costs a few integer operations per letter.
       </li>
       <li>
-        <b>Seeded once,</b> ${lang("per page, worker or process from <code>crypto.getRandomValues</code>, which also works on plain HTTP (or <code>Math.random</code> where there is no crypto API)", { rust: "per thread from the operating system (the keys of the standard library's <code>RandomState</code>)", python: "per thread from the operating system (<code>secrets</code>), and again in every forked worker (gunicorn, Celery, multiprocessing)", csharp: "per thread from the operating system (<code>RandomNumberGenerator</code>)" })},
+        <b>Seeded once,</b> ${lang("per page, worker or process from <code>crypto.getRandomValues</code>, which also works on plain HTTP (or <code>Math.random</code> where there is no crypto API)", { rust: "per thread from the operating system (the keys of the standard library's <code>RandomState</code>)", python: "per thread from the operating system (<code>secrets</code>), and again in every forked worker (gunicorn, Celery, multiprocessing)", csharp: "per thread from the operating system (<code>RandomNumberGenerator</code>)", java: "per thread from the operating system (<code>SecureRandom</code>)" })},
         so every client draws its own letters and you never need to seed it.
       </li>
       <li>
-        <b>The same in every language.</b> With the same seed, JavaScript, Rust, Python and C# draw the same letters and create the
+        <b>The same in every language.</b> With the same seed, JavaScript, Rust, Python, C# and Java draw the same letters and create the
         same positions, which is how the tests of the libraries are compared.
       </li>
     </ul>
@@ -295,6 +324,15 @@ export default class Noise extends Component {
         Console.WriteLine(position); // "mmmmmw" on every run, in every language
 
     Staquia.NoiseSeed(); // A new seed from the operating system
+  `, java: `
+    import nona.staquia.*;
+
+    Staquia.noiseSeed(0); // Seeds the current thread
+    var start = Staquia.alphabet().start();
+    if (start.isOk())
+        System.out.println(start.value()); // "mmmmmw" on every run, in every language
+
+    Staquia.noiseSeed(); // A new seed from the operating system
   ` })}
   <section class="text-block">
     <p>
@@ -306,8 +344,8 @@ export default class Noise extends Component {
     </p>
   </section>
   ${new Note(`
-    Spacing the positions again (<code>rebalance</code>, ${lang("<code>sort</code>, <code>set</code>", { rust: "<code>sort_by</code>, <code>set</code>, <code>set_untrusted</code>", python: "<code>sort</code>, <code>set</code>", csharp: "<code>Sort</code>, <code>Load</code>" })}
-    and <code>repair</code>) never adds noise: ${lang("the list turns it off with <code>deterministic()</code> and back on with <code>noisy()</code>", { csharp: "the list always spaces them like the system <code>Deterministic()</code> returns" })},
+    Spacing the positions again (<code>rebalance</code>, ${lang("<code>sort</code>, <code>set</code>", { rust: "<code>sort_by</code>, <code>set</code>, <code>set_untrusted</code>", python: "<code>sort</code>, <code>set</code>", csharp: "<code>Sort</code>, <code>Load</code>", java: "<code>sort</code>, <code>load</code>" })}
+    and <code>repair</code>) never adds noise: ${lang("the list turns it off with <code>deterministic()</code> and back on with <code>noisy()</code>", { csharp: "the list always spaces them like the system <code>Deterministic()</code> returns", java: "the list always spaces them like the system <code>deterministic()</code> returns" })},
     so two clients repairing the same list get the same positions.`)}
 </article>`;
   }

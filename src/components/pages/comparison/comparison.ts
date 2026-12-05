@@ -71,7 +71,7 @@ export default class Comparison extends Component {
     </ul>
     ${new Note(`
       <b>Coming from another approach?</b> Load your rows sorted by their old key and pass them to
-      ${lang("<code>list.set(rows, { untrusted: true })</code>", { rust: "<code>list.set_untrusted(rows)</code>", python: "<code>items.set(rows, untrusted=True)</code>", csharp: "<code>list.Load(rows, untrusted: true)</code>" })} with an empty
+      ${lang("<code>list.set(rows, { untrusted: true })</code>", { rust: "<code>list.set_untrusted(rows)</code>", python: "<code>items.set(rows, untrusted=True)</code>", csharp: "<code>list.Load(rows, untrusted: true)</code>", java: "<code>list.load(rows, true)</code>" })} with an empty
       position: every row gets a Staquia position in the same order, and you save them once. The ${new Link("database")} chapter shows
       the migration.
     `)}

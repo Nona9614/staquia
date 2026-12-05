@@ -23,8 +23,8 @@ export default class DragAndDrop extends Component {
     <p>
       <a href="https://sortablejs.github.io/Sortable/">SortableJS</a> moves the element in the page and calls <code>onEnd</code>.
       The neighbors of the moved element are its new previous and next items: pass their ids to
-      ${lang("<code>list.move</code>", { rust: "<code>list.move_to</code>", python: "<code>items.move</code>", csharp: "<code>list.Move</code>" })}${lang("", { rust: " in your server", python: " in your server", csharp: " in your server" })}.
-      ${lang("Each item carries its id in a <code>data-id</code> attribute:", { rust: "", python: "", csharp: "" })}
+      ${lang("<code>list.move</code>", { rust: "<code>list.move_to</code>", python: "<code>items.move</code>", csharp: "<code>list.Move</code>", java: "<code>list.move</code>" })}${lang("", { rust: " in your server", python: " in your server", csharp: " in your server", java: " in your server" })}.
+      ${lang("Each item carries its id in a <code>data-id</code> attribute:", { rust: "", python: "", csharp: "", java: "" })}
     </p>
     ${only("javascript", `<p>The whole example runs in StackBlitz: ${example(stackblitz.dragAndDrop, "open the drag and drop example")}.</p>`)}
   </section>
@@ -147,6 +147,25 @@ export default class DragAndDrop extends Component {
     });
 
     public sealed record Drop(int? Previous, int? Next);
+  `, java: `
+    // The page sends { id, previous, next } after a drop (with SortableJS like in the JavaScript sample),
+    // and the server keeps the list and saves the position (a Spring MVC controller)
+    record Drop(Integer previous, Integer next) {}
+
+    @PostMapping("/tasks/{id}/move")
+    ResponseEntity<?> move(@PathVariable int id, @RequestBody Drop drop) {
+        var moved = list.move(id, drop.previous(), drop.next());
+        if (moved.isErr() && moved.error().kind() == LexicalError.Kind.POSITION) {
+            // The gap is full (rare): space the positions around it again, save them, and retry
+            var repaired = list.repair(drop.previous() != null ? drop.previous() : drop.next());
+            if (repaired.isOk()) repaired.value().forEach(item -> save(item.value()));
+            moved = list.move(id, drop.previous(), drop.next());
+        }
+        // One row: UPDATE tasks SET position = ? WHERE id = ?
+        return moved.isOk()
+            ? ResponseEntity.ok(save(moved.value().value()))
+            : ResponseEntity.status(409).body(moved.error().message()); // The page puts the item back
+    }
   ` })}
   <section class="text-block">
     <h3>Other libraries</h3>

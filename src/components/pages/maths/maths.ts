@@ -74,7 +74,8 @@ export default class Maths extends Component {
       <code class="ichor">OverflowError</code>`, { rust: `a <code class="ichor">PositionError::Overflow</code> (or
       <code class="ichor">PositionError::EdgeReached</code> for <span class="n">N</span>)`, python: `a <code class="ichor">SystemOverflowError</code> (with a
       <code>direction</code> for <span class="n">N</span>)`, csharp: `a <code class="ichor">SystemOverflowError</code> (with a
-      <code>Direction</code> for <span class="n">N</span>)` })} so you can handle it.
+      <code>Direction</code> for <span class="n">N</span>)`, java: `a <code class="ichor">SystemOverflowError</code> (with a
+      <code>direction()</code> for <span class="n">N</span>)` })} so you can handle it.
     </p>
   </section>
   <section class="text-block">
@@ -87,7 +88,7 @@ export default class Maths extends Component {
     </p>
     <p>
       When a position's length <b>reaches</b> <code>l<sub>ϰ</sub></code>, the result fails with a
-      ${lang(`<code class="ichor">ThresholdReachedError</code>`, { rust: `<code class="ichor">PositionError::ThresholdReached</code>`, python: `<code class="ichor">ThresholdReachedError</code>`, csharp: `<code class="ichor">ThresholdReachedError</code>` })}. The position is still valid and comes inside the error, but it is time
+      ${lang(`<code class="ichor">ThresholdReachedError</code>`, { rust: `<code class="ichor">PositionError::ThresholdReached</code>`, python: `<code class="ichor">ThresholdReachedError</code>`, csharp: `<code class="ichor">ThresholdReachedError</code>`, java: `<code class="ichor">ThresholdReachedError</code>` })}. The position is still valid and comes inside the error, but it is time
       to space the positions again (see ${new Link("error-handling")}).
     </p>
     <p>By default the <i class="teal">factor kappa</i> is <code>0.15</code>.</p>
@@ -103,7 +104,7 @@ export default class Maths extends Component {
       In a crowded gap <code>U</code> can grow past <code>l<sub>u</sub></code>. The position is still created and keeps the
       order, but only with the random digits that still fit in <code>l<sub>max</sub></code>, so it is more likely to be equal to
       a position created at the same time by someone else. The result fails with a
-      ${lang(`<code class="ichor">CollisionRiskError</code>`, { rust: `<code class="ichor">PositionError::CollisionRisk</code>`, python: `<code class="ichor">CollisionRiskError</code>`, csharp: `<code class="ichor">CollisionRiskError</code>` })}:
+      ${lang(`<code class="ichor">CollisionRiskError</code>`, { rust: `<code class="ichor">PositionError::CollisionRisk</code>`, python: `<code class="ichor">CollisionRiskError</code>`, csharp: `<code class="ichor">CollisionRiskError</code>`, java: `<code class="ichor">CollisionRiskError</code>` })}:
       like the threshold, a <span class="warn">warning</span> with the valid position inside, and the same answer, space the
       positions again (see ${new Link("error-handling")}).
     </p>
