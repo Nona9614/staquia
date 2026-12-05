@@ -193,7 +193,7 @@ export default class Segments extends Component {
     <h3>Segment <span class="z">Z</span></h3>
     <p>This is the segment where the <span class="teal">reinsertion algorithm</span> is used.</p>
     <p>
-      Its length is <b>flexible</b>, up to <code>lz</code> digits (<code>15</code> by default). It grows when there is no room left
+      Its length is <b>flexible</b>, up to <code>lz</code> digits (<code>20</code> by default). It grows when there is no room left
       between two positions, and shrinks when its trailing zeroes can be dropped.
     </p>
     <p>
@@ -300,7 +300,7 @@ export default class Segments extends Component {
     The default <span class="teal">Staquia</span> ${new Link("number-system")} uses:
     <ul>
       <li><code>5</code> digits for the segment <span class="n">N</span></li>
-      <li>Up to <code>15</code> digits for the segment <span class="z">Z</span></li>
+      <li>Up to <code>20</code> digits for the segment <span class="z">Z</span></li>
     </ul>`)}
 </article>`;
   }
