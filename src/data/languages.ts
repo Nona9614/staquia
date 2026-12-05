@@ -27,7 +27,7 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
   },
   rust: {
     // `rust/Cargo.toml`; docs.rs and crates.io answer once the crate is published
-    version: "0.4.0",
+    version: "0.5.0",
     api: "https://docs.rs/staquia",
     package: "https://crates.io/crates/staquia",
     repository: "https://github.com/Nona9614/staquia-rust",
@@ -54,13 +54,13 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
     repository: "https://github.com/Nona9614/staquia-java",
   },
   swift: {
-    // `swift/CHANGELOG.md`; not released yet: no tag, so no Swift Package Index page (the README is the reference)
-    version: "0.1.0",
+    // `swift/CHANGELOG.md`; released as git tags (0.2.0), not on the Swift Package Index (the README is the reference)
+    version: "0.2.0",
     api: "https://github.com/Nona9614/staquia-swift#readme",
     repository: "https://github.com/Nona9614/staquia-swift",
   },
   go: {
-    // `go/CHANGELOG.md`; not released yet: no tag, so pkg.go.dev shows the main branch only
+    // `go/CHANGELOG.md`; released as git tags (v0.1.0), the README is the reference
     version: "0.1.0",
     api: "https://github.com/Nona9614/staquia-go#readme",
     repository: "https://github.com/Nona9614/staquia-go",
