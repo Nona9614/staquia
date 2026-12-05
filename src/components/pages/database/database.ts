@@ -103,8 +103,18 @@ export default class Database extends Component {
   <section class="text-block">
     <p>
       If the collation is not binary, <code>set</code> fails with a ${lang(`<code>"not-ordered"</code>`, { rust: "<code>LexicalError::NotOrdered</code>", python: `<code>"not-ordered"</code>`, csharp: "<code>LexicalErrorKind.NotOrdered</code>", java: "<code>LexicalError.Kind.NOT_ORDERED</code>", swift: "<code>LexicalError.notOrdered</code>", go: "<code>NotOrdered</code>" })} error instead of building a wrong list.
-      Fix the collation: ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>", java: "<code>load(rows, true)</code>", swift: "<code>setUntrusted</code>", go: "<code>SetUntrusted</code>" })} would hide the problem and rewrite positions on every load.
+      Its message names the two positions in the order the database returned them. Fix the collation: ${lang("the <code>untrusted</code> option", { rust: "<code>set_untrusted</code>", python: "<code>untrusted=True</code>", csharp: "<code>untrusted: true</code>", java: "<code>load(rows, true)</code>", swift: "<code>setUntrusted</code>", go: "<code>SetUntrusted</code>" })} would hide the problem and rewrite positions on every load.
     </p>
+    <p>
+      A wrong collation fails late: lists work until the first position with a symbol like <code>!</code>, which may be days later.
+      Check the column once when you set up the table (PostgreSQL, MySQL and SQL Server). It must name a binary collation from the table above; an empty value means the database default, which is rarely binary:
+    </p>
+  </section>
+  ${new CodeBlock("database-collation-check", "sql", `
+    SELECT collation_name FROM information_schema.columns
+    WHERE table_name = 'tasks' AND column_name = 'position';
+  `)}
+  <section class="text-block">
     <h3>Writing</h3>
     <p>Every operation of the list tells you which rows to save. In the usual case it is exactly one:</p>
   </section>

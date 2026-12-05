@@ -26,7 +26,7 @@ export default class ListErrors extends Component {
           <tr><td><code>"position"</code></td><td>A position could not be generated (threshold or overflow), or is empty or invalid.</td></tr>
           <tr><td><code>"invalid-id"</code></td><td>An item with a <code>null</code> or <code>undefined</code> id.</td></tr>
           <tr><td><code>"duplicate-id"</code></td><td>An item with an id that is already in the list.</td></tr>
-          <tr><td><code>"not-ordered"</code></td><td><code>set</code> received items that are not sorted by position.</td></tr>
+          <tr><td><code>"not-ordered"</code></td><td><code>set</code> received items that are not sorted by position. The message names both positions: rows read with <code>ORDER BY position</code> come out of order when the column has no binary collation.</td></tr>
           <tr><td><code>"map-overflow"</code></td><td>The list structure is corrupted.</td></tr>
         </tbody>
       </table>
@@ -44,7 +44,7 @@ export default class ListErrors extends Component {
           <tr><td><code>LexicalError::</code><br /><code>Position(error)</code></td><td>A position could not be generated (threshold, collision risk or overflow), the <code>PositionError</code> is inside.</td></tr>
           <tr><td><code>LexicalError::</code><br /><code>DuplicateId(id)</code></td><td>An item with an id that is already in the list.</td></tr>
           <tr><td><code>LexicalError::</code><br /><code>InvalidPosition { id, reason }</code></td><td><code>set</code> received an item with an empty or invalid position.</td></tr>
-          <tr><td><code>LexicalError::</code><br /><code>NotOrdered { index, previous, id }</code></td><td><code>set</code> received items that are not sorted by position.</td></tr>
+          <tr><td><code>LexicalError::</code><br /><code>NotOrdered { index, previous, previous_position, id, position }</code></td><td><code>set</code> received items that are not sorted by position. The message names both positions: rows read with <code>ORDER BY position</code> come out of order when the column has no binary collation.</td></tr>
         </tbody>
       </table>
     </div>
@@ -64,7 +64,7 @@ export default class ListErrors extends Component {
           <tr><td><code>"position"</code></td><td>A position could not be generated (threshold, collision risk or overflow; the <code>PositionError</code> is its <code>__cause__</code>), is empty or invalid, or <code>move</code> got no neighbor.</td></tr>
           <tr><td><code>"invalid-id"</code></td><td>An item whose id is <code>None</code>.</td></tr>
           <tr><td><code>"duplicate-id"</code></td><td>An item with an id that is already in the list.</td></tr>
-          <tr><td><code>"not-ordered"</code></td><td><code>set</code> received items that are not sorted by position.</td></tr>
+          <tr><td><code>"not-ordered"</code></td><td><code>set</code> received items that are not sorted by position. The message names both positions: rows read with <code>ORDER BY position</code> come out of order when the column has no binary collation.</td></tr>
         </tbody>
       </table>
     </div>
@@ -83,7 +83,7 @@ export default class ListErrors extends Component {
           <tr><td><code>Position</code></td><td>A position could not be generated (threshold, collision risk or overflow; the <code>PositionError</code> is its <code>Cause</code>), or is empty or invalid.</td></tr>
           <tr><td><code>InvalidId</code></td><td>An item whose id is <code>null</code>.</td></tr>
           <tr><td><code>DuplicateId</code></td><td>An item with an id that is already in the list.</td></tr>
-          <tr><td><code>NotOrdered</code></td><td><code>Load</code> received items that are not sorted by position.</td></tr>
+          <tr><td><code>NotOrdered</code></td><td><code>Load</code> received items that are not sorted by position. The message names both positions: rows read with <code>ORDER BY position</code> come out of order when the column has no binary collation.</td></tr>
         </tbody>
       </table>
     </div>
@@ -102,7 +102,7 @@ export default class ListErrors extends Component {
           <tr><td><code>POSITION</code></td><td>A position could not be generated (threshold, collision risk or overflow; the <code>PositionError</code> is its <code>cause()</code>), is empty or invalid, or <code>move</code> got no neighbor.</td></tr>
           <tr><td><code>INVALID_ID</code></td><td>An item whose id is <code>null</code>.</td></tr>
           <tr><td><code>DUPLICATE_ID</code></td><td>An item with an id that is already in the list.</td></tr>
-          <tr><td><code>NOT_ORDERED</code></td><td><code>load</code> received items that are not sorted by position.</td></tr>
+          <tr><td><code>NOT_ORDERED</code></td><td><code>load</code> received items that are not sorted by position. The message names both positions: rows read with <code>ORDER BY position</code> come out of order when the column has no binary collation.</td></tr>
         </tbody>
       </table>
     </div>
@@ -123,7 +123,7 @@ export default class ListErrors extends Component {
           <tr><td><code>.position</code></td><td>A position could not be generated (threshold, collision risk or overflow): it wraps the position error.</td></tr>
           <tr><td><code>.invalidPosition</code></td><td><code>set</code> received an empty or invalid position.</td></tr>
           <tr><td><code>.duplicateID</code></td><td>An item with an id that is already in the list.</td></tr>
-          <tr><td><code>.notOrdered</code></td><td><code>set</code> received items that are not sorted by position.</td></tr>
+          <tr><td><code>.notOrdered(index:previous:</code><br /><code>previousPosition:id:position:)</code></td><td><code>set</code> received items that are not sorted by position. The message names both positions: rows read with <code>ORDER BY position</code> come out of order when the column has no binary collation.</td></tr>
         </tbody>
       </table>
     </div>
@@ -141,7 +141,7 @@ export default class ListErrors extends Component {
           <tr><td><code>LexicalPosition</code></td><td>A position could not be generated (threshold, collision risk or overflow): it wraps the position error.</td></tr>
           <tr><td><code>InvalidPosition</code></td><td><code>Set</code> received an empty or invalid position.</td></tr>
           <tr><td><code>DuplicateID</code></td><td>An item with an id that is already in the list.</td></tr>
-          <tr><td><code>NotOrdered</code></td><td><code>Set</code> received items that are not sorted by position.</td></tr>
+          <tr><td><code>NotOrdered</code></td><td><code>Set</code> (<code>Index</code>, <code>Previous</code>, <code>ID</code>, <code>PreviousPosition</code>, <code>Position</code>) received items that are not sorted by position. The message names both positions: rows read with <code>ORDER BY position</code> come out of order when the column has no binary collation.</td></tr>
         </tbody>
       </table>
     </div>
