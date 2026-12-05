@@ -38,6 +38,8 @@ export function go(code: string): string {
   let depth = 0;
   let previous = "";
   let html = "";
+  /** The bracket depth inside a `struct {` (or an `interface {`), where the first name of a line is a field. */
+  let fields = -1;
 
   for (const match of code.matchAll(token)) {
     const [text, comment, string, number, word, bracket, operator] = match;
@@ -47,12 +49,19 @@ export function go(code: string): string {
     else if (number) html += span("number", text);
     else if (operator) html += escapeHtml(text);
     else if (bracket) {
+      if (text === "{" && (previous === "struct" || previous === "interface")) fields = depth + 1;
       if ("([{".includes(text)) html += span(`bracket-${depth++ % 3}`, text);
-      else html += span(`bracket-${(depth = Math.max(0, depth - 1)) % 3}`, text);
+      else {
+        html += span(`bracket-${(depth = Math.max(0, depth - 1)) % 3}`, text);
+        if (depth < fields) fields = -1;
+      }
     } else if (word) {
       const call = /^\s*(?:\[[^\]\n]*\])?\(/.test(rest);
       let kind: string;
+      const lineStart = /(?:^|\n)[ \t]*$/.test(code.slice(0, match.index));
       if (goControl.has(word)) kind = "control";
+      // A field of a struct (`ID int`), or a method of an interface (`Start() (Position, error)`)
+      else if (depth === fields && lineStart && !goKeywords.has(word)) kind = call ? "function" : "property";
       else if (goKeywords.has(word)) kind = "keyword";
       else if (goTypes.has(word)) kind = "type";
       else if (goInterfaces.has(word) && !call) kind = "interface";

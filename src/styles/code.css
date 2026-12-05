@@ -122,6 +122,8 @@
 .code-block__python,
 .code-block__csharp,
 .code-block__java,
+.code-block__swift,
+.code-block__go,
 .code-block__html,
 .code-block__prisma {
   .control {
