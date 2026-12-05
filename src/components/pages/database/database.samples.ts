@@ -160,7 +160,7 @@ export const databaseRebalance = () =>
     tx.commit()?;
   `, python: `
     repaired = items.repair(previous if previous is not None else next_id)
-    if repaired.ok:
+    if isinstance(repaired, Ok):
         with connection.transaction():
             for item in repaired.value:
                 connection.execute("UPDATE tasks SET position = %s WHERE id = %s", (str(item.position), item.id))

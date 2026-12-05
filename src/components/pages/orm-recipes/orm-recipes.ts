@@ -139,7 +139,7 @@ export default class OrmRecipes extends Component {
     def move_and_save(task_id: int, previous: int | None, next_id: int | None) -> LexicalError | None:
         for attempt in range(2):
             moved = items.move(task_id, after=previous, before=next_id)
-            if not moved.ok:
+            if isinstance(moved, Err):
                 return moved.error  # A full gap: repair it, see the recipes
             try:
                 save_move(moved.value)
@@ -149,7 +149,7 @@ export default class OrmRecipes extends Component {
                     raise
                 # Someone else took that position: load their write
                 reloaded = items.set(read_list(list_id))
-                if not reloaded.ok:
+                if isinstance(reloaded, Err):
                     return reloaded.error
         return None
   `, csharp: `

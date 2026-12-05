@@ -17,7 +17,7 @@ export const exampleAdd = () =>
   `, python: `
     bread = MarketItem(14, "Bread", "🍞")
     added = items.append(bread)
-    if added.ok:
+    if isinstance(added, Ok):
         save(bread)  # bread.position is now set
   `, csharp: `
     var bread = new MarketItem { Id = 14, Text = "Bread", Emoji = "🍞" };
@@ -59,18 +59,13 @@ export const exampleMove = () =>
   `, python: `
     def on_drop(item_id: int, previous: int | None, next_id: int | None) -> None:
         moved = items.move(item_id, after=previous, before=next_id)
-        if moved.ok:
+        if isinstance(moved, Ok):
             save(moved.value.value)  # The only item that changed
   `, csharp: `
     void OnDrop(int id, int? previous, int? next)
     {
-        var moved = (previous, next) switch
-        {
-            ({ } after, { } before) => list.Move(id, after, before),
-            ({ } after, null) => list.MoveAfter(id, after), // To the end
-            (null, { } before) => list.MoveBefore(id, before), // To the start
-            _ => throw new ArgumentException("A drop always has a neighbor."),
-        };
+        // MoveTo picks Move, MoveAfter (no next: to the end) or MoveBefore (no previous: to the start)
+        var moved = list.MoveTo(id, previous, next);
         if (moved.TryGetValue(out var item, out var error))
             Save(item.Value); // The only item that changed
         else
@@ -92,21 +87,9 @@ export const exampleMove = () =>
         }
     }
   `, go: `
-    // move picks Move, MoveAfter or MoveBefore by the neighbors of the drop
-    func move(id int, previous, next *int) (staquia.LexicalItem[int, MarketItem], error) {
-    	switch {
-    	case previous != nil && next != nil:
-    		return list.Move(id, *previous, *next)
-    	case previous != nil:
-    		return list.MoveAfter(id, *previous) // After the last item: to the end
-    	case next != nil:
-    		return list.MoveBefore(id, *next) // Before the first item: to the start
-    	}
-    	return staquia.LexicalItem[int, MarketItem]{}, errors.New("a drop always has a neighbor")
-    }
-
     func onDrop(id int, previous, next *int) error {
-    	moved, err := move(id, previous, next)
+    	// MoveTo picks Move, MoveAfter (no next: to the end) or MoveBefore (no previous: to the start)
+    	moved, err := list.MoveTo(id, previous, next)
     	if err != nil {
     		return err
     	}
@@ -161,11 +144,11 @@ export const exampleRebalance = () =>
             case Err(error) if error.kind == "position":
                 # Keep the order and space the positions around the gap again
                 repaired = items.repair(previous if previous is not None else next_id)
-                if repaired.ok:
+                if isinstance(repaired, Ok):
                     for item in repaired.value:
                         save(item.value)
                 moved = items.move(item_id, after=previous, before=next_id)
-                if moved.ok:
+                if isinstance(moved, Ok):
                     save(moved.value.value)
             case Err(error):
                 show(error)  # For example an item another user deleted
@@ -211,7 +194,7 @@ export const exampleRebalance = () =>
     }
   `, go: `
     func onDrop(id int, previous, next *int) error {
-    	moved, err := move(id, previous, next) // Move, MoveAfter or MoveBefore, as above
+    	moved, err := list.MoveTo(id, previous, next) // Move, MoveAfter or MoveBefore, by the neighbors
     	var full *staquia.PositionError
     	if errors.As(err, &full) {
     		// Keep the order and space the positions around the gap again

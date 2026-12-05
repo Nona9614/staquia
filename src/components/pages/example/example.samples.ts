@@ -137,7 +137,7 @@ export const exampleLoad = () =>
   `, python: `
     # rows: SELECT * FROM market ORDER BY position (any iterable, like a Django QuerySet)
     loaded = items.set(rows)
-    if not loaded.ok:
+    if isinstance(loaded, Err):
         print(loaded.error.kind)
   `, csharp: `
     // rows: SELECT * FROM market ORDER BY position (any IEnumerable, like an EF Core query)
@@ -177,7 +177,7 @@ export const exampleLoadUntrusted = () =>
     }
   `, python: `
     repaired = items.set(rows, untrusted=True)
-    if repaired.ok:
+    if isinstance(repaired, Ok):
         affected, _ = repaired.value
         # Save only the affected items
   `, csharp: `

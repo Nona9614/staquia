@@ -119,11 +119,11 @@ export default class DragAndDrop extends Component {
             case Err(error) if error.kind == "position":
                 # The gap is full (rare): space the positions around it again, save them, and retry
                 repaired = items.repair(previous if previous is not None else next_id)
-                if repaired.ok:
+                if isinstance(repaired, Ok):
                     for item in repaired.value:
                         save(item.value)
                 moved = items.move(item_id, after=previous, before=next_id)
-                if moved.ok:
+                if isinstance(moved, Ok):
                     save(moved.value.value)
             case Err(error):
                 reject_drop(error)  # The page puts the item back, for example when another user deleted it
@@ -132,7 +132,7 @@ export default class DragAndDrop extends Component {
     // and the server keeps the list and saves the position (an ASP.NET Core minimal API)
     app.MapPost("/tasks/{id}/move", (int id, Drop drop) =>
     {
-        var moved = Move(id, drop.Previous, drop.Next); // Move, MoveAfter or MoveBefore, by the neighbors
+        var moved = list.MoveTo(id, drop.Previous, drop.Next); // Move, MoveAfter or MoveBefore, by the neighbors
         if (moved.IsErr && moved.Error.Kind == LexicalErrorKind.Position)
         {
             // The gap is full (rare): space the positions around it again, save them, and retry
@@ -204,7 +204,7 @@ export default class DragAndDrop extends Component {
     		http.Error(w, err.Error(), http.StatusBadRequest)
     		return
     	}
-    	moved, err := move(id, drop) // Move, MoveAfter or MoveBefore, by the neighbors
+    	moved, err := list.MoveTo(id, drop.Previous, drop.Next) // Move, MoveAfter or MoveBefore, by the neighbors
     	var full *staquia.PositionError
     	if errors.As(err, &full) {
     		// The gap is full (rare): space the positions around it again, save them, and retry

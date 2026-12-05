@@ -152,11 +152,14 @@ export default class Database extends Component {
   `)}
   <section class="text-block">
     <h3>Writing</h3>
-    <p>Every operation of the list tells you which rows to save. In the usual case it is exactly one:</p>
+    <p>
+      Every operation of the list tells you which rows to save. In the usual case it is exactly one. A new row has no id until the
+      <code>INSERT</code>, so take its position from the list first and let the database give the id:
+    </p>
   </section>
   ${new CodeBlock("database-write", "sql", `
-    -- Add an item (list.push or list.unshift gave it a position)
-    INSERT INTO tasks (list_id, title, position) VALUES ($1, $2, $3);
+    -- Add an item: its position from list.tail() (end) or list.head() (top), the id from the database
+    INSERT INTO tasks (list_id, title, position) VALUES ($1, $2, $3) RETURNING id;
 
     -- Move an item (list.move changed only its position)
     UPDATE tasks SET position = $1 WHERE id = $2;
@@ -164,8 +167,8 @@ export default class Database extends Component {
     -- Delete an item: nothing else changes
     DELETE FROM tasks WHERE id = $1;
   `, { python: { language: "sql", code: `
-    -- Add an item (items.append or items.appendleft gave it a position)
-    INSERT INTO tasks (list_id, title, position) VALUES (%s, %s, %s);
+    -- Add an item: its position from items.tail() (end) or items.head() (top), the id from the database
+    INSERT INTO tasks (list_id, title, position) VALUES (%s, %s, %s) RETURNING id;
 
     -- Move an item (items.move changed only its position)
     UPDATE tasks SET position = %s WHERE id = %s;
@@ -173,15 +176,15 @@ export default class Database extends Component {
     -- Delete an item: nothing else changes
     DELETE FROM tasks WHERE id = %s;
   ` }, csharp: { language: "sql", code: `
-    -- Add an item (list.AddLast or list.AddFirst gave it a position)
-    INSERT INTO tasks (list_id, title, position) VALUES (@listId, @title, @position);
+    -- Add an item: its position from list.Tail() (end) or list.Head() (top), the id from the database
+    INSERT INTO tasks (list_id, title, position) VALUES (@listId, @title, @position) RETURNING id;
     -- Move an item (list.Move changed only its position)
     UPDATE tasks SET position = @position WHERE id = @id;
     -- Delete an item: nothing else changes
     DELETE FROM tasks WHERE id = @id;
   ` }, java: { language: "sql", code: `
-    -- Add an item (list.addLast or list.addFirst gave it a position)
-    INSERT INTO tasks (list_id, title, position) VALUES (?, ?, ?);
+    -- Add an item: its position from list.tail() (end) or list.head() (top), the id from the database
+    INSERT INTO tasks (list_id, title, position) VALUES (?, ?, ?) RETURNING id;
 
     -- Move an item (list.move changed only its position)
     UPDATE tasks SET position = ? WHERE id = ?;
@@ -189,8 +192,8 @@ export default class Database extends Component {
     -- Delete an item: nothing else changes
     DELETE FROM tasks WHERE id = ?;
   ` }, swift: { language: "sql", code: `
-    -- Add an item (list.append or list.prepend gave it a position)
-    INSERT INTO tasks (list_id, title, position) VALUES (?, ?, ?);
+    -- Add an item: its position from list.tail() (end) or list.head() (top), the id from the database
+    INSERT INTO tasks (list_id, title, position) VALUES (?, ?, ?) RETURNING id;
 
     -- Move an item (list.move changed only its position)
     UPDATE tasks SET position = ? WHERE id = ?;
@@ -198,8 +201,8 @@ export default class Database extends Component {
     -- Delete an item: nothing else changes
     DELETE FROM tasks WHERE id = ?;
   ` }, go: { language: "sql", code: `
-    -- Add an item (list.Append or list.Prepend gave it a position)
-    INSERT INTO tasks (list_id, title, position) VALUES ($1, $2, $3);
+    -- Add an item: its position from list.Tail() (end) or list.Head() (top), the id from the database
+    INSERT INTO tasks (list_id, title, position) VALUES ($1, $2, $3) RETURNING id;
 
     -- Move an item (list.Move changed only its position)
     UPDATE tasks SET position = $1 WHERE id = $2;

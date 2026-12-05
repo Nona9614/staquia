@@ -91,7 +91,7 @@ export const noiseBetween = () =>
     match system.forge("mmmmmq"), system.forge("mmmmn!"):
         case Ok(previous), Ok(following):
             between = system.core(previous, following)
-            if between.ok:
+            if isinstance(between, Ok):
                 print(between.value)  # "mmmmmv" and a random letter, like "mmmmmvn"
         case _:
             print("Not positions of the system")
@@ -230,11 +230,11 @@ export const noiseSeed = () =>
     assert_eq!(start.to_string(), "mmmmmw"); // On every run, in every language
     // On WebAssembly in a browser, seed it once with crypto.getRandomValues
   `, python: `
-    from staquia import Staquia, noise_seed
+    from staquia import Ok, Staquia, noise_seed
 
     noise_seed(0)  # Seeds the current thread
     start = Staquia.alphabet().start()
-    if start.ok:
+    if isinstance(start, Ok):
         print(start.value)  # "mmmmmw" on every run, in every language
 
     noise_seed()  # A new seed from the operating system

@@ -68,10 +68,12 @@ export default class Example extends Component {
       end.`, { rust: `: <code>None</code> as the previous one moves it to the start, and as the next one to the
       end.`, python: ` as <code>after</code> (the item before it) and <code>before</code> (the item after it): leave out
       <code>after</code> to move it to the start, and <code>before</code> to move it to the end.`, csharp: `: <code>Move(id, after, before)</code> between two
-      items, <code>MoveBefore(id, first)</code> to the start and <code>MoveAfter(id, last)</code> to the end.`, java: `: <code>null</code> as the item before it moves it to the start, and as the item after it to the
+      items, <code>MoveBefore(id, first)</code> to the start and <code>MoveAfter(id, last)</code> to the end, or
+      <code>MoveTo(id, after, before)</code> with either one <code>null</code> when they come from a drop.`, java: `: <code>null</code> as the item before it moves it to the start, and as the item after it to the
       end.`, swift: `: <code>nil</code> (or leaving it out) as the item before it moves it to the start, and as the item after it to
       the end.`, go: `: <code>Move(id, previous, next)</code> between two items, <code>MoveBefore(id, first)</code> to the start and
-      <code>MoveAfter(id, last)</code> to the end.` })} Only the moved item gets a new position.
+      <code>MoveAfter(id, last)</code> to the end, or <code>MoveTo(id, previous, next)</code> with either pointer
+      <code>nil</code> when they come from a drop.` })} Only the moved item gets a new position.
     </p>
   </section>
   ${samples.exampleMove()}

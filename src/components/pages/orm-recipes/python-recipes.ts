@@ -41,7 +41,7 @@ export default class PythonRecipes extends Component {
 
     # Reading: the rows of the list in their order
     loaded = items.set(Task.objects.filter(list_id=list_id).order_by("position"))
-    if not loaded.ok:
+    if isinstance(loaded, Err):
         logger.error("The tasks of list %s can't be loaded: %s", list_id, loaded.error)
 
     # A move: save the only row that changed
@@ -52,7 +52,7 @@ export default class PythonRecipes extends Component {
             # A full gap: every affected row in one transaction, one query
             with transaction.atomic():
                 repaired = items.repair(task_id)
-                if repaired.ok:
+                if isinstance(repaired, Ok):
                     Task.objects.bulk_update([item.value for item in repaired.value], ["position"])
         case Err(error):
             logger.warning("The task %s can't be moved: %s", task_id, error)
@@ -95,7 +95,7 @@ export default class PythonRecipes extends Component {
 
         # Reading: the rows of the list in their order
         loaded = items.set(session.scalars(select(Task).where(Task.list_id == list_id).order_by(Task.position)))
-        if not loaded.ok:
+        if isinstance(loaded, Err):
             logger.error("The tasks of list %s can't be loaded: %s", list_id, loaded.error)
 
         # A move: the commit saves the only row that changed

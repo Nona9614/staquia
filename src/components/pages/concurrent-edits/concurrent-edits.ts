@@ -74,12 +74,12 @@ export default class ConcurrentEdits extends Component {
     let start = system.start()?;
     println!("{start}"); // "ʰʰʰʰʰ" and two random digits
   `, python: `
-    from staquia import Noise, Staquia
+    from staquia import Noise, Ok, Staquia
 
     system = Staquia.default(noise=Noise.HIGH)  # or noise="high"
 
     start = system.start()
-    if start.ok:
+    if isinstance(start, Ok):
         print(start.value)  # "ʰʰʰʰʰ" and two random digits
   `, csharp: `
     using Nona.Staquia;

@@ -174,12 +174,12 @@ export default class ErrorHandling extends Component {
     println!("{position}"); // "mmmmo" and a random letter, with Staquia::alphabet()
   `, python: `
     result = system.start()
-    if result.ok:
+    if isinstance(result, Ok):
         result = system.next(result.value)
-    if result.ok:
+    if isinstance(result, Ok):
         result = system.next(result.value)
 
-    if result.ok:
+    if isinstance(result, Ok):
         print(result.value)  # "mmmmo" and a random letter, with Staquia.alphabet()
     else:
         print(result.error)  # The first error: no new positions were created after it

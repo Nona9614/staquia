@@ -113,7 +113,7 @@ export const quickStart = () =>
     # Every operation returns a Result: an Ok with the value, or an Err with what failed
     for product in (Product(1, "Milk"), Product(2, "Meat"), Product(3, "Bread")):
         added = items.append(product)
-        if not added.ok:
+        if isinstance(added, Err):
             print(added.error)  # For example a repeated id
 
     # Move the bread between the milk and the meat

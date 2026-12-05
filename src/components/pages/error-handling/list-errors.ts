@@ -203,11 +203,11 @@ export default class ListErrors extends Component {
         case Err(error) if error.kind == "position":
             # Space the positions around the gap again, then retry
             repaired = items.repair(previous if previous is not None else next_id)
-            if repaired.ok:
+            if isinstance(repaired, Ok):
                 for item in repaired.value:
                     save(item.value)  # Usually 17 rows or fewer
             moved = items.move(item_id, after=previous, before=next_id)
-            if moved.ok:
+            if isinstance(moved, Ok):
                 save(moved.value.value)
         case Err(error):
             print(error)  # For example an id that is not in the list
