@@ -122,6 +122,20 @@ export default class Setup extends Component {
     </ul>
     Only a very small base (a few digits) gains much from longer positions, and a bigger base is the better fix there.
     The JavaScript, Python, C#, Java, Swift and Go libraries have the same limit, so the same columns fit the positions of every language.`)}`)}
+  ${only("rust", `${new Note(`
+    <b>A system or a list in a <code>const</code> or a <code>static</code>.</b> For apps that keep them in a <code>const</code>,
+    a <code>static</code> or a <code>thread_local!</code> and fill them in their own startup, without a <code>OnceLock</code> or a
+    <code>LazyLock</code>:
+    <ul>
+      <li>The presets (<code>Staquia::default()</code>, <code>ascii()</code>, <code>url_safe()</code>, <code>base36()</code>,
+        <code>alphabet()</code>) are <code>const fn</code> with their data written by hand: they never fail and need no <code>Result</code>.</li>
+      <li><code>staquia!(options)</code> or <code>staquia!(zero, first, last, ln, lz, threshold)</code> creates any other system
+        <b>while compiling</b>: a broken rule is a compile error, not a <code>Result</code>.</li>
+      <li><code>LexicalList::new</code> is <code>const fn</code>, and <code>use_system(system)</code> gives an empty list another
+        system in the startup, before <code>set</code> loads the stored rows.</li>
+    </ul>
+    For example: <code>static TASKS: Mutex&lt;LexicalList&lt;Task&gt;&gt; = Mutex::new(LexicalList::new(Staquia::ascii()));</code>
+    The other libraries have no <code>const</code>, so this is Rust only.`)}`)}
   ${only("javascript", `${new Note(`
     <b><code>ln + lz</code> can be at most <code>32</code></b>, the same limit as the Rust, Python, C#, Java, Swift and Go libraries, so the same
     columns fit the positions of every language. <code>Staquia.create</code> returns a <code>CreateError</code> above it, and the
