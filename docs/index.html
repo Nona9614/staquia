@@ -380,7 +380,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
         </thead>
         <tbody>
           <tr><td>JavaScript</td><td><code>0.9.0</code></td><td><a href="https://www.npmjs.com/package/staquia">npmjs.com</a></td><td><a href="https://github.com/Nona9614/staquia-js">Nona9614/staquia-js</a></td></tr>
-          <tr><td>Rust</td><td><code>0.5.0</code></td><td><a href="https://crates.io/crates/staquia">crates.io</a></td><td><a href="https://github.com/Nona9614/staquia-rust">Nona9614/staquia-rust</a></td></tr>
+          <tr><td>Rust</td><td><code>0.6.0</code></td><td><a href="https://crates.io/crates/staquia">crates.io</a></td><td><a href="https://github.com/Nona9614/staquia-rust">Nona9614/staquia-rust</a></td></tr>
           <tr><td>Python</td><td><code>0.1.2</code></td><td><a href="https://pypi.org/project/staquia/">pypi.org</a></td><td><a href="https://github.com/Nona9614/staquia-python">Nona9614/staquia-python</a></td></tr>
           <tr><td>C#</td><td><code>0.3.0</code></td><td><a href="https://www.nuget.org/packages/Staquia">nuget.org</a></td><td><a href="https://github.com/Nona9614/staquia-csharp">Nona9614/staquia-csharp</a></td></tr>
           <tr><td>Java</td><td><code>0.2.0</code></td><td><a href="https://central.sonatype.com/artifact/io.github.nona9614/staquia">central.sonatype.com</a></td><td><a href="https://github.com/Nona9614/staquia-java">Nona9614/staquia-java</a></td></tr>
@@ -416,7 +416,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
 </button>
     </menu>
     <pre id="install-npm--rust" class="code-block__text"><code><span class="comment"># Add the crate to Cargo.toml</span>
-<span class="command">cargo</span> add staquia@0.5.0</code></pre>
+<span class="command">cargo</span> add staquia@0.6.0</code></pre>
   </div>
   <div class="code-block__display code-block__bash" data-lang="python">
     <menu class="code-block__menu">
@@ -9853,6 +9853,23 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
     </ul>
     Only a very small base (a few digits) gains much from longer positions, and a bigger base is the better fix there.
     The JavaScript, Python, C#, Java, Swift and Go libraries have the same limit, so the same columns fit the positions of every language.
+</section></div>
+  <div data-lang="rust">
+<section class="note">
+  <span class="note__start">Note:&nbsp;</span>
+    <b>A system or a list in a <code>const</code> or a <code>static</code>.</b> For apps that keep them in a <code>const</code>,
+    a <code>static</code> or a <code>thread_local!</code> and fill them in their own startup, without a <code>OnceLock</code> or a
+    <code>LazyLock</code>:
+    <ul>
+      <li>The presets (<code>Staquia::default()</code>, <code>ascii()</code>, <code>url_safe()</code>, <code>base36()</code>,
+        <code>alphabet()</code>) are <code>const fn</code> with their data written by hand: they never fail and need no <code>Result</code>.</li>
+      <li><code>staquia!(options)</code> or <code>staquia!(zero, first, last, ln, lz, threshold)</code> creates any other system
+        <b>while compiling</b>: a broken rule is a compile error, not a <code>Result</code>.</li>
+      <li><code>LexicalList::new</code> is <code>const fn</code>, and <code>use_system(system)</code> gives an empty list another
+        system in the startup, before <code>set</code> loads the stored rows.</li>
+    </ul>
+    For example: <code>static TASKS: Mutex&lt;LexicalList&lt;Task&gt;&gt; = Mutex::new(LexicalList::new(Staquia::ascii()));</code>
+    The other libraries have no <code>const</code>, so this is Rust only.
 </section></div>
   <div data-lang="javascript">
 <section class="note">
