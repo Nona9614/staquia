@@ -6,6 +6,7 @@ import { lang, only } from "../../shared/lang.ts";
 import ListErrors from "./list-errors.ts";
 import PositionErrors from "./position-errors.ts";
 import ErrorExpect from "./error-expect.ts";
+import ErrorHelpers from "./error-helpers.ts";
 import ErrorMatching from "./error-matching.ts";
 
 export default class ErrorHandling extends Component {
@@ -218,6 +219,7 @@ export default class ErrorHandling extends Component {
     fmt.Println(third) // "mmmmo" and a random letter, with staquia.Alphabet()
   ` })}
   ${new ErrorExpect()}
+  ${new ErrorHelpers()}
   ${new PositionErrors()}
   ${new ErrorMatching()}
   ${new ListErrors()}
