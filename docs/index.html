@@ -379,7 +379,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
           <tr><th>Language</th><th>Version</th><th>Package</th><th>Source</th></tr>
         </thead>
         <tbody>
-          <tr><td>JavaScript</td><td><code>0.10.0</code></td><td><a href="https://www.npmjs.com/package/staquia">npmjs.com</a></td><td><a href="https://github.com/Nona9614/staquia-js">Nona9614/staquia-js</a></td></tr>
+          <tr><td>JavaScript</td><td><code>0.11.0</code></td><td><a href="https://www.npmjs.com/package/staquia">npmjs.com</a></td><td><a href="https://github.com/Nona9614/staquia-js">Nona9614/staquia-js</a></td></tr>
           <tr><td>Rust</td><td><code>0.6.0</code></td><td><a href="https://crates.io/crates/staquia">crates.io</a></td><td><a href="https://github.com/Nona9614/staquia-rust">Nona9614/staquia-rust</a></td></tr>
           <tr><td>Python</td><td><code>0.2.0</code></td><td><a href="https://pypi.org/project/staquia/">pypi.org</a></td><td><a href="https://github.com/Nona9614/staquia-python">Nona9614/staquia-python</a></td></tr>
           <tr><td>C#</td><td><code>0.4.0</code></td><td><a href="https://www.nuget.org/packages/Staquia">nuget.org</a></td><td><a href="https://github.com/Nona9614/staquia-csharp">Nona9614/staquia-csharp</a></td></tr>
@@ -403,7 +403,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
 </button>
     </menu>
     <pre id="install-npm" class="code-block__text"><code><span class="comment"># Install it with npm (or pnpm, yarn...)</span>
-<span class="command">npm</span> install staquia@0.10.0</code></pre>
+<span class="command">npm</span> install staquia@0.11.0</code></pre>
   </div>
   <div class="code-block__display code-block__bash" data-lang="rust">
     <menu class="code-block__menu">
@@ -510,7 +510,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
 </button>
     </menu>
     <pre id="install-cdn" class="code-block__text"><code><span class="symbol">&lt;</span><span class="tag">script</span> <span class="attribute">type</span>=<span class="string">"module"</span><span class="symbol">&gt;</span>
-  <span class="control">import</span> <span class="type">Staquia</span>, <span class="bracket-0">{</span> <span class="type">LexicalList</span> <span class="bracket-0">}</span> <span class="control">from</span> <span class="string">"https://cdn.jsdelivr.net/npm/staquia@0.10.0/+esm"</span>;
+  <span class="control">import</span> <span class="type">Staquia</span>, <span class="bracket-0">{</span> <span class="type">LexicalList</span> <span class="bracket-0">}</span> <span class="control">from</span> <span class="string">"https://cdn.jsdelivr.net/npm/staquia@0.11.0/+esm"</span>;
 <span class="symbol">&lt;/</span><span class="tag">script</span><span class="symbol">&gt;</span></code></pre>
   </div>
 </section></div>
@@ -4159,6 +4159,14 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
       fallback instead of throwing, <code>isOkAnd</code> and <code>isErrAnd</code> test a condition, <code>inspect</code> and
       <code>inspectErr</code> read the value or the error. Each runs on its own side and passes the other one along, and
       TypeScript keeps both types through the chain.
+    </p>
+    <p>
+      If your app has its own <code>Result</code>, staquia's results work with it without converting them.
+      <code>andThen</code> and <code>orElse</code> accept any result with an <code>ok</code> property, like your own
+      <code>Ok</code> and <code>Err</code>. In the other direction, <code>Result</code> is a shape, the interfaces
+      <code>IOk</code> and <code>IErr</code>, so a staquia result fits your <code>Result</code> type when that type is
+      interfaces too, implemented by your classes. Check results with <code>ok</code>, not <code>instanceof</code>:
+      <code>instanceof Ok</code> only matches the results made by that same class.
     </p></div><div data-lang="rust"><p>
       The results are Rust's own <code>Result</code>, with all its helpers: <code>map</code>, <code>map_err</code>,
       <code>and_then</code>, <code>or_else</code>, <code>unwrap_or</code>, <code>is_ok_and</code>, <code>inspect</code> and the
@@ -4168,7 +4176,8 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
       helpers of Rust's <code>Result</code>: <code>map</code>, <code>map_err</code>, <code>and_then</code>, <code>or_else</code>,
       <code>unwrap_or</code>, <code>unwrap_or_else</code>, <code>is_ok_and</code>, <code>is_err_and</code>, <code>inspect</code>
       and <code>inspect_err</code>. Each runs on its own side and returns the other one as it is, and mypy and pyright keep both
-      types through the chain.
+      types through the chain. The function of <code>and_then</code> and <code>or_else</code> may return any result with an
+      <code>ok</code> flag, like the <code>Ok</code> and <code>Err</code> of your app.
     </p></div><div data-lang="csharp"><p>
       Besides <code>TryGetValue</code> and <code>Match</code>, the result has the helpers of Rust's <code>Result</code>:
       <code>Map</code>, <code>MapErr</code>, <code>AndThen</code>, <code>OrElse</code>, <code>UnwrapOr</code>,
