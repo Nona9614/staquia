@@ -15,6 +15,14 @@ export default class ErrorHelpers extends Component {
       fallback instead of throwing, <code>isOkAnd</code> and <code>isErrAnd</code> test a condition, <code>inspect</code> and
       <code>inspectErr</code> read the value or the error. Each runs on its own side and passes the other one along, and
       TypeScript keeps both types through the chain.
+    </p>
+    <p>
+      If your app has its own <code>Result</code>, staquia's results work with it without converting them.
+      <code>andThen</code> and <code>orElse</code> accept any result with an <code>ok</code> property, like your own
+      <code>Ok</code> and <code>Err</code>. In the other direction, <code>Result</code> is a shape, the interfaces
+      <code>IOk</code> and <code>IErr</code>, so a staquia result fits your <code>Result</code> type when that type is
+      interfaces too, implemented by your classes. Check results with <code>ok</code>, not <code>instanceof</code>:
+      <code>instanceof Ok</code> only matches the results made by that same class.
     </p>`, { rust: `<p>
       The results are Rust's own <code>Result</code>, with all its helpers: <code>map</code>, <code>map_err</code>,
       <code>and_then</code>, <code>or_else</code>, <code>unwrap_or</code>, <code>is_ok_and</code>, <code>inspect</code> and the
@@ -24,7 +32,8 @@ export default class ErrorHelpers extends Component {
       helpers of Rust's <code>Result</code>: <code>map</code>, <code>map_err</code>, <code>and_then</code>, <code>or_else</code>,
       <code>unwrap_or</code>, <code>unwrap_or_else</code>, <code>is_ok_and</code>, <code>is_err_and</code>, <code>inspect</code>
       and <code>inspect_err</code>. Each runs on its own side and returns the other one as it is, and mypy and pyright keep both
-      types through the chain.
+      types through the chain. The function of <code>and_then</code> and <code>or_else</code> may return any result with an
+      <code>ok</code> flag, like the <code>Ok</code> and <code>Err</code> of your app.
     </p>`, csharp: `<p>
       Besides <code>TryGetValue</code> and <code>Match</code>, the result has the helpers of Rust's <code>Result</code>:
       <code>Map</code>, <code>MapErr</code>, <code>AndThen</code>, <code>OrElse</code>, <code>UnwrapOr</code>,
