@@ -6385,7 +6385,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
   <h2>Drag and Drop</h2>
   <section class="text-block">
     <p>
-      A sortable list in a page needs one thing from Staquia after a drop: the item's <b>new neighbors</b>. The library gives the
+      A sortable list needs one thing from Staquia after a drop: the item's <b>new neighbors</b>. The library gives the
       moved item its new position, and that item is the <b>only row to save</b>. Try it, every drop writes one row:
     </p>
   </section>
@@ -6499,13 +6499,42 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
 </li></template>
 </staquia-list>
   <section class="text-block">
-    <h3>With SortableJS</h3>
+    <div data-lang="javascript"><h3>With SortableJS</h3>
     <p>
       <a href="https://sortablejs.github.io/Sortable/">SortableJS</a> moves the element in the page and calls <code>onEnd</code>.
-      The neighbors of the moved element are its new previous and next items: pass their ids to
-      <span data-lang="javascript"><code>list.move</code></span><span data-lang="rust"><code>list.move_to</code></span><span data-lang="python"><code>items.move</code></span><span data-lang="csharp"><code>list.Move</code></span><span data-lang="java"><code>list.move</code></span><span data-lang="swift"><code>list.move</code></span><span data-lang="go"><code>list.Move</code></span><span data-lang="javascript"></span><span data-lang="rust"> in your server</span><span data-lang="python"> in your server</span><span data-lang="csharp"> in your server</span><span data-lang="java"> in your server</span><span data-lang="swift"> in your server</span><span data-lang="go"> in your server</span>.
-      <span data-lang="javascript">Each item carries its id in a <code>data-id</code> attribute:</span><span data-lang="rust"></span><span data-lang="python"></span><span data-lang="csharp"></span><span data-lang="java"></span><span data-lang="swift"></span><span data-lang="go"></span>
-    </p>
+      The neighbors of the moved element are its new previous and next items: pass their ids to <code>list.move</code>.
+      Each item carries its id in a <code>data-id</code> attribute:
+    </p></div><div data-lang="rust"><h3>On the server</h3>
+    <p>
+      Whatever shows the list, a web page or a mobile app, a drop ends with the same three ids: the moved item and its new
+      previous and next items (none at the top or the bottom). The client sends <code>{ id, previous, next }</code>, and the
+      server passes them to <code>list.move_to</code> and saves the one row it returns:
+    </p></div><div data-lang="python"><h3>On the server</h3>
+    <p>
+      Whatever shows the list, a web page or a mobile app, a drop ends with the same three ids: the moved item and its new
+      previous and next items (none at the top or the bottom). The client sends <code>{ id, previous, next }</code>, and the
+      server passes them to <code>items.move</code> and saves the one row it returns:
+    </p></div><div data-lang="csharp"><h3>On the server</h3>
+    <p>
+      Whatever shows the list, a web page or a mobile app, a drop ends with the same three ids: the moved item and its new
+      previous and next items (none at the top or the bottom). The client sends <code>{ id, previous, next }</code>, and the
+      server passes them to <code>list.MoveTo</code> and saves the one row it returns:
+    </p></div><div data-lang="java"><h3>On the server</h3>
+    <p>
+      Whatever shows the list, a web page or a mobile app, a drop ends with the same three ids: the moved item and its new
+      previous and next items (none at the top or the bottom). The client sends <code>{ id, previous, next }</code>, and the
+      server passes them to <code>list.move</code> and saves the one row it returns:
+    </p></div><div data-lang="swift"><h3>On the server</h3>
+    <p>
+      Whatever shows the list, a web page or a mobile app, a drop ends with the same three ids: the moved item and its new
+      previous and next items (none at the top or the bottom). The client sends <code>{ id, previous, next }</code>, and the
+      server passes them to <code>list.move</code> and saves the one row it returns:
+    </p></div><div data-lang="go"><h3>On the server</h3>
+    <p>
+      Whatever shows the list, a web page or a mobile app, a drop ends with the same three ids: the moved item and its new
+      previous and next items (none at the top or the bottom). The client sends <code>{ id, previous, next }</code>, and the
+      server passes them to <code>list.MoveTo</code> and saves the one row it returns:
+    </p></div>
     <div data-lang="javascript"><p>The whole example runs in StackBlitz: <a href="https://stackblitz.com/github/Nona9614/staquia-js/tree/master/examples/drag-and-drop?file=src%2Fmain.ts" target="_blank" rel="noopener">open the drag and drop example</a>.</p></div>
   </section>
   <div data-lang="javascript">
@@ -6596,7 +6625,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
   <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
 </button>
     </menu>
-    <pre id="drag-and-drop-sortable--rust" class="code-block__text"><code><span class="comment">// The page sends { id, previous, next } after a drop (with SortableJS like in the JavaScript sample),</span>
+    <pre id="drag-and-drop-sortable--rust" class="code-block__text"><code><span class="comment">// The client (a web page or an app) sends { id, previous, next } after a drop,</span>
 <span class="comment">// and the server keeps the list and saves the position</span>
 <span class="control">use</span> <span class="type">staquia</span>::<span class="bracket-0">{</span><span class="type">LexicalError</span>, <span class="type">LexicalList</span><span class="bracket-0">}</span>;
 
@@ -6630,7 +6659,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
   <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
 </button>
     </menu>
-    <pre id="drag-and-drop-sortable--python" class="code-block__text"><code><span class="comment"># The page sends { id, previous, next } after a drop (with SortableJS like in the JavaScript sample),</span>
+    <pre id="drag-and-drop-sortable--python" class="code-block__text"><code><span class="comment"># The client (a web page or an app) sends { id, previous, next } after a drop,</span>
 <span class="comment"># and the server keeps the list and saves the position</span>
 <span class="control">from</span> <span class="type">staquia</span> <span class="control">import</span> <span class="type">Err</span>, <span class="type">LexicalList</span>, <span class="type">Ok</span>
 
@@ -6649,7 +6678,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
             <span class="control">if</span> <span class="function">isinstance</span><span class="bracket-0">(</span><span class="variable">moved</span>, <span class="type">Ok</span><span class="bracket-0">)</span>:
                 <span class="function">save</span><span class="bracket-0">(</span><span class="variable">moved</span>.<span class="property">value</span>.<span class="property">value</span><span class="bracket-0">)</span>
         <span class="control">case</span> <span class="type">Err</span><span class="bracket-0">(</span><span class="variable">error</span><span class="bracket-0">)</span>:
-            <span class="function">reject_drop</span><span class="bracket-0">(</span><span class="variable">error</span><span class="bracket-0">)</span>  <span class="comment"># The page puts the item back, for example when another user deleted it</span></code></pre>
+            <span class="function">reject_drop</span><span class="bracket-0">(</span><span class="variable">error</span><span class="bracket-0">)</span>  <span class="comment"># The client puts the item back, for example when another user deleted it</span></code></pre>
   </div>
   <div class="code-block__display code-block__csharp" data-lang="csharp">
     <menu class="code-block__menu">
@@ -6661,7 +6690,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
   <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
 </button>
     </menu>
-    <pre id="drag-and-drop-sortable--csharp" class="code-block__text"><code><span class="comment">// The page sends { id, previous, next } after a drop (with SortableJS like in the JavaScript sample),</span>
+    <pre id="drag-and-drop-sortable--csharp" class="code-block__text"><code><span class="comment">// The client (a web page or an app) sends { id, previous, next } after a drop,</span>
 <span class="comment">// and the server keeps the list and saves the position (an ASP.NET Core minimal API)</span>
 <span class="variable">app</span>.<span class="function">MapPost</span><span class="bracket-0">(</span><span class="string">"/tasks/{id}/move"</span>, <span class="bracket-1">(</span><span class="keyword">int</span> <span class="variable">id</span>, <span class="type">Drop</span> <span class="variable">drop</span><span class="bracket-1">)</span> =&gt;
 <span class="bracket-1">{</span>
@@ -6676,7 +6705,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
     <span class="comment">// One row: UPDATE tasks SET position = @position WHERE id = @id</span>
     <span class="control">return</span> <span class="variable">moved</span>.<span class="function">TryGetValue</span><span class="bracket-2">(</span><span class="keyword">out</span> <span class="keyword">var</span> <span class="variable">item</span>, <span class="keyword">out</span> <span class="keyword">var</span> <span class="variable">error</span><span class="bracket-2">)</span>
         ? <span class="type">Results</span>.<span class="function">Ok</span><span class="bracket-2">(</span><span class="function">Save</span><span class="bracket-0">(</span><span class="variable">item</span>.<span class="property">Value</span><span class="bracket-0">)</span><span class="bracket-2">)</span>
-        : <span class="type">Results</span>.<span class="function">Conflict</span><span class="bracket-2">(</span><span class="variable">error</span>.<span class="property">Message</span><span class="bracket-2">)</span>; <span class="comment">// The page puts the item back, for example when another user deleted it</span>
+        : <span class="type">Results</span>.<span class="function">Conflict</span><span class="bracket-2">(</span><span class="variable">error</span>.<span class="property">Message</span><span class="bracket-2">)</span>; <span class="comment">// The client puts the item back, for example when another user deleted it</span>
 <span class="bracket-1">}</span><span class="bracket-0">)</span>;
 
 <span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">record</span> <span class="function">Drop</span><span class="bracket-0">(</span><span class="keyword">int</span>? <span class="type">Previous</span>, <span class="keyword">int</span>? <span class="type">Next</span><span class="bracket-0">)</span>;</code></pre>
@@ -6691,7 +6720,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
   <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
 </button>
     </menu>
-    <pre id="drag-and-drop-sortable--java" class="code-block__text"><code><span class="comment">// The page sends { id, previous, next } after a drop (with SortableJS like in the JavaScript sample),</span>
+    <pre id="drag-and-drop-sortable--java" class="code-block__text"><code><span class="comment">// The client (a web page or an app) sends { id, previous, next } after a drop,</span>
 <span class="comment">// and the server keeps the list and saves the position (a Spring MVC controller)</span>
 <span class="keyword">record</span> <span class="function">Drop</span><span class="bracket-0">(</span><span class="type">Integer</span> <span class="variable">previous</span>, <span class="type">Integer</span> <span class="variable">next</span><span class="bracket-0">)</span> <span class="bracket-0">{</span><span class="bracket-0">}</span>
 
@@ -6707,7 +6736,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
     <span class="comment">// One row: UPDATE tasks SET position = ? WHERE id = ?</span>
     <span class="control">return</span> <span class="variable">moved</span>.<span class="function">isOk</span><span class="bracket-1">(</span><span class="bracket-1">)</span>
         ? <span class="type">ResponseEntity</span>.<span class="function">ok</span><span class="bracket-1">(</span><span class="function">save</span><span class="bracket-2">(</span><span class="variable">moved</span>.<span class="function">value</span><span class="bracket-0">(</span><span class="bracket-0">)</span>.<span class="function">value</span><span class="bracket-0">(</span><span class="bracket-0">)</span><span class="bracket-2">)</span><span class="bracket-1">)</span>
-        : <span class="type">ResponseEntity</span>.<span class="function">status</span><span class="bracket-1">(</span><span class="number">409</span><span class="bracket-1">)</span>.<span class="function">body</span><span class="bracket-1">(</span><span class="variable">moved</span>.<span class="function">error</span><span class="bracket-2">(</span><span class="bracket-2">)</span>.<span class="function">message</span><span class="bracket-2">(</span><span class="bracket-2">)</span><span class="bracket-1">)</span>; <span class="comment">// The page puts the item back</span>
+        : <span class="type">ResponseEntity</span>.<span class="function">status</span><span class="bracket-1">(</span><span class="number">409</span><span class="bracket-1">)</span>.<span class="function">body</span><span class="bracket-1">(</span><span class="variable">moved</span>.<span class="function">error</span><span class="bracket-2">(</span><span class="bracket-2">)</span>.<span class="function">message</span><span class="bracket-2">(</span><span class="bracket-2">)</span><span class="bracket-1">)</span>; <span class="comment">// The client puts the item back</span>
 <span class="bracket-0">}</span></code></pre>
   </div>
   <div class="code-block__display code-block__swift" data-lang="swift">
@@ -6720,7 +6749,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
   <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
 </button>
     </menu>
-    <pre id="drag-and-drop-sortable--swift" class="code-block__text"><code><span class="comment">// The page sends { id, previous, next } after a drop (with SortableJS like in the JavaScript sample),</span>
+    <pre id="drag-and-drop-sortable--swift" class="code-block__text"><code><span class="comment">// The client (a web page or an app) sends { id, previous, next } after a drop,</span>
 <span class="comment">// and the server keeps the list and saves the position (a Vapor route)</span>
 <span class="keyword">struct</span> <span class="type">Drop</span>: <span class="type">Content</span> <span class="bracket-0">{</span>
     <span class="keyword">let</span> <span class="variable">previous</span>: <span class="type">Int</span>?
@@ -6738,7 +6767,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
         <span class="function">saveAll</span><span class="bracket-2">(</span><span class="control">try</span> <span class="variable">list</span>.<span class="function">repair</span><span class="bracket-0">(</span><span class="variable">drop</span>.<span class="constant">previous</span> ?? <span class="variable">drop</span>.<span class="property">next</span>!<span class="bracket-0">)</span>.<span class="function">map</span><span class="bracket-0">(</span>\.<span class="constant">value</span><span class="bracket-0">)</span><span class="bracket-2">)</span>
         <span class="function">save</span><span class="bracket-2">(</span><span class="control">try</span> <span class="variable">list</span>.<span class="function">move</span><span class="bracket-0">(</span><span class="variable">id</span>, <span class="variable">after</span>: <span class="variable">drop</span>.<span class="constant">previous</span>, <span class="variable">before</span>: <span class="variable">drop</span>.<span class="constant">next</span><span class="bracket-0">)</span>.<span class="constant">value</span><span class="bracket-2">)</span>
     <span class="bracket-1">}</span> <span class="control">catch</span> <span class="bracket-1">{</span>
-        <span class="control">throw</span> <span class="type">Abort</span><span class="bracket-2">(</span>.<span class="constant">conflict</span>, <span class="variable">reason</span>: <span class="variable">error</span>.<span class="constant">description</span><span class="bracket-2">)</span> <span class="comment">// The page puts the item back</span>
+        <span class="control">throw</span> <span class="type">Abort</span><span class="bracket-2">(</span>.<span class="constant">conflict</span>, <span class="variable">reason</span>: <span class="variable">error</span>.<span class="constant">description</span><span class="bracket-2">)</span> <span class="comment">// The client puts the item back</span>
     <span class="bracket-1">}</span>
     <span class="control">return</span> .<span class="constant">ok</span>
 <span class="bracket-0">}</span></code></pre>
@@ -6753,7 +6782,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
   <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
 </button>
     </menu>
-    <pre id="drag-and-drop-sortable--go" class="code-block__text"><code><span class="comment">// The page sends { id, previous, next } after a drop (with SortableJS like in the JavaScript sample),</span>
+    <pre id="drag-and-drop-sortable--go" class="code-block__text"><code><span class="comment">// The client (a web page or an app) sends { id, previous, next } after a drop,</span>
 <span class="comment">// and the server keeps the list and saves the position (a net/http handler)</span>
 <span class="keyword">type</span> <span class="type">Drop</span> <span class="keyword">struct</span> <span class="bracket-0">{</span>
 	<span class="property">Previous</span> *<span class="type">int</span> <span class="string">`json:"previous"`</span>
@@ -6781,7 +6810,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
 		<span class="variable">moved</span>, <span class="variable">err</span> = <span class="variable">list</span>.<span class="function">MoveTo</span><span class="bracket-0">(</span><span class="variable">id</span>, <span class="variable">drop</span>.<span class="property">Previous</span>, <span class="variable">drop</span>.<span class="type">Next</span><span class="bracket-0">)</span>
 	<span class="bracket-2">}</span>
 	<span class="control">if</span> <span class="variable">err</span> != <span class="keyword">nil</span> <span class="bracket-2">{</span>
-		<span class="type">http</span>.<span class="function">Error</span><span class="bracket-0">(</span><span class="variable">w</span>, <span class="variable">err</span>.<span class="function">Error</span><span class="bracket-1">(</span><span class="bracket-1">)</span>, <span class="type">http</span>.<span class="type">StatusConflict</span><span class="bracket-0">)</span> <span class="comment">// The page puts the item back</span>
+		<span class="type">http</span>.<span class="function">Error</span><span class="bracket-0">(</span><span class="variable">w</span>, <span class="variable">err</span>.<span class="function">Error</span><span class="bracket-1">(</span><span class="bracket-1">)</span>, <span class="type">http</span>.<span class="type">StatusConflict</span><span class="bracket-0">)</span> <span class="comment">// The client puts the item back</span>
 		<span class="control">return</span>
 	<span class="bracket-2">}</span>
 	<span class="function">save</span><span class="bracket-2">(</span><span class="variable">moved</span>.<span class="type">Value</span><span class="bracket-2">)</span> <span class="comment">// One row: UPDATE tasks SET position = $1 WHERE id = $2</span>
@@ -6789,8 +6818,273 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
   </div>
 </section>
   <section class="text-block">
-    <h3>Other libraries</h3>
+    <h3>From indexes</h3>
     <p>
+      Most libraries report a drop as two indexes: where the item was, and where it is now. Take the item out of the order and
+      the neighbors are the items around the new index:
+    </p>
+  </section>
+  
+<section class="code-block">
+  <div class="code-block__display code-block__javascript" data-lang="javascript">
+    <menu class="code-block__menu">
+      <span class="title">javascript</span>
+      <div class="filler"></div>
+      
+<button type="button" class="copy-button" data-copy="drag-and-drop-indexes">
+  <span class="copy-button__note">Copy Code</span>
+  <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
+</button>
+    </menu>
+    <pre id="drag-and-drop-indexes" class="code-block__text"><code><span class="comment">// ids: the ids in the order before the drop. from, to: the indexes the library reports</span>
+<span class="comment">// (SortableJS oldIndex and newIndex, Angular CDK previousIndex and currentIndex...)</span>
+<span class="keyword">function</span> <span class="function">neighbors</span><span class="bracket-0">(</span><span class="variable">ids</span>, <span class="control">from</span>, <span class="variable">to</span><span class="bracket-0">)</span> <span class="bracket-0">{</span>
+  <span class="keyword">const</span> <span class="constant">rest</span> = <span class="variable">ids</span>.<span class="function">toSpliced</span><span class="bracket-1">(</span><span class="control">from</span>, <span class="number">1</span><span class="bracket-1">)</span>; <span class="comment">// the order without the moved item</span>
+  <span class="control">return</span> <span class="bracket-1">{</span> <span class="property">previous</span>: <span class="constant">rest</span><span class="bracket-2">[</span><span class="variable">to</span> - <span class="number">1</span><span class="bracket-2">]</span>, <span class="property">next</span>: <span class="constant">rest</span><span class="bracket-2">[</span><span class="variable">to</span><span class="bracket-2">]</span> <span class="bracket-1">}</span>; <span class="comment">// undefined at the top or the bottom</span>
+<span class="bracket-0">}</span>
+
+<span class="keyword">const</span> <span class="bracket-0">{</span> <span class="constant">previous</span>, <span class="constant">next</span> <span class="bracket-0">}</span> = <span class="function">neighbors</span><span class="bracket-0">(</span><span class="variable">ids</span>, <span class="control">from</span>, <span class="variable">to</span><span class="bracket-0">)</span>;
+<span class="keyword">const</span> <span class="constant">moved</span> = <span class="variable">list</span>.<span class="function">move</span><span class="bracket-0">(</span><span class="variable">ids</span><span class="bracket-1">[</span><span class="control">from</span><span class="bracket-1">]</span>, <span class="constant">previous</span>, <span class="constant">next</span><span class="bracket-0">)</span>;</code></pre>
+  </div>
+  <div class="code-block__display code-block__rust" data-lang="rust">
+    <menu class="code-block__menu">
+      <span class="title">rust</span>
+      <div class="filler"></div>
+      
+<button type="button" class="copy-button" data-copy="drag-and-drop-indexes--rust">
+  <span class="copy-button__note">Copy Code</span>
+  <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
+</button>
+    </menu>
+    <pre id="drag-and-drop-indexes--rust" class="code-block__text"><code><span class="comment">// ids: the ids in the order before the drop. from, to: the indexes the toolkit reports</span>
+<span class="keyword">fn</span> <span class="function">neighbors</span>&lt;<span class="type">Id</span>: <span class="type">Clone</span>&gt;<span class="bracket-0">(</span><span class="variable">ids</span>: &amp;<span class="bracket-1">[</span><span class="type">Id</span><span class="bracket-1">]</span>, <span class="variable">from</span>: <span class="type">usize</span>, <span class="variable">to</span>: <span class="type">usize</span><span class="bracket-0">)</span> -&gt; <span class="bracket-0">(</span><span class="type">Option</span>&lt;<span class="type">Id</span>&gt;, <span class="type">Option</span>&lt;<span class="type">Id</span>&gt;<span class="bracket-0">)</span> <span class="bracket-0">{</span>
+    <span class="keyword">let</span> <span class="keyword">mut</span> <span class="variable">rest</span> = <span class="variable">ids</span>.<span class="function">to_vec</span><span class="bracket-1">(</span><span class="bracket-1">)</span>;
+    <span class="variable">rest</span>.<span class="function">remove</span><span class="bracket-1">(</span><span class="variable">from</span><span class="bracket-1">)</span>; <span class="comment">// the order without the moved item</span>
+    <span class="keyword">let</span> <span class="variable">previous</span> = <span class="variable">to</span>.<span class="function">checked_sub</span><span class="bracket-1">(</span><span class="number">1</span><span class="bracket-1">)</span>.<span class="function">and_then</span><span class="bracket-1">(</span>|<span class="variable">i</span>| <span class="variable">rest</span>.<span class="function">get</span><span class="bracket-2">(</span><span class="variable">i</span><span class="bracket-2">)</span>.<span class="function">cloned</span><span class="bracket-2">(</span><span class="bracket-2">)</span><span class="bracket-1">)</span>;
+    <span class="bracket-1">(</span><span class="variable">previous</span>, <span class="variable">rest</span>.<span class="function">get</span><span class="bracket-2">(</span><span class="variable">to</span><span class="bracket-2">)</span>.<span class="function">cloned</span><span class="bracket-2">(</span><span class="bracket-2">)</span><span class="bracket-1">)</span> <span class="comment">// None at the top or the bottom</span>
+<span class="bracket-0">}</span>
+
+<span class="keyword">let</span> <span class="bracket-0">(</span><span class="variable">previous</span>, <span class="variable">next</span><span class="bracket-0">)</span> = <span class="function">neighbors</span><span class="bracket-0">(</span>&amp;<span class="variable">ids</span>, <span class="variable">from</span>, <span class="variable">to</span><span class="bracket-0">)</span>;
+<span class="keyword">let</span> <span class="variable">moved</span> = <span class="variable">list</span>.<span class="function">move_to</span><span class="bracket-0">(</span>&amp;<span class="variable">ids</span><span class="bracket-1">[</span><span class="variable">from</span><span class="bracket-1">]</span>, <span class="variable">previous</span>.<span class="function">as_ref</span><span class="bracket-1">(</span><span class="bracket-1">)</span>, <span class="variable">next</span>.<span class="function">as_ref</span><span class="bracket-1">(</span><span class="bracket-1">)</span><span class="bracket-0">)</span>;</code></pre>
+  </div>
+  <div class="code-block__display code-block__python" data-lang="python">
+    <menu class="code-block__menu">
+      <span class="title">python</span>
+      <div class="filler"></div>
+      
+<button type="button" class="copy-button" data-copy="drag-and-drop-indexes--python">
+  <span class="copy-button__note">Copy Code</span>
+  <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
+</button>
+    </menu>
+    <pre id="drag-and-drop-indexes--python" class="code-block__text"><code><span class="comment"># ids: the ids in the order before the drop. start, end: the indexes the toolkit reports</span>
+<span class="keyword">def</span> <span class="function">neighbors</span><span class="bracket-0">(</span><span class="variable">ids</span>: <span class="type">list</span><span class="bracket-1">[</span><span class="type">int</span><span class="bracket-1">]</span>, <span class="variable">start</span>: <span class="type">int</span>, <span class="variable">end</span>: <span class="type">int</span><span class="bracket-0">)</span> -&gt; <span class="type">tuple</span><span class="bracket-0">[</span><span class="type">int</span> | <span class="keyword">None</span>, <span class="type">int</span> | <span class="keyword">None</span><span class="bracket-0">]</span>:
+    <span class="variable">rest</span> = <span class="variable">ids</span><span class="bracket-0">[</span>:<span class="variable">start</span><span class="bracket-0">]</span> + <span class="variable">ids</span><span class="bracket-0">[</span><span class="variable">start</span> + <span class="number">1</span> :<span class="bracket-0">]</span>  <span class="comment"># the order without the moved item</span>
+    <span class="variable">previous</span> = <span class="variable">rest</span><span class="bracket-0">[</span><span class="variable">end</span> - <span class="number">1</span><span class="bracket-0">]</span> <span class="control">if</span> <span class="variable">end</span> &gt; <span class="number">0</span> <span class="control">else</span> <span class="keyword">None</span>  <span class="comment"># None at the top</span>
+    <span class="variable">next_id</span> = <span class="variable">rest</span><span class="bracket-0">[</span><span class="variable">end</span><span class="bracket-0">]</span> <span class="control">if</span> <span class="variable">end</span> &lt; <span class="function">len</span><span class="bracket-0">(</span><span class="variable">rest</span><span class="bracket-0">)</span> <span class="control">else</span> <span class="keyword">None</span>  <span class="comment"># None at the bottom</span>
+    <span class="control">return</span> <span class="variable">previous</span>, <span class="variable">next_id</span>
+
+
+<span class="variable">previous</span>, <span class="variable">next_id</span> = <span class="function">neighbors</span><span class="bracket-0">(</span><span class="variable">ids</span>, <span class="variable">start</span>, <span class="variable">end</span><span class="bracket-0">)</span>
+<span class="variable">moved</span> = <span class="variable">items</span>.<span class="function">move</span><span class="bracket-0">(</span><span class="variable">ids</span><span class="bracket-1">[</span><span class="variable">start</span><span class="bracket-1">]</span>, <span class="variable">after</span>=<span class="variable">previous</span>, <span class="variable">before</span>=<span class="variable">next_id</span><span class="bracket-0">)</span></code></pre>
+  </div>
+  <div class="code-block__display code-block__csharp" data-lang="csharp">
+    <menu class="code-block__menu">
+      <span class="title">csharp</span>
+      <div class="filler"></div>
+      
+<button type="button" class="copy-button" data-copy="drag-and-drop-indexes--csharp">
+  <span class="copy-button__note">Copy Code</span>
+  <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
+</button>
+    </menu>
+    <pre id="drag-and-drop-indexes--csharp" class="code-block__text"><code><span class="comment">// ids: the ids in the order before the drop. from, to: the indexes the control reports</span>
+<span class="comment">// (ObservableCollection.Move raises CollectionChanged with OldStartingIndex and NewStartingIndex)</span>
+<span class="keyword">static</span> <span class="bracket-0">(</span><span class="keyword">int</span>? <span class="type">Previous</span>, <span class="keyword">int</span>? <span class="type">Next</span><span class="bracket-0">)</span> <span class="function">Neighbors</span><span class="bracket-0">(</span><span class="interface">IReadOnlyList</span>&lt;<span class="keyword">int</span>&gt; <span class="variable">ids</span>, <span class="keyword">int</span> <span class="variable">from</span>, <span class="keyword">int</span> <span class="variable">to</span><span class="bracket-0">)</span>
+<span class="bracket-0">{</span>
+    <span class="keyword">var</span> <span class="variable">rest</span> = <span class="variable">ids</span>.<span class="function">Where</span><span class="bracket-1">(</span><span class="bracket-2">(</span><span class="variable">_</span>, <span class="variable">index</span><span class="bracket-2">)</span> =&gt; <span class="variable">index</span> != <span class="variable">from</span><span class="bracket-1">)</span>.<span class="function">ToList</span><span class="bracket-1">(</span><span class="bracket-1">)</span>; <span class="comment">// the order without the moved item</span>
+    <span class="keyword">int</span>? <span class="variable">previous</span> = <span class="variable">to</span> &gt; <span class="number">0</span> ? <span class="variable">rest</span><span class="bracket-1">[</span><span class="variable">to</span> - <span class="number">1</span><span class="bracket-1">]</span> : <span class="keyword">null</span>; <span class="comment">// null at the top</span>
+    <span class="keyword">int</span>? <span class="variable">next</span> = <span class="variable">to</span> &lt; <span class="variable">rest</span>.<span class="property">Count</span> ? <span class="variable">rest</span><span class="bracket-1">[</span><span class="variable">to</span><span class="bracket-1">]</span> : <span class="keyword">null</span>; <span class="comment">// null at the bottom</span>
+    <span class="control">return</span> <span class="bracket-1">(</span><span class="variable">previous</span>, <span class="variable">next</span><span class="bracket-1">)</span>;
+<span class="bracket-0">}</span>
+
+<span class="keyword">var</span> <span class="bracket-0">(</span><span class="variable">previous</span>, <span class="variable">next</span><span class="bracket-0">)</span> = <span class="function">Neighbors</span><span class="bracket-0">(</span><span class="variable">ids</span>, <span class="variable">from</span>, <span class="variable">to</span><span class="bracket-0">)</span>;
+<span class="keyword">var</span> <span class="variable">moved</span> = <span class="variable">list</span>.<span class="function">MoveTo</span><span class="bracket-0">(</span><span class="variable">ids</span><span class="bracket-1">[</span><span class="variable">from</span><span class="bracket-1">]</span>, <span class="variable">previous</span>, <span class="variable">next</span><span class="bracket-0">)</span>;</code></pre>
+  </div>
+  <div class="code-block__display code-block__java" data-lang="java">
+    <menu class="code-block__menu">
+      <span class="title">java</span>
+      <div class="filler"></div>
+      
+<button type="button" class="copy-button" data-copy="drag-and-drop-indexes--java">
+  <span class="copy-button__note">Copy Code</span>
+  <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
+</button>
+    </menu>
+    <pre id="drag-and-drop-indexes--java" class="code-block__text"><code><span class="comment">// ids: the ids in the order before the drop. from, to: the indexes the toolkit reports</span>
+<span class="keyword">record</span> <span class="function">Neighbors</span><span class="bracket-0">(</span><span class="type">Integer</span> <span class="variable">previous</span>, <span class="type">Integer</span> <span class="variable">next</span><span class="bracket-0">)</span> <span class="bracket-0">{</span><span class="bracket-0">}</span>
+
+<span class="keyword">static</span> <span class="type">Neighbors</span> <span class="function">neighbors</span><span class="bracket-0">(</span><span class="interface">List</span>&lt;<span class="type">Integer</span>&gt; <span class="variable">ids</span>, <span class="keyword">int</span> <span class="variable">from</span>, <span class="keyword">int</span> <span class="variable">to</span><span class="bracket-0">)</span> <span class="bracket-0">{</span>
+    <span class="keyword">var</span> <span class="variable">rest</span> = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;<span class="bracket-1">(</span><span class="variable">ids</span><span class="bracket-1">)</span>;
+    <span class="variable">rest</span>.<span class="function">remove</span><span class="bracket-1">(</span><span class="variable">from</span><span class="bracket-1">)</span>; <span class="comment">// the order without the moved item (remove by index)</span>
+    <span class="type">Integer</span> <span class="variable">previous</span> = <span class="variable">to</span> &gt; <span class="number">0</span> ? <span class="variable">rest</span>.<span class="function">get</span><span class="bracket-1">(</span><span class="variable">to</span> - <span class="number">1</span><span class="bracket-1">)</span> : <span class="keyword">null</span>; <span class="comment">// null at the top</span>
+    <span class="type">Integer</span> <span class="variable">next</span> = <span class="variable">to</span> &lt; <span class="variable">rest</span>.<span class="function">size</span><span class="bracket-1">(</span><span class="bracket-1">)</span> ? <span class="variable">rest</span>.<span class="function">get</span><span class="bracket-1">(</span><span class="variable">to</span><span class="bracket-1">)</span> : <span class="keyword">null</span>; <span class="comment">// null at the bottom</span>
+    <span class="control">return</span> <span class="keyword">new</span> <span class="type">Neighbors</span><span class="bracket-1">(</span><span class="variable">previous</span>, <span class="variable">next</span><span class="bracket-1">)</span>;
+<span class="bracket-0">}</span>
+
+<span class="keyword">var</span> <span class="variable">drop</span> = <span class="function">neighbors</span><span class="bracket-0">(</span><span class="variable">ids</span>, <span class="variable">from</span>, <span class="variable">to</span><span class="bracket-0">)</span>;
+<span class="keyword">var</span> <span class="variable">moved</span> = <span class="variable">list</span>.<span class="function">move</span><span class="bracket-0">(</span><span class="variable">ids</span>.<span class="function">get</span><span class="bracket-1">(</span><span class="variable">from</span><span class="bracket-1">)</span>, <span class="variable">drop</span>.<span class="function">previous</span><span class="bracket-1">(</span><span class="bracket-1">)</span>, <span class="variable">drop</span>.<span class="function">next</span><span class="bracket-1">(</span><span class="bracket-1">)</span><span class="bracket-0">)</span>;</code></pre>
+  </div>
+  <div class="code-block__display code-block__swift" data-lang="swift">
+    <menu class="code-block__menu">
+      <span class="title">swift</span>
+      <div class="filler"></div>
+      
+<button type="button" class="copy-button" data-copy="drag-and-drop-indexes--swift">
+  <span class="copy-button__note">Copy Code</span>
+  <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
+</button>
+    </menu>
+    <pre id="drag-and-drop-indexes--swift" class="code-block__text"><code><span class="comment">// ids: the ids in the order before the drop. from, to: the indexes the toolkit reports</span>
+<span class="comment">// (SwiftUI's onMove counts differently: see below)</span>
+<span class="keyword">func</span> <span class="variable">neighbors</span>&lt;<span class="type">ID</span>&gt;<span class="bracket-0">(</span><span class="variable">_</span> <span class="variable">ids</span>: <span class="bracket-1">[</span><span class="type">ID</span><span class="bracket-1">]</span>, <span class="variable">from</span>: <span class="type">Int</span>, <span class="variable">to</span>: <span class="type">Int</span><span class="bracket-0">)</span> <span class="keyword">-&gt;</span> <span class="bracket-0">(</span><span class="variable">previous</span>: <span class="type">ID</span>?, <span class="variable">next</span>: <span class="type">ID</span>?<span class="bracket-0">)</span> <span class="bracket-0">{</span>
+    <span class="keyword">var</span> <span class="variable">rest</span> = <span class="variable">ids</span>
+    <span class="variable">rest</span>.<span class="function">remove</span><span class="bracket-1">(</span><span class="variable">at</span>: <span class="variable">from</span><span class="bracket-1">)</span> <span class="comment">// the order without the moved item</span>
+    <span class="control">return</span> <span class="bracket-1">(</span><span class="variable">to</span> &gt; <span class="number">0</span> ? <span class="variable">rest</span><span class="bracket-2">[</span><span class="variable">to</span> - <span class="number">1</span><span class="bracket-2">]</span> : <span class="keyword">nil</span>, <span class="variable">to</span> &lt; <span class="variable">rest</span>.<span class="constant">count</span> ? <span class="variable">rest</span><span class="bracket-2">[</span><span class="variable">to</span><span class="bracket-2">]</span> : <span class="keyword">nil</span><span class="bracket-1">)</span> <span class="comment">// nil at the top or the bottom</span>
+<span class="bracket-0">}</span>
+
+<span class="keyword">let</span> <span class="bracket-0">(</span><span class="variable">previous</span>, <span class="variable">next</span><span class="bracket-0">)</span> = <span class="function">neighbors</span><span class="bracket-0">(</span><span class="variable">ids</span>, <span class="variable">from</span>: <span class="variable">from</span>, <span class="variable">to</span>: <span class="variable">to</span><span class="bracket-0">)</span>
+<span class="keyword">let</span> <span class="variable">moved</span> = <span class="control">try</span> <span class="variable">list</span>.<span class="function">move</span><span class="bracket-0">(</span><span class="variable">ids</span><span class="bracket-1">[</span><span class="variable">from</span><span class="bracket-1">]</span>, <span class="variable">after</span>: <span class="variable">previous</span>, <span class="variable">before</span>: <span class="variable">next</span><span class="bracket-0">)</span></code></pre>
+  </div>
+  <div class="code-block__display code-block__go" data-lang="go">
+    <menu class="code-block__menu">
+      <span class="title">go</span>
+      <div class="filler"></div>
+      
+<button type="button" class="copy-button" data-copy="drag-and-drop-indexes--go">
+  <span class="copy-button__note">Copy Code</span>
+  <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
+</button>
+    </menu>
+    <pre id="drag-and-drop-indexes--go" class="code-block__text"><code><span class="comment">// ids: the ids in the order before the drop. from, to: the indexes the toolkit reports</span>
+<span class="keyword">func</span> <span class="function">neighbors</span><span class="bracket-0">(</span><span class="variable">ids</span> <span class="bracket-1">[</span><span class="bracket-1">]</span><span class="type">int</span>, <span class="variable">from</span>, <span class="variable">to</span> <span class="type">int</span><span class="bracket-0">)</span> <span class="bracket-0">(</span><span class="variable">previous</span>, <span class="variable">next</span> *<span class="type">int</span><span class="bracket-0">)</span> <span class="bracket-0">{</span>
+	<span class="variable">rest</span> := <span class="type">slices</span>.<span class="function">Delete</span><span class="bracket-1">(</span><span class="type">slices</span>.<span class="function">Clone</span><span class="bracket-2">(</span><span class="variable">ids</span><span class="bracket-2">)</span>, <span class="variable">from</span>, <span class="variable">from</span>+<span class="number">1</span><span class="bracket-1">)</span> <span class="comment">// the order without the moved item</span>
+	<span class="control">if</span> <span class="variable">to</span> &gt; <span class="number">0</span> <span class="bracket-1">{</span>
+		<span class="variable">previous</span> = &amp;<span class="variable">rest</span><span class="bracket-2">[</span><span class="variable">to</span>-<span class="number">1</span><span class="bracket-2">]</span> <span class="comment">// nil at the top</span>
+	<span class="bracket-1">}</span>
+	<span class="control">if</span> <span class="variable">to</span> &lt; <span class="function">len</span><span class="bracket-1">(</span><span class="variable">rest</span><span class="bracket-1">)</span> <span class="bracket-1">{</span>
+		<span class="variable">next</span> = &amp;<span class="variable">rest</span><span class="bracket-2">[</span><span class="variable">to</span><span class="bracket-2">]</span> <span class="comment">// nil at the bottom</span>
+	<span class="bracket-1">}</span>
+	<span class="control">return</span> <span class="variable">previous</span>, <span class="variable">next</span>
+<span class="bracket-0">}</span>
+
+<span class="variable">previous</span>, <span class="variable">next</span> := <span class="function">neighbors</span><span class="bracket-0">(</span><span class="variable">ids</span>, <span class="variable">from</span>, <span class="variable">to</span><span class="bracket-0">)</span>
+<span class="variable">moved</span>, <span class="variable">err</span> := <span class="variable">list</span>.<span class="function">MoveTo</span><span class="bracket-0">(</span><span class="variable">ids</span><span class="bracket-1">[</span><span class="variable">from</span><span class="bracket-1">]</span>, <span class="variable">previous</span>, <span class="variable">next</span><span class="bracket-0">)</span></code></pre>
+  </div>
+</section>
+  <section class="text-block">
+    <h3>In apps</h3>
+    <div data-lang="javascript"><p>
+      In a desktop or mobile app the list control reorders the rows itself: read the new neighbors when the move ends, like with
+      SortableJS. The apps for iOS (Swift), Android (Java) and .NET (C#) have their own samples in those languages.
+    </p></div><div data-lang="rust"><p>The list lives in the app's interface: when a drop ends, send <code>{ id, previous, next }</code> to the code above, or read the indexes and use the recipe from indexes.</p></div><div data-lang="python"><p>The list lives in the app's interface: when a drop ends, send <code>{ id, previous, next }</code> to the code above, or read the indexes and use the recipe from indexes.</p></div><div data-lang="go"><p>The list lives in the app's interface: when a drop ends, send <code>{ id, previous, next }</code> to the code above, or read the indexes and use the recipe from indexes.</p></div><div data-lang="swift"><p>
+        A SwiftUI <code>List</code> reorders rows with <a href="https://developer.apple.com/documentation/swiftui/dynamicviewcontent/onmove(perform:)"><code>onMove</code></a>.
+        Its destination counts the moved row too, so convert it before using the recipe above (UIKit's
+        <code>tableView(_:moveRowAt:to:)</code> already gives the final index):
+      </p></div><div data-lang="java"><p>
+        On Android, a <code>RecyclerView</code> reorders rows with
+        <a href="https://developer.android.com/reference/androidx/recyclerview/widget/ItemTouchHelper"><code>ItemTouchHelper</code></a>.
+        Save once, when the finger lets go:
+      </p></div><div data-lang="csharp"><p>
+        In .NET MAUI and WPF the list shows an <code>ObservableCollection</code>. When the control (or your drop handler) calls
+        <a href="https://learn.microsoft.com/en-us/dotnet/api/system.collections.objectmodel.observablecollection-1.move"><code>Move</code></a>,
+        <code>CollectionChanged</code> reports <code>OldStartingIndex</code> and <code>NewStartingIndex</code>: the two indexes of the
+        recipe above. A control that removes and adds the item instead gives the same two indexes in two events.
+      </p></div>
+  </section>
+  <div data-lang="swift">
+<section class="code-block">
+  <div class="code-block__display code-block__swift">
+    <menu class="code-block__menu">
+      <span class="title">swift</span>
+      <div class="filler"></div>
+      
+<button type="button" class="copy-button" data-copy="drag-and-drop-swiftui">
+  <span class="copy-button__note">Copy Code</span>
+  <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
+</button>
+    </menu>
+    <pre id="drag-and-drop-swiftui" class="code-block__text"><code><span class="comment">// SwiftUI: `destination` is where the item goes in the order *before* the move,</span>
+<span class="comment">// so moving down counts the item itself: one less in the order without it</span>
+<span class="type">List</span> <span class="bracket-0">{</span>
+    <span class="type">ForEach</span><span class="bracket-1">(</span><span class="variable">tasks</span><span class="bracket-1">)</span> <span class="bracket-1">{</span> <span class="variable">task</span> <span class="control">in</span>
+        <span class="type">Text</span><span class="bracket-2">(</span><span class="variable">task</span>.<span class="constant">title</span><span class="bracket-2">)</span>
+    <span class="bracket-1">}</span>
+    .<span class="constant">onMove</span> <span class="bracket-1">{</span> <span class="variable">source</span>, <span class="variable">destination</span> <span class="control">in</span>
+        <span class="control">guard</span> <span class="keyword">let</span> <span class="variable">from</span> = <span class="variable">source</span>.<span class="constant">first</span> <span class="control">else</span> <span class="bracket-2">{</span> <span class="control">return</span> <span class="bracket-2">}</span>
+        <span class="keyword">let</span> <span class="variable">to</span> = <span class="variable">destination</span> &gt; <span class="variable">from</span> ? <span class="variable">destination</span> - <span class="number">1</span> : <span class="variable">destination</span>
+        <span class="control">if</span> <span class="variable">from</span> == <span class="variable">to</span> <span class="bracket-2">{</span> <span class="control">return</span> <span class="bracket-2">}</span> <span class="comment">// Dropped where it was: nothing to save</span>
+        <span class="keyword">let</span> <span class="bracket-2">(</span><span class="variable">previous</span>, <span class="variable">next</span><span class="bracket-2">)</span> = <span class="function">neighbors</span><span class="bracket-2">(</span><span class="variable">tasks</span>.<span class="function">map</span><span class="bracket-0">(</span>\.<span class="constant">id</span><span class="bracket-0">)</span>, <span class="variable">from</span>: <span class="variable">from</span>, <span class="variable">to</span>: <span class="variable">to</span><span class="bracket-2">)</span>
+        <span class="control">do</span> <span class="bracket-2">{</span>
+            <span class="keyword">let</span> <span class="variable">moved</span> = <span class="control">try</span> <span class="variable">list</span>.<span class="function">move</span><span class="bracket-0">(</span><span class="variable">tasks</span><span class="bracket-1">[</span><span class="variable">from</span><span class="bracket-1">]</span>.<span class="constant">id</span>, <span class="variable">after</span>: <span class="variable">previous</span>, <span class="variable">before</span>: <span class="variable">next</span><span class="bracket-0">)</span>
+            <span class="variable">tasks</span>.<span class="function">move</span><span class="bracket-0">(</span><span class="variable">fromOffsets</span>: <span class="variable">source</span>, <span class="variable">toOffset</span>: <span class="variable">destination</span><span class="bracket-0">)</span>
+            <span class="function">save</span><span class="bracket-0">(</span><span class="variable">moved</span>.<span class="constant">value</span><span class="bracket-0">)</span> <span class="comment">// One row: UPDATE tasks SET position = ? WHERE id = ?</span>
+        <span class="bracket-2">}</span> <span class="control">catch</span> <span class="bracket-2">{</span>
+            <span class="function">print</span><span class="bracket-0">(</span><span class="variable">error</span><span class="bracket-0">)</span> <span class="comment">// Not moved: the list on screen keeps its order</span>
+        <span class="bracket-2">}</span>
+    <span class="bracket-1">}</span>
+<span class="bracket-0">}</span></code></pre>
+  </div>
+</section></div>
+  <div data-lang="java">
+<section class="code-block">
+  <div class="code-block__display code-block__java">
+    <menu class="code-block__menu">
+      <span class="title">java</span>
+      <div class="filler"></div>
+      
+<button type="button" class="copy-button" data-copy="drag-and-drop-android">
+  <span class="copy-button__note">Copy Code</span>
+  <svg class="copy-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>
+</button>
+    </menu>
+    <pre id="drag-and-drop-android" class="code-block__text"><code><span class="comment">// Android: ItemTouchHelper swaps rows while the finger moves, and clearView runs when it lets go.</span>
+<span class="comment">// The rows on screen are then in the new order: read the neighbors of the moved row there.</span>
+<span class="keyword">var</span> <span class="variable">helper</span> = <span class="keyword">new</span> <span class="type">ItemTouchHelper</span><span class="bracket-0">(</span><span class="keyword">new</span> <span class="type">ItemTouchHelper</span>.<span class="function">SimpleCallback</span><span class="bracket-1">(</span><span class="type">ItemTouchHelper</span>.<span class="constant">UP</span> | <span class="type">ItemTouchHelper</span>.<span class="constant">DOWN</span>, <span class="number">0</span><span class="bracket-1">)</span> <span class="bracket-1">{</span>
+    <span class="keyword">private</span> <span class="keyword">boolean</span> <span class="variable">dragged</span>;
+
+    <span class="type">@Override</span>
+    <span class="keyword">public</span> <span class="keyword">boolean</span> <span class="function">onMove</span><span class="bracket-2">(</span><span class="type">RecyclerView</span> <span class="variable">view</span>, <span class="type">RecyclerView</span>.<span class="type">ViewHolder</span> <span class="variable">from</span>, <span class="type">RecyclerView</span>.<span class="type">ViewHolder</span> <span class="variable">to</span><span class="bracket-2">)</span> <span class="bracket-2">{</span>
+        <span class="keyword">int</span> <span class="variable">start</span> = <span class="variable">from</span>.<span class="function">getBindingAdapterPosition</span><span class="bracket-0">(</span><span class="bracket-0">)</span>;
+        <span class="keyword">int</span> <span class="variable">end</span> = <span class="variable">to</span>.<span class="function">getBindingAdapterPosition</span><span class="bracket-0">(</span><span class="bracket-0">)</span>;
+        <span class="type">Collections</span>.<span class="function">swap</span><span class="bracket-0">(</span><span class="variable">rows</span>, <span class="variable">start</span>, <span class="variable">end</span><span class="bracket-0">)</span>;
+        <span class="variable">adapter</span>.<span class="function">notifyItemMoved</span><span class="bracket-0">(</span><span class="variable">start</span>, <span class="variable">end</span><span class="bracket-0">)</span>;
+        <span class="variable">dragged</span> = <span class="keyword">true</span>;
+        <span class="control">return</span> <span class="keyword">true</span>;
+    <span class="bracket-2">}</span>
+
+    <span class="type">@Override</span>
+    <span class="keyword">public</span> <span class="keyword">void</span> <span class="function">onSwiped</span><span class="bracket-2">(</span><span class="type">RecyclerView</span>.<span class="type">ViewHolder</span> <span class="variable">holder</span>, <span class="keyword">int</span> <span class="variable">direction</span><span class="bracket-2">)</span> <span class="bracket-2">{</span><span class="bracket-2">}</span>
+
+    <span class="type">@Override</span>
+    <span class="keyword">public</span> <span class="keyword">void</span> <span class="function">clearView</span><span class="bracket-2">(</span><span class="type">RecyclerView</span> <span class="variable">view</span>, <span class="type">RecyclerView</span>.<span class="type">ViewHolder</span> <span class="variable">holder</span><span class="bracket-2">)</span> <span class="bracket-2">{</span>
+        <span class="keyword">super</span>.<span class="function">clearView</span><span class="bracket-0">(</span><span class="variable">view</span>, <span class="variable">holder</span><span class="bracket-0">)</span>;
+        <span class="control">if</span> <span class="bracket-0">(</span>!<span class="variable">dragged</span><span class="bracket-0">)</span> <span class="control">return</span>; <span class="comment">// Dropped where it was: nothing to save</span>
+        <span class="variable">dragged</span> = <span class="keyword">false</span>;
+        <span class="keyword">int</span> <span class="variable">at</span> = <span class="variable">holder</span>.<span class="function">getBindingAdapterPosition</span><span class="bracket-0">(</span><span class="bracket-0">)</span>;
+        <span class="type">Integer</span> <span class="variable">previous</span> = <span class="variable">at</span> &gt; <span class="number">0</span> ? <span class="variable">rows</span>.<span class="function">get</span><span class="bracket-0">(</span><span class="variable">at</span> - <span class="number">1</span><span class="bracket-0">)</span>.<span class="function">id</span><span class="bracket-0">(</span><span class="bracket-0">)</span> : <span class="keyword">null</span>; <span class="comment">// null at the top</span>
+        <span class="type">Integer</span> <span class="variable">next</span> = <span class="variable">at</span> &lt; <span class="variable">rows</span>.<span class="function">size</span><span class="bracket-0">(</span><span class="bracket-0">)</span> - <span class="number">1</span> ? <span class="variable">rows</span>.<span class="function">get</span><span class="bracket-0">(</span><span class="variable">at</span> + <span class="number">1</span><span class="bracket-0">)</span>.<span class="function">id</span><span class="bracket-0">(</span><span class="bracket-0">)</span> : <span class="keyword">null</span>; <span class="comment">// null at the bottom</span>
+        <span class="keyword">var</span> <span class="variable">moved</span> = <span class="variable">list</span>.<span class="function">move</span><span class="bracket-0">(</span><span class="variable">rows</span>.<span class="function">get</span><span class="bracket-1">(</span><span class="variable">at</span><span class="bracket-1">)</span>.<span class="function">id</span><span class="bracket-1">(</span><span class="bracket-1">)</span>, <span class="variable">previous</span>, <span class="variable">next</span><span class="bracket-0">)</span>;
+        <span class="control">if</span> <span class="bracket-0">(</span><span class="variable">moved</span>.<span class="function">isOk</span><span class="bracket-1">(</span><span class="bracket-1">)</span><span class="bracket-0">)</span> <span class="function">save</span><span class="bracket-0">(</span><span class="variable">moved</span>.<span class="function">value</span><span class="bracket-1">(</span><span class="bracket-1">)</span>.<span class="function">value</span><span class="bracket-1">(</span><span class="bracket-1">)</span><span class="bracket-0">)</span>; <span class="comment">// One row: UPDATE tasks SET position = ? WHERE id = ?</span>
+        <span class="control">else</span> <span class="function">reload</span><span class="bracket-0">(</span><span class="bracket-0">)</span>; <span class="comment">// Not saved: show the order of the list again</span>
+    <span class="bracket-2">}</span>
+<span class="bracket-1">}</span><span class="bracket-0">)</span>;
+<span class="variable">helper</span>.<span class="function">attachToRecyclerView</span><span class="bracket-0">(</span><span class="variable">recyclerView</span><span class="bracket-0">)</span>;</code></pre>
+  </div>
+</section></div>
+  <section class="text-block">
+    <h3>Other libraries</h3>
+    <div data-lang="javascript"><p>
       Any drag and drop library works the same way: find the moved item and its new neighbors, then move it in the list.
     </p>
     <ul>
@@ -6799,16 +7093,107 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
         array and read the items before and after the moved one in the new array.
       </li>
       <li>
+        <b><a href="https://material.angular.dev/cdk/drag-drop/overview">Angular CDK</a>:</b> <code>cdkDropListDropped</code> gives
+        <code>previousIndex</code> and <code>currentIndex</code>, the recipe from indexes.
+      </li>
+      <li>
+        <b><a href="https://github.com/Alfred-Skyblue/vue-draggable-plus">vue-draggable-plus</a> (Vue):</b> built on SortableJS, its
+        <code>onEnd</code> gives <code>oldIndex</code> and <code>newIndex</code>.
+      </li>
+      <li>
+        <b><a href="https://github.com/isaacHagoel/svelte-dnd-action">svelte-dnd-action</a> (Svelte):</b> <code>finalize</code> gives
+        the new array: find the moved item there and read the items around it.
+      </li>
+      <li>
+        <b><a href="https://github.com/atlassian/pragmatic-drag-and-drop">Pragmatic drag and drop</a>:</b> <code>onDrop</code> gives
+        the item dropped onto and its closest edge, like the HTML API below.
+      </li>
+      <li>
         <b>The HTML drag and drop API:</b> on <code>drop</code>, the item you drop onto and the side you drop it on (before or after)
         give the neighbors.
       </li>
-      <li><b>Keyboard sorting</b> (move up or down): the new neighbors are the item two places up, or the next two down.</li>
-    </ul>
+      <li>
+        <b>Keyboard sorting</b> (move up or down): moving up puts the item between the item two places up and the item one place
+        up; moving down, between the item one place down and the item two places down.
+      </li>
+    </ul></div><div data-lang="rust"><p>
+      A desktop toolkit (egui, Iced or Slint) or a web front end reports a drop like the list controls above: two indexes (use the
+      recipe from indexes), or the item dropped onto and the side, which give the neighbors. The JavaScript view of this page
+      lists the web libraries.
+    </p>
+    <ul>
+      <li>
+        <b>Keyboard sorting</b> (move up or down): moving up puts the item between the item two places up and the item one place
+        up; moving down, between the item one place down and the item two places down.
+      </li>
+    </ul></div><div data-lang="python"><p>
+      A desktop toolkit (Qt for Python or Tkinter) or a web front end reports a drop like the list controls above: two indexes (use the
+      recipe from indexes), or the item dropped onto and the side, which give the neighbors. The JavaScript view of this page
+      lists the web libraries.
+    </p>
+    <ul>
+      <li>
+        <b>Keyboard sorting</b> (move up or down): moving up puts the item between the item two places up and the item one place
+        up; moving down, between the item one place down and the item two places down.
+      </li>
+    </ul></div><div data-lang="csharp"><p>
+      A desktop toolkit (WinUI or Avalonia) or a web front end reports a drop like the list controls above: two indexes (use the
+      recipe from indexes), or the item dropped onto and the side, which give the neighbors. The JavaScript view of this page
+      lists the web libraries.
+    </p>
+    <ul>
+      <li>
+        <b>Keyboard sorting</b> (move up or down): moving up puts the item between the item two places up and the item one place
+        up; moving down, between the item one place down and the item two places down.
+      </li>
+    </ul></div><div data-lang="java"><p>
+      A desktop toolkit (Swing, JavaFX or Jetpack Compose) or a web front end reports a drop like the list controls above: two indexes (use the
+      recipe from indexes), or the item dropped onto and the side, which give the neighbors. The JavaScript view of this page
+      lists the web libraries.
+    </p>
+    <ul>
+      <li>
+        <b>Keyboard sorting</b> (move up or down): moving up puts the item between the item two places up and the item one place
+        up; moving down, between the item one place down and the item two places down.
+      </li>
+    </ul></div><div data-lang="swift"><p>
+      A desktop toolkit (AppKit) or a web front end reports a drop like the list controls above: two indexes (use the
+      recipe from indexes), or the item dropped onto and the side, which give the neighbors. The JavaScript view of this page
+      lists the web libraries.
+    </p>
+    <ul>
+      <li>
+        <b>Keyboard sorting</b> (move up or down): moving up puts the item between the item two places up and the item one place
+        up; moving down, between the item one place down and the item two places down.
+      </li>
+    </ul></div><div data-lang="go"><p>
+      A desktop toolkit (Fyne or Gio) or a web front end reports a drop like the list controls above: two indexes (use the
+      recipe from indexes), or the item dropped onto and the side, which give the neighbors. The JavaScript view of this page
+      lists the web libraries.
+    </p>
+    <ul>
+      <li>
+        <b>Keyboard sorting</b> (move up or down): moving up puts the item between the item two places up and the item one place
+        up; moving down, between the item one place down and the item two places down.
+      </li>
+    </ul></div>
+  </section>
+  <section class="text-block">
+    <h3>Several lists</h3>
+    <p>
+      In a board with columns, keep one list per column. When a card goes to another column, take it out of the old list
+      (<span data-lang="javascript"><code>delete</code></span><span data-lang="rust"><code>delete</code></span><span data-lang="python"><code>remove</code></span><span data-lang="csharp"><code>Remove</code></span><span data-lang="java"><code>remove</code></span><span data-lang="swift"><code>remove(id:)</code></span><span data-lang="go"><code>Remove</code></span>), add it to the
+      new one (<span data-lang="javascript"><code>push</code></span><span data-lang="rust"><code>push</code></span><span data-lang="python"><code>append</code></span><span data-lang="csharp"><code>AddLast</code></span><span data-lang="java"><code>addLast</code></span><span data-lang="swift"><code>append</code></span><span data-lang="go"><code>Append</code></span>) and move it between its new neighbors. Its row
+      still changes once: <b>the column and the position in one update</b>. In an empty column, adding it already gives its
+      position.
+    </p>
+  </section>
+  <section class="text-block">
     
 <section class="note">
   <span class="note__start">Note:&nbsp;</span>
-      <b>Show the move right away.</b> The new position is known before anything is saved, so the page can show the new order at
-      once and save the one row in the background. If saving fails, load the rows again: <code>set</code> rebuilds the list from
+      <b>Show the move right away.</b> The new position is known before anything is saved, so <span data-lang="javascript">the page</span><span data-lang="rust">the client</span><span data-lang="python">the client</span><span data-lang="csharp">the app</span><span data-lang="java">the app</span><span data-lang="swift">the app</span><span data-lang="go">the client</span> can show the new order at
+      once and save the one row in the background. If saving fails, load the rows again: <span data-lang="javascript rust python swift"><code>set</code></span><span data-lang="csharp"><code>Load</code></span><span data-lang="java"><code>load</code></span><span data-lang="go"><code>Set</code></span> rebuilds the list from
       the database order.
     
 </section>
