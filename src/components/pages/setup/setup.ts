@@ -37,7 +37,7 @@ export default class Setup extends Component {
       queries or an ORM (${new Link("orm-recipes")} has the setup for each one), never by building the SQL string yourself, the cause
       of <a href="https://owasp.org/www-community/attacks/SQL_Injection">SQL injection</a>. For full control, keep the
       whole <span class="azure">Staquia</span> logic in the backend and let the page send only the neighbors of a drop, like in
-      ${new Link("drag-and-drop")}. <b>One check costs a line of code. Skipping it can cost you
+      ${new Link("drag-and-drop")}. <b>One check costs a line of code. Skip it, and you are betting
       <span class="ichor">your data</span>, <span class="ichor">your users</span> and <span class="gold">your money</span>.</b>
     </p>
   </section>
