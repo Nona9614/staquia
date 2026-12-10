@@ -161,5 +161,11 @@
     i {
       font-size: 1.3rem;
     }
+
+    /* A 64px card: the longest name ("Watermelon", 60px) needs a smaller inset and a touch tighter letters to fit */
+    .sortable__item__header {
+      padding: 2px 3px;
+      letter-spacing: -0.02em;
+    }
   }
 }
