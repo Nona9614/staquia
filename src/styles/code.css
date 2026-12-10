@@ -64,24 +64,41 @@
   }
 }
 
+/* A white chip on the teal bar, with the page's tint (the same seed and amount as the background), so it reads as a button */
 .copy-button {
   cursor: pointer;
   margin-right: 0.5rem;
-  border: 1px solid var(--color-code-menu-border-strong);
+  border: 1px solid transparent;
   border-radius: var(--radius-control);
-  color: var(--color-code-menu-text-strong);
-  background-color: transparent;
+  color: var(--color-code-copy-text);
+  background-color: var(--color-code-copy);
   font-family: inherit;
   font-size: 0.8rem;
+  font-weight: 600;
   padding: 2px 8px;
 
-  i {
-    font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+
+  /* The copy icon, the size of the text */
+  .copy-button__icon {
+    width: 1.1em;
+    height: 1.1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
   }
 
   &:hover,
   &:focus-visible {
-    background-color: var(--color-code-menu-hover);
+    background-color: var(--color-code-copy-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-code-menu-text-strong);
+    outline-offset: 1px;
   }
 }
 
@@ -95,8 +112,10 @@
   --color-code-menu-edge: var(--palette-logo-row);
   --color-code-menu-text: #e6f3f4;
   --color-code-menu-text-strong: #ffffff;
-  --color-code-menu-border-strong: rgb(255 255 255 / 55%);
-  --color-code-menu-hover: rgb(255 255 255 / 15%);
+  /* The copy button: white with the page's tint, dark text in the logo's hue (8:1 and more) */
+  --color-code-copy: color-mix(in oklab, #ffffff, hsl(from var(--seed-tint) h s 88%) var(--tint-amount));
+  --color-code-copy-hover: var(--palette-logo-row);
+  --color-code-copy-text: hsl(from var(--seed-logo) h s 18%);
   --color-code-text: #d4d4d4;
   --color-code-comment: #6a9955;
   --color-code-string: #ce9178;
