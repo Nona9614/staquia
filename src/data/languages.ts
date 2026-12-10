@@ -60,9 +60,9 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
     repository: "https://github.com/Nona9614/staquia-swift",
   },
   go: {
-    // `go/CHANGELOG.md`; released as git tags (v0.1.0), the README is the reference
+    // `go/CHANGELOG.md`; released as git tags (v0.1.0), pkg.go.dev reads the godoc from them
     version: "0.1.0",
-    api: "https://github.com/Nona9614/staquia-go#readme",
+    api: "https://pkg.go.dev/github.com/Nona9614/staquia-go",
     package: "https://pkg.go.dev/github.com/Nona9614/staquia-go",
     repository: "https://github.com/Nona9614/staquia-go",
   },
