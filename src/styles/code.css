@@ -92,7 +92,7 @@
 .code-block {
   --color-code-background: #1e1e1e;
   --color-code-menu: var(--palette-teal-logo);
-  --color-code-menu-edge: #aed3d4;
+  --color-code-menu-edge: var(--palette-logo-row);
   --color-code-menu-text: #e6f3f4;
   --color-code-menu-text-strong: #ffffff;
   --color-code-menu-border-strong: rgb(255 255 255 / 55%);

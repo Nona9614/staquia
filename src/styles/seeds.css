@@ -1,0 +1,23 @@
+/* The seeds of the brand colors (see palette.css).
+ *
+ * The defaults of the site. A build replaces this whole file with the theme saved by the theme lab in the dev
+ * server (.lab/settings.db, see the `lab` plugin in vite.config.ts), when there is one. */
+:root {
+  /* Seeds --------------------------------------------------------------------
+   * Every brand color below is computed from one of these four colors: its hue and saturation follow the seed,
+   * its lightness stays fixed (so the contrast of the text on it does not change). Change a seed and its whole
+   * family follows. The theme lab (dev server only, src/lab/) changes them live.
+   *   brand     Staquia: its name in the demos, the notes, the API button (azure)
+   *   action    What you click: links, the navigator, the buttons (teal)
+   *   logo      The logo's frame: the code blocks' bar and border
+   *   contrast  The complement of the brand: inline code (orange)
+   *   tint      Mixed into the page background by --tint-amount (5% of the brand by default)
+   */
+  --seed-brand: hsl(197 45% 38%);
+  --seed-action: hsl(170 80% 30%);
+  --seed-logo: hsl(182 89.4% 33.3%);
+  --seed-contrast: hsl(20 80.3% 35.9%);
+  /* The page background leans toward one seed: --seed-tint mixed in by --tint-amount (0%: the neutral grey) */
+  --seed-tint: var(--seed-brand);
+  --tint-amount: 5%;
+}

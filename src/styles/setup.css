@@ -3,7 +3,8 @@
 /* Page: setup ------------------------------------------------------------- */
 
 .setup-calculator {
-  font-size: var(--font-size-title);
+  /* The text of the page: only the characters of the alphabet are large (they become the system's digits) */
+  font-size: var(--font-size-text);
   display: grid;
   gap: 1rem;
   grid-template-areas:
@@ -29,7 +30,6 @@
   gap: var(--font-size-title);
 
   label {
-    font-size: inherit;
     color: var(--color-input-label);
     display: grid;
     gap: 0.5rem;
@@ -42,7 +42,8 @@
 
     input {
       font-family: inherit;
-      font-size: inherit;
+      /* The large part of the app: the three characters of the alphabet */
+      font-size: var(--font-size-title);
       height: var(--size-input-box);
       width: var(--size-input-box);
       color: var(--color-input-text);

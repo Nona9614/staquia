@@ -3,11 +3,12 @@
 /* Palette ----------------------------------------------------------------- */
 /* The colors used above, from the shared palette of the deployed site.      */
 :root {
-  --palette-azure: hsl(197, 45%, 38%);
-  --palette-azure-dark: hsl(197, 45%, 30%);
-  --palette-azure-darker: hsla(197, 45%, 25%);
-  --palette-azure-light: #78b8d1;
-  --palette-azure-lighter: #acd4e3;
+  /* The brand colors below are computed from the seeds of seeds.css */
+  --palette-azure: hsl(from var(--seed-brand) h s 38%);
+  --palette-azure-dark: hsl(from var(--seed-brand) h s 30%);
+  --palette-azure-darker: hsl(from var(--seed-brand) h s 25%);
+  --palette-azure-light: hsl(from var(--seed-brand) h calc(s * 1.093) 64.5%);
+  --palette-azure-lighter: hsl(from var(--seed-brand) calc(h - 0.5) calc(s * 1.1) 78.2%);
   --palette-charcoal: #303030;
   --palette-charcoal-dark: #252525;
   --palette-charcoal-darker: #050505;
@@ -29,13 +30,18 @@
   --palette-orange-light: oklch(77.721% .13157 56.054);
   --palette-violet: oklch(48% 0.16 300);
   --palette-violet-light: oklch(74% 0.12 300);
-  --palette-teal: hsl(170, 80%, 30%);
-  --palette-teal-dark: hsl(170, 80%, 20%);
-  --palette-teal-darker: hsl(170, 80%, 15%);
-  --palette-teal-light: hsl(170, 65%, 70%);
+  --palette-teal: hsl(from var(--seed-action) h s 30%);
+  --palette-teal-dark: hsl(from var(--seed-action) h s 20%);
+  --palette-teal-darker: hsl(from var(--seed-action) h s 15%);
+  --palette-teal-light: hsl(from var(--seed-action) h calc(s - 15) 70%);
   /* Fills with light text: readable (≥ 4.5:1) and distinct from the boxes in both themes */
-  --palette-teal-deep: hsl(170, 80%, 25%);
-  /* The logo's frame teal (#099CA1, public/brand/staquia.svg) darkened for white text (5.5:1): the code blocks' bar and border */
-  --palette-teal-logo: #077579;
+  --palette-teal-deep: hsl(from var(--seed-action) h s 25%);
+  /* The logo's frame (#099CA1, public/brand/staquia.svg) darkened for white text (5.5:1): the code blocks' bar and border */
+  --palette-teal-logo: hsl(from var(--seed-logo) h s 25.1%);
+  /* The logo's highlighted row (#AED3D4): the dashed edge under the code blocks' bar */
+  --palette-logo-row: hsl(from var(--seed-logo) calc(h - 0.4) calc(s * 0.342) 75.7%);
+  /* The contrast family: the complement of the brand, for inline code */
+  --palette-contrast: hsl(from var(--seed-contrast) h s 35.9%);
+  --palette-contrast-light: hsl(from var(--seed-contrast) calc(h - 3.6) calc(s * 0.558) 68%);
   --palette-olive-deep: hsl(75, 27%, 35%);
 }
