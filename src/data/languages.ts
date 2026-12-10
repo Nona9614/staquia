@@ -54,8 +54,8 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
     repository: "https://github.com/Nona9614/staquia-java",
   },
   swift: {
-    // `swift/CHANGELOG.md`; released as git tags (0.2.0), not on the Swift Package Index (the README is the reference)
-    version: "0.2.0",
+    // `swift/CHANGELOG.md`; released as git tags (0.2.1), the README is the reference until the Swift Package Index lists it
+    version: "0.2.1",
     api: "https://github.com/Nona9614/staquia-swift#readme",
     repository: "https://github.com/Nona9614/staquia-swift",
   },
