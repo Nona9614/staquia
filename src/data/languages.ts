@@ -7,7 +7,7 @@ export interface LanguageLinks {
   version: string;
   /** The API reference. */
   api: string;
-  /** The package page in the registry of the language; none when it is released only as git tags (Swift). */
+  /** The package page in the registry of the language (for Swift, the Swift Package Index). */
   package?: string;
   /** The source code, when it has its own repository (otherwise the JavaScript one is shown). */
   repository?: string;
@@ -54,9 +54,11 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
     repository: "https://github.com/Nona9614/staquia-java",
   },
   swift: {
-    // `swift/CHANGELOG.md`; released as git tags (0.2.1), the README is the reference until the Swift Package Index lists it
+    // `swift/CHANGELOG.md`; released as git tags (0.2.1), listed in the Swift Package Index (2026-12-10). The README is
+    // the reference until the index has built the DocC docs (.spi.yml): then /documentation/staquia
     version: "0.2.1",
     api: "https://github.com/Nona9614/staquia-swift#readme",
+    package: "https://swiftpackageindex.com/Nona9614/staquia-swift",
     repository: "https://github.com/Nona9614/staquia-swift",
   },
   go: {
