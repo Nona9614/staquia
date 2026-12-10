@@ -119,7 +119,7 @@ export default class Database extends Component {
     </p>
     <h3>With an ORM</h3>
     <p>
-      Prisma, Drizzle, TypeORM, Kysely, SQLx, Diesel and SeaORM have a ready to copy setup in ${new Link("orm-recipes")}: the column,
+      ${lang("Prisma, Drizzle, TypeORM and Kysely have", { rust: "SQLx, Diesel and SeaORM have", python: "Django and SQLAlchemy have", csharp: "EF Core and Dapper have", java: "JPA (Hibernate) and JdbcTemplate have", swift: "Fluent, SQLKit and PostgresNIO have", go: "GORM, database/sql, sqlx and pgx have" })} a ready to copy setup in ${new Link("orm-recipes")}: the column,
       the migration for the collation and the constraint, the queries, and what to do when two writes collide.
     </p>
   </section>

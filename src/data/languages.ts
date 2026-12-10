@@ -7,7 +7,7 @@ export interface LanguageLinks {
   version: string;
   /** The API reference. */
   api: string;
-  /** The package page in the registry of the language; none while the library is not released. */
+  /** The package page in the registry of the language; none when it is released only as git tags (Swift). */
   package?: string;
   /** The source code, when it has its own repository (otherwise the JavaScript one is shown). */
   repository?: string;
@@ -34,7 +34,7 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
   },
   python: {
     // `python/src/staquia/__init__.py`; pdoc, published by the staquia-python repository
-    version: "0.2.0",
+    version: "0.2.1",
     api: "https://nona9614.github.io/staquia-python/staquia.html",
     package: "https://pypi.org/project/staquia/",
     repository: "https://github.com/Nona9614/staquia-python",
@@ -63,6 +63,7 @@ export const languages: Readonly<Record<CodeLanguageName, Readonly<LanguageLinks
     // `go/CHANGELOG.md`; released as git tags (v0.1.0), the README is the reference
     version: "0.1.0",
     api: "https://github.com/Nona9614/staquia-go#readme",
+    package: "https://pkg.go.dev/github.com/Nona9614/staquia-go",
     repository: "https://github.com/Nona9614/staquia-go",
   },
 };

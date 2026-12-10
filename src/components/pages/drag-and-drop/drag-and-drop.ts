@@ -138,7 +138,7 @@ export default class DragAndDrop extends Component {
             // The gap is full (rare): space the positions around it again, save them, and retry
             if (list.Repair(drop.Previous ?? drop.Next!.Value).TryGetValue(out var repaired, out _))
                 SaveAll(repaired.Select(item => item.Value));
-            moved = Move(id, drop.Previous, drop.Next);
+            moved = list.MoveTo(id, drop.Previous, drop.Next);
         }
         // One row: UPDATE tasks SET position = @position WHERE id = @id
         return moved.TryGetValue(out var item, out var error)
@@ -215,7 +215,7 @@ export default class DragAndDrop extends Component {
     		if repaired, err := list.Repair(*anchor); err == nil {
     			saveAll(repaired)
     		}
-    		moved, err = move(id, drop)
+    		moved, err = list.MoveTo(id, drop.Previous, drop.Next)
     	}
     	if err != nil {
     		http.Error(w, err.Error(), http.StatusConflict) // The page puts the item back

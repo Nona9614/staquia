@@ -24,16 +24,15 @@ export const installNpm = () =>
       <version>${languages.java.version}</version>
     </dependency>
   ` }, swift: `
-    // Package.swift: not released yet, so from the main branch (later: from: "${languages.swift.version}")
+    // Package.swift
     dependencies: [
-        .package(url: "https://github.com/Nona9614/staquia-swift.git", branch: "main"),
+        .package(url: "https://github.com/Nona9614/staquia-swift.git", from: "${languages.swift.version}"),
     ],
     targets: [
         .target(name: "App", dependencies: [.product(name: "Staquia", package: "staquia-swift")]),
     ]
   `, go: { language: "bash", code: `
-    # Not released yet, so from the main branch (later: @v${languages.go.version})
-    go get github.com/Nona9614/staquia-go@main
+    go get github.com/Nona9614/staquia-go@v${languages.go.version}
   ` } });
 
 /** The code sample "quick-start", in every code language. */

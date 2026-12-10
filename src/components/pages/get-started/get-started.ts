@@ -47,7 +47,7 @@ export default class GetStarted extends Component {
           ${CodeLanguage.values.map((language) => {
             const links = languages[language];
             const repository = links.repository ?? languages.javascript.repository!;
-            const registry = links.package ? `<a href="${links.package}">${new URL(links.package).hostname.replace(/^www\./, "")}</a>` : "<i>not released</i>";
+            const registry = links.package ? `<a href="${links.package}">${new URL(links.package).hostname.replace(/^www\./, "")}</a>` : "<i>git tags</i>";
             return `<tr><td>${CodeLanguage.labels[language][0]}</td><td><code>${links.version}</code></td><td>${registry}</td><td><a href="${repository}">${new URL(repository).pathname.slice(1)}</a></td></tr>`;
           }).join("\n          ")}
         </tbody>
@@ -92,7 +92,7 @@ export default class GetStarted extends Component {
     <p>
       The package has <b>zero dependencies</b>, for <b>Swift 6</b> (strict concurrency) on Linux and every Apple platform, with
       typed throws. It creates <b>the same positions</b> as the JavaScript library, so an iOS app and a JavaScript server can
-      share the same rows. <b>Not released yet</b>: the API can still change before its first version.
+      share the same rows. It is released as git tags for the Swift Package Manager.
     </p>
   </section>`)}
   ${only("go", `
@@ -100,7 +100,6 @@ export default class GetStarted extends Component {
     <p>
       The module has <b>zero dependencies</b>, only the standard library, for <b>Go 1.23</b> or later. It creates
       <b>the same positions</b> as the JavaScript library, so a Go server and a JavaScript app can share the same rows.
-      <b>Not released yet</b>: the API can still change before its first version.
     </p>
   </section>`)}
   ${only("python", `
