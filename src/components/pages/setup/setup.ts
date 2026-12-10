@@ -30,15 +30,14 @@ export default class Setup extends Component {
       </li>
     </ul>
     <p>
-      That validation is not a security measure, though. Staquia, or any library running in the <b>frontend</b>,
-      <span class="ichor">cannot prevent</span> someone from changing a string to a <span class="ichor">malicious command</span>
-      while it is sent to your server. <b>Always check</b> in your <b>backend</b> that a position <b>uses only the expected
-      characters</b> before storing it, avoid attacks like
-      <a href="https://www.w3schools.com/sql/sql_injection.asp">SQL Injection</a> with parameterized queries or a trusted
-      <a href="https://stackoverflow.com/questions/1279613/what-is-an-orm-how-does-it-work-and-how-should-i-use-one">ORM</a>, or
-      move your entire <span class="azure">Staquia</span> logic to the <b>backend</b>. Take the
-      <span class="teal">cybersecurity</span> of your site seriously,
-      <em><span class="ichor">bad security</span> = <span class="gold">money loss</span> 💸!</em>
+      That validation is not a security measure. A position sent from the <b>frontend</b> is user input like any other: anyone
+      can change it before it reaches your server, and no library running in the browser, Staquia included,
+      <span class="ichor">can prevent</span> that. In your <b>backend</b>, <b>check that a position uses only the digits of your
+      system</b> before storing it (${lang("<code>forge</code>", { csharp: "<code>Forge</code>", go: "<code>Forge</code>" })} does that check), and write it with parameterized
+      queries or an ORM (${new Link("orm-recipes")} has the setup for each one), never by building the SQL string yourself, the cause
+      of <a href="https://owasp.org/www-community/attacks/SQL_Injection">SQL injection</a>. For full control, keep the
+      whole <span class="azure">Staquia</span> logic in the backend and let the page send only the neighbors of a drop, like in
+      ${new Link("drag-and-drop")}. <em>One check costs a line of code, a breach costs far more.</em>
     </p>
   </section>
   <section class="text-block">
