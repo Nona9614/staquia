@@ -27,7 +27,7 @@
   border: none;
   border-radius: var(--radius-paper);
   aspect-ratio: 1;
-  box-shadow: 4px 5px 10px 2px var(--color-shadow);
+  box-shadow: var(--shadow-paper);
 }
 
 .sortable__item {
@@ -82,7 +82,7 @@
   flex-direction: column;
 }
 
-/* The same paper as the items above it: whitesmoke, almost square corners, the same shadow and dark text */
+/* The same paper as the items above it: whitesmoke, almost square corners, the same soft shadow and dark text */
 .writes {
   --writes-text: var(--palette-charcoal-darker);
   --writes-muted: var(--palette-grey-darker);
@@ -92,7 +92,7 @@
   border-radius: var(--radius-paper);
   color: var(--writes-text);
   background-color: whitesmoke;
-  box-shadow: 4px 5px 10px 2px var(--color-shadow);
+  box-shadow: var(--shadow-paper);
   font-size: calc(var(--font-size-text) * 0.8);
   font-variant-numeric: tabular-nums;
 

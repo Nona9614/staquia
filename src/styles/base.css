@@ -16,7 +16,7 @@
  * --color-<role>                          Themed colors: set once per theme below, used by the rules.
  * --color-<component>-<part>[-<state>]    Themed colors of one component.
  * --color-code-<token>                    Colors of the code samples (VS Code Dark+, the same in both themes).
- * --shadow-<component>                    Themed shadows.
+ * --shadow-<component>                    Themed shadows (box: code blocks; paper: cards and counters).
  * --size-<thing>                          Layout sizes.
  * --radius-<material>                     Corners: paper (cards, boxes), control (buttons, inputs, code), panel (panels, notes).
  * --font-size-<role>, --line-height-<role> Typography.
@@ -97,6 +97,8 @@
     --color-box-border: var(--palette-grey);
     --color-box-symbol: var(--palette-grey-darker);
     --shadow-box: 4px 5px 10px 2px var(--palette-grey);
+    /* Paper on the page (the list cards, the write counter): a soft lift, close to the .demo panels' flat look */
+    --shadow-paper: 0 1px 2px var(--palette-grey), 0 3px 8px color-mix(in srgb, var(--palette-grey) 50%, transparent);
     /* Notes */
     --color-note-border: hsl(from var(--seed-brand) calc(h - 5) calc(s * 1.058) 58.8% / 80%);
     --color-note-background: hsl(from var(--seed-brand) calc(h - 5) calc(s * 1.058) 58.8% / 20%);
@@ -154,6 +156,7 @@
     --color-box-border: var(--palette-grey-light);
     --color-box-symbol: var(--palette-grey);
     --shadow-box: 2px 2px 4px 2px var(--palette-charcoal-darker);
+    --shadow-paper: 0 1px 2px var(--palette-charcoal-darker), 0 3px 8px color-mix(in srgb, var(--palette-charcoal-darker) 60%, transparent);
     /* Notes */
     --color-note-border: hsl(from var(--seed-brand) calc(h - 5) calc(s * 1.058) 58.8% / 80%);
     --color-note-background: hsl(from var(--seed-brand) calc(h - 5.9) 100% 7.5% / 70%);

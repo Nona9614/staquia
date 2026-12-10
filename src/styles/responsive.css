@@ -7,7 +7,7 @@
     box-shadow: 0 0 0 4px var(--color-link);
   }
   100% {
-    box-shadow: 4px 5px 10px 2px var(--color-shadow);
+    box-shadow: var(--shadow-paper);
   }
 }
 

@@ -171,9 +171,13 @@
 
 /* Narrow navigator: icon over a one-word label, with room on both sides */
 @container nav (max-width: 120px) {
-  /* The scrollbar space on both sides, so the centered icons stay centered with or without it */
+  /*
+   * No scrollbar in the rail: a classic one (Linux, Windows) takes about 12px of a 75px column and cuts the labels
+   * ("Concurrent"). The list still scrolls by touch, wheel and keyboard, and the link cut at the bottom shows there
+   * is more.
+   */
   .nav__list {
-    scrollbar-gutter: stable both-edges;
+    scrollbar-width: none;
   }
 
   .nav__item {

@@ -212,6 +212,8 @@
 /* Wide screens show the full names, phones the short ones (see the 670px breakpoint) */
 .language-switch--short {
   display: none;
+  /* As wide as the name it shows ("JS"), not as its longest option; browsers without field-sizing keep the old width */
+  field-sizing: content;
 }
 
 /* In the header: outlined like the GitHub button, with its height, following the theme */
