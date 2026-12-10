@@ -381,11 +381,11 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
         <tbody>
           <tr><td>JavaScript</td><td><code>0.11.0</code></td><td><a href="https://www.npmjs.com/package/staquia">npmjs.com</a></td><td><a href="https://github.com/Nona9614/staquia-js">Nona9614/staquia-js</a></td></tr>
           <tr><td>Rust</td><td><code>0.6.0</code></td><td><a href="https://crates.io/crates/staquia">crates.io</a></td><td><a href="https://github.com/Nona9614/staquia-rust">Nona9614/staquia-rust</a></td></tr>
-          <tr><td>Python</td><td><code>0.2.0</code></td><td><a href="https://pypi.org/project/staquia/">pypi.org</a></td><td><a href="https://github.com/Nona9614/staquia-python">Nona9614/staquia-python</a></td></tr>
+          <tr><td>Python</td><td><code>0.2.1</code></td><td><a href="https://pypi.org/project/staquia/">pypi.org</a></td><td><a href="https://github.com/Nona9614/staquia-python">Nona9614/staquia-python</a></td></tr>
           <tr><td>C#</td><td><code>0.4.0</code></td><td><a href="https://www.nuget.org/packages/Staquia">nuget.org</a></td><td><a href="https://github.com/Nona9614/staquia-csharp">Nona9614/staquia-csharp</a></td></tr>
           <tr><td>Java</td><td><code>0.3.0</code></td><td><a href="https://central.sonatype.com/artifact/io.github.nona9614/staquia">central.sonatype.com</a></td><td><a href="https://github.com/Nona9614/staquia-java">Nona9614/staquia-java</a></td></tr>
-          <tr><td>Swift</td><td><code>0.2.0</code></td><td><i>not released</i></td><td><a href="https://github.com/Nona9614/staquia-swift">Nona9614/staquia-swift</a></td></tr>
-          <tr><td>Go</td><td><code>0.1.0</code></td><td><i>not released</i></td><td><a href="https://github.com/Nona9614/staquia-go">Nona9614/staquia-go</a></td></tr>
+          <tr><td>Swift</td><td><code>0.2.0</code></td><td><i>git tags</i></td><td><a href="https://github.com/Nona9614/staquia-swift">Nona9614/staquia-swift</a></td></tr>
+          <tr><td>Go</td><td><code>0.1.0</code></td><td><a href="https://pkg.go.dev/github.com/Nona9614/staquia-go">pkg.go.dev</a></td><td><a href="https://github.com/Nona9614/staquia-go">Nona9614/staquia-go</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -429,7 +429,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
 </button>
     </menu>
     <pre id="install-npm--python" class="code-block__text"><code><span class="comment"># Install it with pip (or uv add, poetry add...)</span>
-<span class="command">pip</span> install staquia==0.2.0</code></pre>
+<span class="command">pip</span> install staquia==0.2.1</code></pre>
   </div>
   <div class="code-block__display code-block__bash" data-lang="csharp">
     <menu class="code-block__menu">
@@ -471,9 +471,9 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
   <i>📄</i>
 </button>
     </menu>
-    <pre id="install-npm--swift" class="code-block__text"><code><span class="comment">// Package.swift: not released yet, so from the main branch (later: from: "0.2.0")</span>
+    <pre id="install-npm--swift" class="code-block__text"><code><span class="comment">// Package.swift</span>
 <span class="variable">dependencies</span>: <span class="bracket-0">[</span>
-    .<span class="function">package</span><span class="bracket-1">(</span><span class="variable">url</span>: <span class="string">"https://github.com/Nona9614/staquia-swift.git"</span>, <span class="variable">branch</span>: <span class="string">"main"</span><span class="bracket-1">)</span>,
+    .<span class="function">package</span><span class="bracket-1">(</span><span class="variable">url</span>: <span class="string">"https://github.com/Nona9614/staquia-swift.git"</span>, <span class="variable">from</span>: <span class="string">"0.2.0"</span><span class="bracket-1">)</span>,
 <span class="bracket-0">]</span>,
 <span class="variable">targets</span>: <span class="bracket-0">[</span>
     .<span class="function">target</span><span class="bracket-1">(</span><span class="variable">name</span>: <span class="string">"App"</span>, <span class="variable">dependencies</span>: <span class="bracket-2">[</span>.<span class="function">product</span><span class="bracket-0">(</span><span class="variable">name</span>: <span class="string">"Staquia"</span>, <span class="variable">package</span>: <span class="string">"staquia-swift"</span><span class="bracket-0">)</span><span class="bracket-2">]</span><span class="bracket-1">)</span>,
@@ -489,8 +489,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
   <i>📄</i>
 </button>
     </menu>
-    <pre id="install-npm--go" class="code-block__text"><code><span class="comment"># Not released yet, so from the main branch (later: @v0.1.0)</span>
-<span class="command">go</span> get github.com/Nona9614/staquia-go@main</code></pre>
+    <pre id="install-npm--go" class="code-block__text"><code><span class="command">go</span> get github.com/Nona9614/staquia-go@v0.1.0</code></pre>
   </div>
 </section>
   <div data-lang="javascript">
@@ -542,7 +541,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
     <p>
       The package has <b>zero dependencies</b>, for <b>Swift 6</b> (strict concurrency) on Linux and every Apple platform, with
       typed throws. It creates <b>the same positions</b> as the JavaScript library, so an iOS app and a JavaScript server can
-      share the same rows. <b>Not released yet</b>: the API can still change before its first version.
+      share the same rows. It is released as git tags for the Swift Package Manager.
     </p>
   </section></div>
   <div data-lang="go">
@@ -550,7 +549,6 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
     <p>
       The module has <b>zero dependencies</b>, only the standard library, for <b>Go 1.23</b> or later. It creates
       <b>the same positions</b> as the JavaScript library, so a Go server and a JavaScript app can share the same rows.
-      <b>Not released yet</b>: the API can still change before its first version.
     </p>
   </section></div>
   <div data-lang="python">
@@ -6573,7 +6571,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
         <span class="comment">// The gap is full (rare): space the positions around it again, save them, and retry</span>
         <span class="control">if</span> <span class="bracket-0">(</span><span class="variable">list</span>.<span class="function">Repair</span><span class="bracket-1">(</span><span class="variable">drop</span>.<span class="property">Previous</span> ?? <span class="variable">drop</span>.<span class="property">Next</span>!.<span class="property">Value</span><span class="bracket-1">)</span>.<span class="function">TryGetValue</span><span class="bracket-1">(</span><span class="keyword">out</span> <span class="keyword">var</span> <span class="variable">repaired</span>, <span class="keyword">out</span> <span class="variable">_</span><span class="bracket-1">)</span><span class="bracket-0">)</span>
             <span class="function">SaveAll</span><span class="bracket-0">(</span><span class="variable">repaired</span>.<span class="function">Select</span><span class="bracket-1">(</span><span class="variable">item</span> =&gt; <span class="variable">item</span>.<span class="property">Value</span><span class="bracket-1">)</span><span class="bracket-0">)</span>;
-        <span class="variable">moved</span> = <span class="function">Move</span><span class="bracket-0">(</span><span class="variable">id</span>, <span class="variable">drop</span>.<span class="property">Previous</span>, <span class="variable">drop</span>.<span class="property">Next</span><span class="bracket-0">)</span>;
+        <span class="variable">moved</span> = <span class="variable">list</span>.<span class="function">MoveTo</span><span class="bracket-0">(</span><span class="variable">id</span>, <span class="variable">drop</span>.<span class="property">Previous</span>, <span class="variable">drop</span>.<span class="property">Next</span><span class="bracket-0">)</span>;
     <span class="bracket-2">}</span>
     <span class="comment">// One row: UPDATE tasks SET position = @position WHERE id = @id</span>
     <span class="control">return</span> <span class="variable">moved</span>.<span class="function">TryGetValue</span><span class="bracket-2">(</span><span class="keyword">out</span> <span class="keyword">var</span> <span class="variable">item</span>, <span class="keyword">out</span> <span class="keyword">var</span> <span class="variable">error</span><span class="bracket-2">)</span>
@@ -6680,7 +6678,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
 		<span class="control">if</span> <span class="variable">repaired</span>, <span class="variable">err</span> := <span class="variable">list</span>.<span class="function">Repair</span><span class="bracket-0">(</span>*<span class="variable">anchor</span><span class="bracket-0">)</span>; <span class="variable">err</span> == <span class="keyword">nil</span> <span class="bracket-0">{</span>
 			<span class="function">saveAll</span><span class="bracket-1">(</span><span class="variable">repaired</span><span class="bracket-1">)</span>
 		<span class="bracket-0">}</span>
-		<span class="variable">moved</span>, <span class="variable">err</span> = <span class="function">move</span><span class="bracket-0">(</span><span class="variable">id</span>, <span class="variable">drop</span><span class="bracket-0">)</span>
+		<span class="variable">moved</span>, <span class="variable">err</span> = <span class="variable">list</span>.<span class="function">MoveTo</span><span class="bracket-0">(</span><span class="variable">id</span>, <span class="variable">drop</span>.<span class="property">Previous</span>, <span class="variable">drop</span>.<span class="type">Next</span><span class="bracket-0">)</span>
 	<span class="bracket-2">}</span>
 	<span class="control">if</span> <span class="variable">err</span> != <span class="keyword">nil</span> <span class="bracket-2">{</span>
 		<span class="type">http</span>.<span class="function">Error</span><span class="bracket-0">(</span><span class="variable">w</span>, <span class="variable">err</span>.<span class="function">Error</span><span class="bracket-1">(</span><span class="bracket-1">)</span>, <span class="type">http</span>.<span class="type">StatusConflict</span><span class="bracket-0">)</span> <span class="comment">// The page puts the item back</span>
@@ -7313,7 +7311,7 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
     </p>
     <h3>With an ORM</h3>
     <p>
-      Prisma, Drizzle, TypeORM, Kysely, SQLx, Diesel and SeaORM have a ready to copy setup in <a class="link" href="#view=orm-recipes">ORM Recipes</a>: the column,
+      <span data-lang="javascript">Prisma, Drizzle, TypeORM and Kysely have</span><span data-lang="rust">SQLx, Diesel and SeaORM have</span><span data-lang="python">Django and SQLAlchemy have</span><span data-lang="csharp">EF Core and Dapper have</span><span data-lang="java">JPA (Hibernate) and JdbcTemplate have</span><span data-lang="swift">Fluent, SQLKit and PostgresNIO have</span><span data-lang="go">GORM, database/sql, sqlx and pgx have</span> a ready to copy setup in <a class="link" href="#view=orm-recipes">ORM Recipes</a>: the column,
       the migration for the collation and the constraint, the queries, and what to do when two writes collide.
     </p>
   </section>
@@ -9518,15 +9516,15 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
       </li>
     </ul>
     <p>
-      That validation is not a security measure, though. Staquia, or any library running in the <b>frontend</b>,
-      <span class="ichor">cannot prevent</span> someone from changing a string to a <span class="ichor">malicious command</span>
-      while it is sent to your server. <b>Always check</b> in your <b>backend</b> that a position <b>uses only the expected
-      characters</b> before storing it, avoid attacks like
-      <a href="https://www.w3schools.com/sql/sql_injection.asp">SQL Injection</a> with parameterized queries or a trusted
-      <a href="https://stackoverflow.com/questions/1279613/what-is-an-orm-how-does-it-work-and-how-should-i-use-one">ORM</a>, or
-      move your entire <span class="azure">Staquia</span> logic to the <b>backend</b>. Take the
-      <span class="teal">cybersecurity</span> of your site seriously,
-      <em><span class="ichor">bad security</span> = <span class="gold">money loss</span> 💸!</em>
+      That validation is not a security measure. A position sent from the <b>frontend</b> is user input like any other: anyone
+      can change it before it reaches your server, and no library running in the browser, Staquia included,
+      <span class="ichor">can prevent</span> that. In your <b>backend</b>, <b>check that a position uses only the digits of your
+      system</b> before storing it (<span data-lang="javascript rust python java swift"><code>forge</code></span><span data-lang="csharp"><code>Forge</code></span><span data-lang="go"><code>Forge</code></span> does that check), and write it with parameterized
+      queries or an ORM (<a class="link" href="#view=orm-recipes">ORM Recipes</a> has the setup for each one), never by building the SQL string yourself, the cause
+      of <a href="https://owasp.org/www-community/attacks/SQL_Injection">SQL injection</a>. For full control, keep the
+      whole <span class="azure">Staquia</span> logic in the backend and let the page send only the neighbors of a drop, like in
+      <a class="link" href="#view=drag-and-drop">Drag and Drop</a>. <b>One check costs a line of code. Skip it, and you are betting
+      <span class="ichor">your data</span>, <span class="ichor">your users</span> and <span class="gold">your real money</span>.</b>
     </p>
   </section>
   <section class="text-block">
