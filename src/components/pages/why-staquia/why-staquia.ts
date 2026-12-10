@@ -3,9 +3,23 @@ import CodeBlock from "../../shared/code-block.ts";
 import Link from "../../shared/link.ts";
 import Note from "../../shared/note.ts";
 import { lang } from "../../shared/lang.ts";
+import GapRaceDemo from "./gap-race.ts";
 
-const good = (text: string) => `<span class="verdict--good">${text}</span>`;
-const bad = (text: string) => `<span class="verdict--bad">${text}</span>`;
+type Verdict = "good" | "bad" | "neutral";
+
+/** The columns of the "usual approaches" table, also the labels of its cells when the table turns into cards. */
+const columns = ["Rows per move", "Moves into one gap", "When it runs out", "Sorted by the DB"] as const;
+
+/** One cell: a short verdict to scan, and an optional note with the details below it. */
+const cell = (column: number, verdict: Verdict, text: string, note = "") =>
+  `<td data-label="${columns[column]}"><span class="verdict verdict--${verdict}">${text}</span>${note ? `<small class="verdict__note">${note}</small>` : ""}</td>`;
+
+/** One approach: its name, an example of its keys, and its four cells. */
+const approach = (name: string, example: string, cells: [Verdict, string, string?][], className = "") => `
+        <tr${className ? ` class="${className}"` : ""}>
+          <th scope="row">${name}${example ? `<small class="verdict__note">${example}</small>` : ""}</th>
+          ${cells.map(([verdict, text, note], column) => cell(column, verdict, text, note)).join("\n          ")}
+        </tr>`;
 
 export default class WhyStaquia extends Component {
   render(): string {
@@ -19,61 +33,58 @@ export default class WhyStaquia extends Component {
       and items moved many times into the same place.
     </p>
     <h3>The usual approaches</h3>
+    <p>
+      Watch them run out: every approach below moves an item into <b>the same gap</b>, again and again, with real code (Staquia
+      is the library itself, the default system without noise).
+    </p>
   </section>
-  <div class="table__container">
-    <table class="table table--wide">
+  ${new GapRaceDemo()}
+  <div class="table__container approaches__container">
+    <table class="table approaches">
       <thead>
         <tr>
-          <th>Approach</th>
-          <th>Rows written per move</th>
-          <th>Moves into the same gap</th>
-          <th>When it runs out</th>
-          <th>Sorted by the database</th>
+          <th scope="col">Approach</th>
+          ${columns.map((column) => `<th scope="col">${column}</th>`).join("")}
         </tr>
       </thead>
-      <tbody>
-        <tr>
-          <td><b>Integer index</b><br /><code>0, 1, 2…</code></td>
-          <td>${bad("Every item between the old and the new place")}, about a third of the list on average (35 rows in a list of 100)</td>
-          <td>Unlimited</td>
-          <td>Never, it just keeps rewriting</td>
-          <td>${good("Yes")}</td>
-        </tr>
-        <tr>
-          <td><b>Gaps</b><br /><code>1000, 2000…</code></td>
-          <td>${good("1")}, until a gap is full</td>
-          <td>${bad("9")} with gaps of <code>1000</code></td>
-          <td>${bad("The whole list must be renumbered")}</td>
-          <td>${good("Yes")}</td>
-        </tr>
-        <tr>
-          <td><b>Floats</b><br /><code>1.5, 1.25…</code></td>
-          <td>${good("1")}</td>
-          <td>${bad("52")}</td>
-          <td>${bad("Silently")}: the middle value equals a neighbor and two items share a position</td>
-          <td>${good("Yes")}</td>
-        </tr>
-        <tr>
-          <td><b>Linked rows</b><br /><code>previous</code> / <code>next</code> columns</td>
-          <td>${bad("3 to 5")}: the item and its old and new neighbors</td>
-          <td>Unlimited</td>
-          <td>Never, but one broken link breaks the whole order</td>
-          <td>${bad("No")}, the chain must be followed (a recursive query)</td>
-        </tr>
-        <tr>
-          <td><b>Other fractional keys</b><br />strings between strings</td>
-          <td>${good("1")}</td>
-          <td>Depends on the library</td>
-          <td>Usually never: ${bad("keys keep growing")} without a limit or a warning</td>
-          <td>${good("Yes")}</td>
-        </tr>
-        <tr>
-          <td><b class="azure">Staquia</b></td>
-          <td>${good("1")}, and only rarely a repair of the rows around a gap</td>
-          <td>${good("Known in advance")}: 160 to 176 by default, configurable</td>
-          <td>${good("Warns first")} (threshold), then fails with an error, never silently</td>
-          <td>${good("Yes")}, with a binary collation</td>
-        </tr>
+      <tbody>${[
+        approach("Integer index", "<code>0, 1, 2…</code>", [
+          ["bad", "Every row between", "the old and the new place: about a third of the list, 35 rows in a list of 100"],
+          ["neutral", "Unlimited", "nothing to run out of"],
+          ["neutral", "Never", "every move keeps rewriting rows instead"],
+          ["good", "Yes", "a plain <code>ORDER BY</code>"],
+        ]),
+        approach("Gaps", "<code>1000, 2000…</code>", [
+          ["good", "1 row", "until a gap is full"],
+          ["bad", "9 moves", "with gaps of <code>1000</code>"],
+          ["bad", "Renumber everything", "every row of the list is written again"],
+          ["good", "Yes", "a plain <code>ORDER BY</code>"],
+        ]),
+        approach("Floats", "<code>1.5, 1.25…</code>", [
+          ["good", "1 row", "only the moved item"],
+          ["bad", "52 moves", "the bits of a double"],
+          ["bad", "Silently", "the middle value equals a neighbor and two items share a position"],
+          ["good", "Yes", "a plain <code>ORDER BY</code>"],
+        ]),
+        approach("Linked rows", "<code>previous</code> / <code>next</code> columns", [
+          ["bad", "3 to 5 rows", "the item and its old and new neighbors"],
+          ["neutral", "Unlimited", "only the links change"],
+          ["neutral", "Never", "but one broken link breaks the whole order"],
+          ["bad", "No", "the chain must be followed (a recursive query)"],
+        ]),
+        approach("Other fractional keys", "strings between strings", [
+          ["good", "1 row", "only the moved item"],
+          ["neutral", "Depends on the library", "and on how fast its keys grow"],
+          ["bad", "Keys keep growing", "usually without a limit or a warning"],
+          ["good", "Yes", "with the right collation"],
+        ]),
+        approach('<span class="azure">Staquia</span>', "", [
+          ["good", "1 row", "and only rarely a repair of the rows around a gap"],
+          ["good", "160 to 176 moves", "known in advance (default system), configurable"],
+          ["good", "Warns first", "a threshold, then an error, never silently"],
+          ["good", "Yes", "with a binary collation"],
+        ], "approaches__staquia"),
+      ].join("")}
       </tbody>
     </table>
   </div>

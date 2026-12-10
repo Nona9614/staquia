@@ -13,6 +13,9 @@
 @import "./styles/pages.css";
 @import "./styles/setup.css";
 @import "./styles/sortable.css";
+@import "./styles/approaches.css";
 @import "./styles/responsive.css";
 @import "./styles/palette.css";
+@import "./styles/demo.css";
 @import "./styles/race.css";
+@import "./styles/gap-race.css";

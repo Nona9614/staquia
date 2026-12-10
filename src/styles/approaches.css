@@ -1,0 +1,122 @@
+/* The "usual approaches" table of the Why Staquia page: a verdict per cell, Staquia's row highlighted, cards when narrow. */
+
+/* Verdicts ---------------------------------------------------------------- */
+
+.verdict--good {
+  color: var(--color-link);
+}
+
+.verdict--bad {
+  color: var(--color-error);
+}
+
+/* A mark next to the color, so the verdict doesn't depend on telling red from green */
+.verdict--good::before,
+.verdict--bad::before {
+  display: inline-block;
+  width: 1.1em;
+  font-weight: bold;
+}
+
+.verdict--good::before {
+  content: "✓";
+}
+
+.verdict--bad::before {
+  content: "✗";
+}
+
+.verdict__note {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.9em;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+/* Table ------------------------------------------------------------------- */
+
+.approaches__container {
+  container-type: inline-size;
+}
+
+.approaches {
+  font-variant-numeric: tabular-nums;
+
+  .verdict {
+    font-weight: 600;
+  }
+
+  tbody th {
+    color: inherit;
+    font-weight: 600;
+    border-bottom-width: 1px;
+    white-space: nowrap;
+  }
+
+  thead th {
+    vertical-align: bottom;
+  }
+
+  /* Staquia, the row the table builds up to */
+  .approaches__staquia {
+    background-color: color-mix(in srgb, var(--palette-azure) 14%, transparent);
+
+    th {
+      box-shadow: inset 3px 0 0 var(--palette-azure-light);
+    }
+  }
+}
+
+/* Cards: one approach per card when the table doesn't fit -------------------- */
+
+@container (max-width: 50rem) {
+  .approaches {
+    thead {
+      display: none;
+    }
+
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-panel);
+      overflow: hidden;
+    }
+
+    tbody th {
+      grid-column: 1 / -1;
+      white-space: normal;
+    }
+
+    td {
+      border-bottom: none;
+    }
+
+    td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.15rem;
+      font-size: 0.8em;
+      color: var(--color-text-muted);
+    }
+
+    .approaches__staquia th {
+      box-shadow: inset 0 3px 0 var(--palette-azure-light);
+    }
+  }
+}
+
+@container (max-width: 26rem) {
+  .approaches tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

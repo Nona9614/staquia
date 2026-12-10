@@ -15,12 +15,12 @@ export interface StaquiaListOptions {
 }
 
 /**
- * The markup of the `<staquia-list>` custom element: a sortable list where every item shows its position,
+ * The markup of the `<staquia-list>` widget: a sortable list where every item shows its position,
  * and a counter comparing the rows written by Staquia with the rows an integer index would write.
  *
  * @remarks
  * The items are rendered at build time so the list is visible before (and without) the script.
- * The element definition (in `hydration/`) takes over this light DOM when it upgrades: it reads the
+ * The widget (in `hydration/widgets/`) takes over this markup when its page opens: it reads the
  * system from its attribute, the items from their `id`/`position` attributes, and clones the
  * `<template>` for new ones.
  */
@@ -52,21 +52,26 @@ export default class StaquiaList extends Component {
 </li>`;
   }
 
-  /** The table comparing the rows written by Staquia and by an integer index. */
+  /** One side of the counter: the total rows written, a bar to compare them and the rows of the last change. */
+  static #tile(name: string, side: "staquia" | "index", total: string, last: string): string {
+    const { count, share } = Contract;
+    return `
+    <div class="writes__tile writes__tile--${side}">
+      <span class="writes__name">${name}</span>
+      <span class="writes__total"><b ${count.attr(total)}>0</b> rows</span>
+      <span class="writes__track"><span class="writes__bar" ${share.attr(side)} style="--share: 0"></span></span>
+      <small class="writes__last">Last change: <b ${count.attr(last)}>0</b></small>
+    </div>`;
+  }
+
+  /** The counter comparing the rows written by Staquia and by an integer index. */
   #counter(): string {
     const { count, counts } = Contract;
     return `
   <div class="writes" aria-live="polite">
-    <table class="writes__table">
-      <caption>${escape(this.caption)}</caption>
-      <thead>
-        <tr><th></th><th>Staquia</th><th>Integer index</th></tr>
-      </thead>
-      <tbody>
-        <tr><th>Last change</th><td ${count.attr(counts.lastStaquia)}>0</td><td ${count.attr(counts.lastIndex)}>0</td></tr>
-        <tr><th>Total</th><td ${count.attr(counts.totalStaquia)}>0</td><td ${count.attr(counts.totalIndex)}>0</td></tr>
-      </tbody>
-    </table>
+    <p class="writes__caption">${escape(this.caption)}</p>
+    <div class="writes__tiles">${StaquiaList.#tile('<span class="azure">Staquia</span>', "staquia", counts.totalStaquia, counts.lastStaquia)}${StaquiaList.#tile("Integer index", "index", counts.totalIndex, counts.lastIndex)}
+    </div>
     <p class="writes__message" ${count.attr(counts.message)}>Drag an item or add a new one.</p>
   </div>`;
   }

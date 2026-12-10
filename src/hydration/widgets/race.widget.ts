@@ -1,6 +1,7 @@
 import type { NoiseLevel } from "staquia";
-import { race, raceMoves, raceRows, type RaceResult } from "../services/race.service.ts";
-import { Race } from "../contract.ts";
+import { race, raceMoves, raceRows, type RaceResult } from "../../services/race.service.ts";
+import { Race } from "../../contract.ts";
+import Widget from "./widget.ts";
 
 const { noise: noiseName, run, field, fields, database, outcome } = Race;
 
@@ -17,29 +18,25 @@ function message(result: RaceResult): string {
 }
 
 /**
- * `<staquia-race>`: two clients move an item into the same gap at the same time, with the chosen noise.
- *
- * @remarks
- * It upgrades the light DOM rendered at build time: the button runs the `race` service and the element
- * writes the positions, the rows of the database and the explanation.
+ * `<staquia-race>` (Concurrent Edits page): two clients move an item into the same gap at the same time, with the
+ * chosen noise. The button runs the `race` service and the widget writes the positions, the rows of the database
+ * and the explanation.
  */
-export default class RaceElement extends HTMLElement {
-  connectedCallback(): void {
-    const button = this.querySelector<HTMLButtonElement>(run.selector);
-    if (!button || button.dataset.hydrated) return;
-    button.dataset.hydrated = "true";
-    button.addEventListener("click", () => this.#run());
+export default class RaceWidget extends Widget {
+  protected setup(): void {
+    const button = this.find<HTMLButtonElement>(run.selector);
+    if (button) this.listen(button, "click", () => this.#run());
   }
 
   #run(): void {
-    const checked = this.querySelector<HTMLInputElement>(`input[name="${noiseName}"]:checked`);
+    const checked = this.find<HTMLInputElement>(`input[name="${noiseName}"]:checked`);
     const result = race((checked?.value ?? "off") as NoiseLevel);
-    this.#write(fields.a, result.a);
-    this.#write(fields.b, result.rejected ? `${result.b} (rejected), then ${result.retry}` : result.b);
-    this.#write(fields.message, message(result));
-    this.dataset[outcome.key] = result.rejected ? "rejected" : "saved";
+    this.write(field.is(fields.a), result.a);
+    this.write(field.is(fields.b), result.rejected ? `${result.b} (rejected), then ${result.retry}` : result.b);
+    this.write(field.is(fields.message), message(result));
+    this.element.dataset[outcome.key] = result.rejected ? "rejected" : "saved";
 
-    const list = this.querySelector<HTMLOListElement>(database.selector);
+    const list = this.find<HTMLOListElement>(database.selector);
     if (!list) return;
     list.replaceChildren(
       ...result.rows.map((row) => {
@@ -53,10 +50,5 @@ export default class RaceElement extends HTMLElement {
         return item;
       }),
     );
-  }
-
-  #write(key: string, value: string): void {
-    const element = this.querySelector<HTMLElement>(field.is(key));
-    if (element) element.textContent = value;
   }
 }

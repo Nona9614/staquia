@@ -25,7 +25,7 @@
   user-select: none;
   touch-action: none;
   border: none;
-  border-radius: 2px;
+  border-radius: var(--radius-paper);
   aspect-ratio: 1;
   box-shadow: 4px 5px 10px 2px var(--color-shadow);
 }
@@ -82,61 +82,88 @@
   flex-direction: column;
 }
 
+/* The same paper as the items above it: whitesmoke, almost square corners, the same shadow and dark text */
 .writes {
-  width: min(100%, 36rem);
-  margin: 0 auto 1rem;
-  font-size: calc(var(--font-size-text) * 0.75);
+  --writes-text: var(--palette-charcoal-darker);
+  --writes-muted: var(--palette-grey-darker);
+  width: min(100% - 2rem, 40rem);
+  margin: 0.5rem auto 1.5rem;
+  padding: 0.875rem 1.125rem;
+  border-radius: var(--radius-paper);
+  color: var(--writes-text);
+  background-color: whitesmoke;
+  box-shadow: 4px 5px 10px 2px var(--color-shadow);
+  font-size: calc(var(--font-size-text) * 0.8);
+  font-variant-numeric: tabular-nums;
+
+  /* Staquia's name on the light paper */
+  .azure {
+    color: var(--palette-azure);
+  }
 }
 
-.writes__table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: center;
+.writes__caption {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
 
-  caption {
-    color: var(--color-text-muted);
-    font-style: italic;
-    padding-bottom: 0.25rem;
+.writes__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.writes__tile {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.writes__name {
+  font-weight: 600;
+}
+
+.writes__total {
+  color: var(--writes-muted);
+
+  b {
+    font-size: 1.6em;
+    line-height: 1;
+    color: var(--writes-text);
   }
+}
 
-  th,
-  td {
-    padding: 0.25rem 0.75rem;
-    border-bottom: 1px solid var(--color-border);
-  }
+.writes__track {
+  position: relative;
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background-color: var(--palette-grey-light);
+}
 
-  tbody th {
-    text-align: left;
-    font-weight: normal;
-    color: var(--color-text-muted);
-  }
+.writes__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--share) * 100%);
+  border-radius: inherit;
+  background-color: var(--palette-grey-dark);
+  transition: width 200ms ease-out;
+}
 
-  td {
-    font-variant-numeric: tabular-nums;
-    font-weight: bolder;
-  }
+.writes__tile--staquia .writes__bar {
+  background-color: var(--palette-azure);
+}
 
-  td:nth-child(2) {
-    color: var(--color-link);
-  }
+.writes__last {
+  color: var(--writes-muted);
 
-  td:nth-child(3) {
-    color: var(--color-error);
+  b {
+    color: var(--writes-text);
   }
 }
 
 .writes__message {
   min-height: 2.5em;
-  margin: 0.5rem 0 0;
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
-/* Comparison tables of the "Why Staquia" page */
-.verdict--good {
-  color: var(--color-link);
-}
-
-.verdict--bad {
-  color: var(--color-error);
+  margin: 0.75rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--palette-grey-light);
+  color: var(--writes-muted);
 }

@@ -39,7 +39,7 @@ article {
     color: var(--color-code-inline);
     background-color: var(--color-code-inline-background);
     padding: 0.05em 0.3em;
-    border-radius: 0.25rem;
+    border-radius: var(--radius-control);
   }
 
   .n {

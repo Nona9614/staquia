@@ -1,15 +1,8 @@
 /* The race of two clients (Concurrent Edits page). */
 
 /* <staquia-race>: two clients moving an item into the same gap at the same time (Concurrent Edits page) */
+/* The frame and the buttons come from demo.css */
 .race {
-  display: grid;
-  gap: 1.5rem;
-  margin: 2rem 0;
-  padding: 1.5rem;
-  border: var(--size-divider) solid var(--color-border);
-  border-radius: 6px;
-  font-size: calc(var(--font-size-text) * 0.85);
-
   h4 {
     margin: 0 0 0.5rem;
   }
@@ -45,33 +38,10 @@
   }
 }
 
-.race__run {
-  justify-self: start;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: inherit;
-  padding: 0.5rem var(--font-size-text);
-  border: none;
-  border-radius: 4px;
-  color: var(--color-button-text);
-  background-color: var(--color-button);
-
-  &:hover,
-  &:focus-visible {
-    background-color: var(--color-button-hover);
-  }
-}
-
 .race__clients {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
-}
-
-.race__client {
-  padding: 1rem;
-  border-radius: 4px;
-  background-color: var(--color-code-inline-background);
 }
 
 .race__position code {
@@ -82,8 +52,9 @@
   font-weight: bold;
 }
 
+/* A rejected write that was retried is the designed path, not an error: gold, like a warning */
 .race[data-outcome="rejected"] .race__message {
-  color: var(--color-error);
+  color: var(--color-text-gold);
 }
 
 .race[data-outcome="saved"] .race__message {
@@ -91,10 +62,6 @@
 }
 
 @media (max-width: 670px) {
-  .race {
-    padding: 1rem;
-  }
-
   .race__clients {
     grid-template-columns: 1fr;
   }

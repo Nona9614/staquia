@@ -1,13 +1,14 @@
 import Staquia from "staquia";
 import Sortable from "sortablejs";
-import ListStore, { type ListChange } from "../stores/list.store.ts";
-import WritesStore from "../stores/writes.store.ts";
-import { createItem, type ListItem } from "../services/items.service.ts";
-import { countWrites, type WriteEvent } from "../services/writes.service.ts";
-import { examples, exampleSystem, type ExampleSystem } from "../data/examples.ts";
-import { StaquiaList } from "../contract.ts";
+import ListStore, { type ListChange } from "../../stores/list.store.ts";
+import WritesStore from "../../stores/writes.store.ts";
+import { createItem, type ListItem } from "../../services/items.service.ts";
+import { countWrites, type WriteEvent } from "../../services/writes.service.ts";
+import { examples, exampleSystem, type ExampleSystem } from "../../data/examples.ts";
+import { StaquiaList } from "../../contract.ts";
+import Widget from "./widget.ts";
 
-const { list: listClass, item: itemClass, id, position, field, fields, action, actions, system, written, count, counts } = StaquiaList;
+const { list: listClass, item: itemClass, id, position, field, fields, action, actions, system, written, count, counts, share } = StaquiaList;
 
 /** An item element (the "add" button is not an item, it has no id). */
 const ITEM = itemClass.selector + id.selector;
@@ -15,30 +16,34 @@ const ITEM = itemClass.selector + id.selector;
 /** How long the written items stay highlighted. */
 const WRITTEN_DURATION = 900;
 
+/** The writes counted by each list: they survive a page change, like the positions kept in the DOM. */
+const counters = new WeakMap<HTMLElement, WritesStore>();
+
 /**
  * `<staquia-list>`: a sortable list where every item shows its Staquia position.
  *
  * @remarks
- * It upgrades the light DOM rendered at build time: the system is read from its attribute, the items
- * from their `id` and `position` attributes, and new items are cloned from its `<template>`. SortableJS
- * moves the elements, a `LexicalList` (in the `ListStore`) gives the moved item its new position, and
- * the counter compares the rows written with the rows an integer index would write.
+ * It attaches to the markup rendered at build time: the system is read from its attribute, the items from their `id`
+ * and `position` attributes, and new items are cloned from its `<template>`. SortableJS moves the elements, a
+ * `LexicalList` (in the `ListStore`) gives the moved item its new position, and the counter compares the rows written
+ * with the rows an integer index would write. Mounting again reads the items back from the DOM, so a list keeps its
+ * order and its positions across page changes.
  */
-export default class StaquiaListElement extends HTMLElement {
+export default class StaquiaListWidget extends Widget {
   #store?: ListStore;
   #writes = new WritesStore();
-  #sortable?: Sortable;
   #list?: HTMLUListElement;
   #template?: HTMLTemplateElement;
 
-  connectedCallback(): void {
-    // Already hydrated (the element was moved in the DOM)
-    if (this.#store) return;
-    const list = this.querySelector<HTMLUListElement>(listClass.selector);
-    const template = this.querySelector<HTMLTemplateElement>("template");
+  protected setup(): void {
+    const list = this.find<HTMLUListElement>(listClass.selector);
+    const template = this.find<HTMLTemplateElement>("template");
     if (!list || !template) return;
     this.#list = list;
     this.#template = template;
+    const known = counters.get(this.element);
+    this.#writes = known ?? new WritesStore();
+    counters.set(this.element, this.#writes);
 
     const { zero, first, last, ln, lz, fϰ } = this.#system();
     this.#store = new ListStore(Staquia.create(zero, first, last, ln, lz, fϰ).expect("the example systems are valid"));
@@ -47,9 +52,10 @@ export default class StaquiaListElement extends HTMLElement {
       console.error(`${StaquiaList.tag}: the items could not be loaded`, loaded.error);
       return;
     }
-    this.#apply(loaded);
+    // The first mount shows the positions the list gave the rendered items; later mounts read them back unchanged
+    if (!known) this.#apply(loaded);
 
-    this.#sortable = Sortable.create(list, {
+    const sortable = Sortable.create(list, {
       draggable: ITEM,
       animation: 150,
       easing: "cubic-bezier(1, 0, 0, 1)",
@@ -61,22 +67,17 @@ export default class StaquiaListElement extends HTMLElement {
         this.#drop(event.item, event.oldDraggableIndex, event.newDraggableIndex);
       },
     });
+    this.cleanup(() => sortable.destroy());
 
-    this.querySelector(action.is(actions.add))?.addEventListener("click", this.#add);
-  }
-
-  disconnectedCallback(): void {
-    if (this.isConnected) return;
-    this.#sortable?.destroy();
-    this.#sortable = undefined;
-    this.querySelector(action.is(actions.add))?.removeEventListener("click", this.#add);
-    this.#store = undefined;
+    const add = this.find(action.is(actions.add));
+    if (add) this.listen(add, "click", this.#add);
+    this.cleanup(() => (this.#store = undefined));
   }
 
   /** The number system from the element attribute, the main example system if it is missing or invalid. */
   #system(): Readonly<ExampleSystem> {
     try {
-      const value = this.dataset[system.key];
+      const value = this.element.dataset[system.key];
       return value ? (JSON.parse(value) as ExampleSystem) : exampleSystem;
     } catch {
       return exampleSystem;
@@ -170,9 +171,15 @@ export default class StaquiaListElement extends HTMLElement {
       [counts.totalStaquia]: total.staquia,
       [counts.totalIndex]: total.index,
     };
-    for (const element of this.querySelectorAll<HTMLElement>(count.selector)) {
+    for (const element of this.element.querySelectorAll<HTMLElement>(count.selector)) {
       const value = values[element.dataset[count.key]!];
       if (value !== undefined) element.textContent = String(value);
+    }
+    // The bars compare both totals: the larger one fills its track
+    const most = Math.max(total.staquia, total.index, 1);
+    const shares: Record<string, number> = { staquia: total.staquia / most, index: total.index / most };
+    for (const bar of this.element.querySelectorAll<HTMLElement>(share.selector)) {
+      bar.style.setProperty("--share", String(shares[bar.dataset[share.key]!] ?? 0));
     }
   }
 

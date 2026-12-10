@@ -18,6 +18,7 @@
  * --color-code-<token>                    Colors of the code samples (VS Code Dark+, the same in both themes).
  * --shadow-<component>                    Themed shadows.
  * --size-<thing>                          Layout sizes.
+ * --radius-<material>                     Corners: paper (cards, boxes), control (buttons, inputs, code), panel (panels, notes).
  * --font-size-<role>, --line-height-<role> Typography.
  * --box-*                                 Local to a row of boxes, set by its variant.
  * ------------------------------------------------------------------------- */
@@ -26,6 +27,10 @@
   font-family: "Montserrat", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   color: var(--color-text);
   background-color: var(--color-background);
+
+  --radius-paper: 2px;
+  --radius-control: 4px;
+  --radius-panel: 0.5rem;
 
   --size-header-height: 60px;
   /* The side space of a page: its text, the divider and the footer all start at it */

@@ -97,9 +97,9 @@ export const SetupApp = {
   mode: data("setup-mode"),
 } as const;
 
-/** The `<staquia-list>` custom element and its light DOM. */
+/** The `<staquia-list>` widget and its markup. */
 export const StaquiaList = {
-  /** The custom element tag name. */
+  /** The tag of the widget markup (mounted by `hydration/widgets`). */
   tag: "staquia-list",
   /** The list of items (the first child is the "add" button, not an item). */
   list: className("sortable-items__list"),
@@ -131,11 +131,13 @@ export const StaquiaList = {
     totalStaquia: "total-staquia",
     totalIndex: "total-index",
   },
+  /** A bar of the write counter, the attribute value is `staquia` or `index`; its width is the `--share` custom property (0 to 1). */
+  share: data("share"),
 } as const;
 
-/** The `<staquia-race>` custom element: two clients moving an item into the same gap at the same time. */
+/** The `<staquia-race>` widget: two clients moving an item into the same gap at the same time. */
 export const Race = {
-  /** The custom element tag name. */
+  /** The tag of the widget markup (mounted by `hydration/widgets`). */
   tag: "staquia-race",
   /** The noise radio buttons, their value is a `NoiseLevel`. */
   noise: "race-noise",
@@ -149,6 +151,28 @@ export const Race = {
   database: className("race__database"),
   /** Marks the outcome on the element: `rejected` or `saved`. */
   outcome: data("outcome"),
+} as const;
+
+/** `<staquia-gap-race>`: every usual approach moves an item into the same gap until it runs out (Why Staquia page). */
+export const GapRace = {
+  /** The tag of the widget markup (mounted by `hydration/widgets`). */
+  tag: "staquia-gap-race",
+  /** A button of the race, the attribute value is one of `actions`. */
+  action: data("gapaction"),
+  /** What the buttons do. */
+  actions: { step: "step", ten: "ten", play: "play", reset: "reset" },
+  /** A lane, the attribute value is the approach (a `Lane` of the `gap-race` service). */
+  lane: data("lane"),
+  /** The status of a lane, a `LaneStatus`. */
+  status: data("status"),
+  /** An element showing a value, the attribute value is one of `fields`. */
+  field: data("gapfield"),
+  /** The values shown: the moves of the race, and the moves, rows and note of each lane. */
+  fields: { total: "total", moves: "moves", rows: "rows", note: "note" },
+  /** The bar of a lane, its width is the `--progress` custom property (0 to 1). */
+  bar: className("gap-race__bar"),
+  /** The mark of the threshold warning on a lane, at the `--at` custom property (0 to 1). */
+  warning: className("gap-race__warning"),
 } as const;
 
 /**

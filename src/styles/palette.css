@@ -35,5 +35,7 @@
   --palette-teal-light: hsl(170, 65%, 70%);
   /* Fills with light text: readable (≥ 4.5:1) and distinct from the boxes in both themes */
   --palette-teal-deep: hsl(170, 80%, 25%);
+  /* The logo's frame teal (#099CA1, public/brand/staquia.svg) darkened for white text (5.5:1): the code blocks' bar and border */
+  --palette-teal-logo: #077579;
   --palette-olive-deep: hsl(75, 27%, 35%);
 }
