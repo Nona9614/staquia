@@ -38,7 +38,7 @@ export default class Setup extends Component {
       of <a href="https://owasp.org/www-community/attacks/SQL_Injection">SQL injection</a>. For full control, keep the
       whole <span class="azure">Staquia</span> logic in the backend and let the page send only the neighbors of a drop, like in
       ${new Link("drag-and-drop")}. <b>One check costs a line of code. Skip it, and you are betting
-      <span class="ichor">your data</span>, <span class="ichor">your users</span> and <span class="gold">your money</span>.</b>
+      <span class="ichor">your data</span>, <span class="ichor">your users</span> and <span class="gold">your real money</span>.</b>
     </p>
   </section>
   <section class="text-block">
