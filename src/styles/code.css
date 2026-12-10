@@ -25,9 +25,7 @@
 .code-block__menu {
   color: var(--color-code-menu-text);
   background-color: var(--color-code-menu);
-  /* Flat teal from the logo's frame, over the pale dashed edge of the logo's highlighted row.
-     It marks where every code block starts. */
-  border-bottom: 1px dashed var(--color-code-menu-edge);
+  /* Flat teal from the logo's frame: with the frame around the block, it marks where every code block starts */
   font-size: calc(var(--font-size-text) * 0.8);
   padding: 0;
   margin: 0;
@@ -109,7 +107,6 @@
 .code-block {
   --color-code-background: #1e1e1e;
   --color-code-menu: var(--palette-teal-logo);
-  --color-code-menu-edge: var(--palette-logo-row);
   --color-code-menu-text: #e6f3f4;
   --color-code-menu-text-strong: #ffffff;
   /* The copy button: white with the page's tint, dark text in the logo's hue (8:1 and more) */

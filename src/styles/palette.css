@@ -38,7 +38,7 @@
   --palette-teal-deep: hsl(from var(--seed-action) h s 25%);
   /* The logo's frame (#099CA1, public/brand/staquia.svg) darkened for white text (5.5:1): the code blocks' bar and border */
   --palette-teal-logo: hsl(from var(--seed-logo) h s 25.1%);
-  /* The logo's highlighted row (#AED3D4): the dashed edge under the code blocks' bar */
+  /* The logo's highlighted row (#AED3D4): the copy button's hover */
   --palette-logo-row: hsl(from var(--seed-logo) calc(h - 0.4) calc(s * 0.342) 75.7%);
   /* The contrast family: the complement of the brand, for inline code */
   --palette-contrast: hsl(from var(--seed-contrast) h s 35.9%);
